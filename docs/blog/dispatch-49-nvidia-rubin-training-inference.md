@@ -2,7 +2,7 @@
 
 2026-11-30 · NPU Frontier Dispatch
 
-对照 Blackwell Ultra、已出货的 Vera Rubin NVL72 和面向低延迟解码的 Groq 3 LPX。用同卡数的 MLPerf 训练结果、Kimi K3 同系统并发曲线，区分硬件规格、标准评测和厂商路线图。
+从 Rubin 的一次矩阵乘追到 HBM4、片上双缓冲和 NVLink，拆开 MoE、Attention 与 FP4 缩放的成本。对照 Google TPU 8t / 8i 和 Ironwood 仿真，再用 MLPerf 结果检验哪些收益能留到训练与服务端。
 
 ## 先分清芯片、机柜和路线图
 
@@ -21,6 +21,83 @@ Groq 3 LPX 是另一类产品：NVIDIA 8 月宣布它已量产，定位是配合
 更能揭示方向的是两项看似相反的改动：矩阵 B 可以存成 3 位索引，由张量核心边读边查表，减少权重搬运；softmax 用到的 FP32 指数指令，每时钟、每个流式多处理器的吞吐却是初代 Blackwell 的 2 倍。前者不是全模型 FP3，后者也不是所有 FP32 算力翻倍。低比特把矩阵乘做快后，保留高精度的短环节反而更重要。
 
 来源：[Rubin 单卡与 NVL72 官方规格](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/)；[NVIDIA Rubin GPU 架构详解](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/)。
+
+## 一次矩阵乘：19.2 TB/s 能用上多少？
+
+先追一块权重。Rubin 把两个计算裸片用封装内的 NV-HBI 连成一颗 GPU，合计 224 个 SM（流式多处理器）、896 个 Tensor Core。它们不是 896 个各享 19.2 TB/s 的矩阵单元：这个数字是整颗 GPU 的 HBM4 接口峰值。片上缓存命中就不必读 HBM；访问另一裸片与经 NVLink 访问另一张卡又是两条不同的路径。CUDA 的局部性域可以让计算与其主要访问的内存靠近，这解决的是数据放在哪里，而非把带宽相加。
+
+把 Y = XW 切成小矩阵块（tile）。一种 CUDA 实现让异步张量搬运单元 TMA 把下一对输入块从全局内存搬进共享内存 B，同时 Tensor Core 消费已就绪的 A，在张量内存 TMEM 中保留部分和。沿求和维 K 继续累加，最后才写回输出。TMA 是搬运引擎，TMEM 是片上存储，不是同一个东西。双缓冲要等“新块就绪”和“旧缓冲用完”两个信号；多开一级也会多占共享内存，可能减少同时驻留的线程块。
+
+[专题图 A · 双缓冲怎样隐藏一次输入搬运（精读版）](https://lloo099.github.io/mission44/reads/dispatch-49-nvidia-rubin-training-inference.html#rubin-memory)。看中间一列：B 的搬运和 A 的乘加重叠。若搬 B 比算 A 更久，差额仍是停顿。流水线能隐藏等待，不能消除必须读取的字节。
+
+算一笔权重账（本站推导，不是跑分）：W 是 4096 × 4096 的稠密矩阵，一次冷读，乘加计 2 FLOPs。BF16 权重占 32 MiB；若用下文的一维 NVFP4 打包，数值占 8 MiB、局部比例因子再占 1 MiB，另有一个全局因子。单个 token 只做约 3355 万 FLOPs；仅按权重流量算，强度从 1 提到约 3.56 FLOP/B。若 64 个 token 完全复用同一份权重，这两个上界才升到 64 和约 228 FLOP/B。激活、输出、对齐、重读都会改变实值。
+
+19.2 TB/s 满速冷读 9 MiB，光权重就要约 0.49 微秒。反过来，用稠密 NVFP4 的 35 PFLOPS 除以这个带宽，理论转折点约为 1823 FLOP/B。例子中的小批解码远在它下方：再添乘法器也不能让必读的字节早点到。大批预填充能摊薄权重读取，但是否变成算力瓶颈，要用实际字节和实际算子形状重算。
+
+来源：[Rubin GPU 架构详解](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/)；[交付产品的单 GPU 规格](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/)；[CUDA 异步搬运与流水线](https://docs.nvidia.com/cuda/archive/13.1.1/cuda-programming-guide/03-advanced/advanced-kernel-programming.html)；[CUDA 13.5 的 Rubin 局部性域](https://developer.nvidia.com/blog/nvidia-cuda-13-5-brings-nvidia-vera-rubin-ga-support/)。
+
+## 三个算子：该少读、少写，还是少等？
+
+### MoE：地址准备、专家计算与跨卡分发是三笔账
+
+假设两个专家的权重形状相同，却放在不同地址。搬运描述符记录“从哪里、按什么步长取一个块”。Rubin 可复用描述符模板，在 TMA 指令内覆盖地址和步长；省的是切换专家时改写描述符，不是免读专家权重。张量指令一次能处理更深的 K，官方示例原来的四次 K 循环变成两次，但路由给某专家的 token 太少，仍可能凑不满一个计算块。
+
+跨卡时还有另一种等：远端要知道数据已到，才能开始消费。Rubin 的 NVLink counted writes 让接收端跟踪写入完成，减少单独传完成标志的同步开销；生产者与消费者按 tile 就绪推进，也能避免等整批完成。两者都不减少路由要求发送的 token 数。实验应分开记录每专家 token 直方图、分发字节和接收后空等时间；只看平均链路利用率会漏掉拖慢整层的最后一个专家。
+
+### 长提示 Attention：不写回与不计算不是一回事
+
+标准稠密注意力先算 QKᵀ，再做行 softmax，最后乘 V。FlashAttention 的做法是分块维护每行的最大值、归一化和与输出累加值，不把整张序列长度平方的分数矩阵写进 HBM。它保留稠密注意力的数学结果（允许浮点舍入差异），省的是中间读写，不是取消成对打分。
+
+Rubin 另有可选路径：先做稠密 QKᵀ，再把中间分数按每四项保留两项的结构压缩，同时记录位置。后续 softmax 和乘 V 可利用非零项；输出形状仍是稠密的，但数值不保证等于原始注意力。这不是要求权重 2:4，也不是把所有注意力变为线性复杂度。与稠密实现对照时，既要量中间写回与 kernel 时间，也要检查长文检索质量。
+
+### 逐 token 解码：压 KV 才能改变跨步保存的历史
+
+注意力分数只服务当前步，KV cache 却要留给以后每一步。举例：一条序列，32 层、8 个 KV 头、头维度 128、长度 32768，BF16 的 K、V 合计 2 × 32 × 8 × 128 × 32768 × 2 B = 4 GiB。压缩临时分数不会让这 4 GiB 消失。降低 KV 精度能提高容量上限；若读时解包、缩放或跨卡取 KV 成了瓶颈，每用户生成速度未必同步改善。
+
+来源：[Rubin 的 TMA、激活稀疏与跨卡同步](https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/)；[FlashAttention 原论文](https://arxiv.org/abs/2205.14135)；[NVIDIA 的 KV 分层与搬运设计](https://developer.nvidia.com/blog/five-ways-nvidia-co-design-maximizes-the-value-of-every-byte-in-the-ai-factory/)。
+
+## FP4 的四个位之外，芯片还要算什么？
+
+FP4 的 E2M1 数值只有符号位、两位指数和一位尾数。为了让同一组编码覆盖不同量级，矩阵分块另存比例因子。判断“支持 FP4”至少要问四件事：什么以 4 位存储，乘法吃什么，部分和用什么精度，缩放是在乘加路径里完成，还是要写回再处理？
+
+**一维打包的格式账；不含对齐、转置副本及全局因子摊销**
+
+| 格式 | 每块局部因子 | 平均位数 / 元素 | 对设计的含义 |
+| :--- | :--- | :--- | :--- |
+| NVFP4（1D） | 16 个 E2M1 共用 1 个 E4M3 | 4 + 8/16 = 4.5 | 另有张量级 FP32 因子；局部尺度不只取 2 的幂 |
+| MXFP4（OCP） | 32 个 E2M1 共用 1 个 E8M0 | 4 + 8/32 = 4.25 | 局部尺度取 2 的幂，元数据更少，尺度选择更粗 |
+
+用 NVFP4 解码一个数：近似值 = 四位编码代表的数 × 块因子 × 全局因子。设后两项是 0.5 和 1，原值 1.4 先除以 0.5 得 2.8，就近取可表示的 3，解码得 1.5；同块里的 0.05 就近舍入则会变成 0。缩小块能让异常值少影响邻居，代价是更多因子、读取和缩放。上表是格式示例；Transformer Engine 的训练配方对权重默认用 16 × 16 二维块，实际物理字节还取决于布局和副本。
+
+矩阵乘不能先把各块的编码盲目相加，最后只乘一个比例：沿 K 的不同块有不同的尺度。等价的计算是把每块点积按输入两侧的因子还原，再将部分和以较高精度相加。支持 block-scale MMA 的指令一并接收数据和因子，不要求先在显存展开整张 FP32 矩阵。W4A16 只说明权重 4 位、激活 16 位，不等于 W4A4 的原生乘法；KV4 又只说明缓存格式。
+
+反向传播还会换求和方向：输入梯度用 dY·Wᵀ，权重梯度用 Xᵀ·dY。前向适用的分块不一定适合转置后的乘法。NVIDIA 的训练配方对梯度采用随机舍入，并在权重梯度乘法前用随机 Hadamard 变换分散异常值。论文报告的是特定模型和配方的收敛结果，不是所有层、所有更新或 Rubin 实测都能降到 FP4。对芯片设计，更有用的问题是：能否省掉主路径的 FP32 张量搬运，同时给缩放、累加和数值敏感操作留下更宽的通路？
+
+来源：[Transformer Engine：NVFP4 配方与张量布局](https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/nvfp4/nvfp4.html)；[OCP MX 格式规范](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf/)；[PTX：矩阵乘与 block scaling](https://docs.nvidia.com/cuda/parallel-thread-execution/#tcgen05-instructions-tcgen05-mma)；[NVFP4 预训练论文](https://arxiv.org/abs/2509.25149)。
+
+## 换成 Google TPU：矩阵阵列为什么会等向量单元？
+
+TPU 上也能追同一块数据。用 JAX Pallas 写分块矩阵乘时，DMA 把 HBM 里的块预取到片上向量内存 VMEM，矩阵单元 MXU 用脉动阵列做乘加，向量单元 VPU 做逐元素与归约运算。按合适的 tile 形状做双缓冲，才能让上一块计算盖住下一块搬运。块太小，DMA 启动难摊薄；维度不对齐，填充的元素也会占用阵列。问题与 GPU 相通，但不能把 VMEM 当成 CUDA 缓存、把 MXU 个数和 Tensor Core 个数直接相比。
+
+**Google 公布的单芯片规格；不是同模型实测**
+
+| 指标 | TPU 8t | TPU 8i |
+| :--- | :--- | :--- |
+| 目标工作负载 | 大规模训练 | 采样、服务与推理 |
+| HBM 容量 / 带宽 | 216 GB / 6.528 TB/s | 288 GB / 8.601 TB/s |
+| 片上 VMEM | 128 MB | 384 MB |
+| FP4 峰值（Google 口径） | 12.6 PFLOPS | 10.1 PFLOPS |
+| 跨芯片设计 | 3D torus，适合规则邻接通信 | Boardfly + 集合通信加速引擎 CAE |
+
+为什么推理版的 FP4 峰值反而低？8i 把更多资源给了片上存储、HBM 和小规模频繁通信。更大 VMEM 能多留一些正在处理的 KV 块，并不等于整条长上下文放得下。Google 的 1024 芯片例子中，最远路径从环面网络的 16 跳变成 Boardfly 的 7 跳；它说明的是拓扑，不是延迟变成 7/16。11 月公布的 8i Max 则把两颗 8i 合在一个封装，不能把封装的总带宽填进上表的单芯片栏。
+
+最能指导低比特设计的是 Google 的 Ironwood（v7x）仿真。对一个 DeepSeek-V3 专家形状做分块 FP8 矩阵乘，MXU 为每块输出部分点积，VPU 要为每个输出、每块做约三次向量操作来缩放。沿 K 的块长从 512 降到 256、128 时，相对单一张量尺度基线的耗时约为 1.0×、1.2×、2.4×。这里数字越大越慢；这是特定形状的仿真，不是 TPU 8 或 Rubin 的实测。8t 对 MXFP4/MXFP8 有专门的缩放支持，应重新测拐点。
+
+[专题图 B · 缩放跟不上矩阵乘时，块越小反而越慢（精读版）](https://lloo099.github.io/mission44/reads/dispatch-49-nvidia-rubin-training-inference.html#tpu)。基线为每张量一个缩放因子，横轴为相对耗时，越短越好。这里的块长不是 NVFP4 或 MXFP4 的格式常数。
+
+可复现实验：固定专家权重、token 分布和输出误差容限，只改芯片和块长都支持的量化实现；记录每次 GEMM 的用时、HBM 实际读写、矩阵单元忙碌比例和向量缩放所占时间。再把同一算子放回模型，按等质量、等延迟目标比较可服务的 token/s。若字节变少但 GEMM 变慢，下一块值得做的硬件很可能是缩放与累加通路，而不是另一排乘法器。
+
+来源：[Google：8t / 8i 架构与规格](https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive)；[Google：8tx 与 8i Max 的封装和网络](https://cloud.google.com/blog/topics/ai-infrastructure/tpu-8tx-and-tpu-8i-max)；[JAX Pallas：TPU 流水线](https://docs.jax.dev/en/latest/pallas/tpu/pipelining.html)；[Google：Ironwood 缩放仿真的条件与结果](https://developers.googleblog.com/tpu-model-design-considerations-and-optimization-guide/)。
 
 ## 训练与后训练：同样 1,024 张卡，两种收益
 

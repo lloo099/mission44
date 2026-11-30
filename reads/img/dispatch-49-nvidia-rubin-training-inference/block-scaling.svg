@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 342" role="img" aria-labelledby="title desc">
+<title id="title">Ironwood：分块缩放与矩阵乘的用时</title>
+<desc id="desc">Google 对一个 DeepSeek-V3 专家形状的 FP8 仿真。以每张量缩放耗时为 1，块长 512、256、128 的耗时分别约为 1、1.2、2.4。</desc>
+<style>text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#192f32}.k{font-size:14px;font-weight:650;fill:#476566}.ttl{font-size:25px;font-weight:700}.lbl{font-size:20px;font-weight:650}.sub{font-size:16px;fill:#425b5d}.axis{stroke:#8ba09f;stroke-width:1}.grid{stroke:#c4d3cf;stroke-width:1;stroke-dasharray:4 5}</style>
+<rect width="640" height="342" fill="#f6faf8"/>
+<text class="k" x="25" y="32">IRONWOOD v7x  /  Google 仿真</text>
+<text class="ttl" x="25" y="67">分块越细，向量缩放越难隐藏</text>
+<text class="sub" x="25" y="100">DeepSeek-V3 专家形状 · FP8 矩阵乘 · 相对耗时，越短越好</text>
+<g class="grid"><path d="M292 126v160 M454 126v160"/></g>
+<path class="axis" d="M130 125v162h431"/>
+<g class="lbl"><text x="25" y="160">块长 512</text><text x="25" y="216">块长 256</text><text x="25" y="272">块长 128</text></g>
+<rect x="131" y="138" width="162" height="26" fill="#39796f"/><rect x="131" y="194" width="194.4" height="26" fill="#39796f"/><rect x="131" y="250" width="388.8" height="26" fill="#a96331"/>
+<g class="lbl"><text x="307" y="160">1.0×</text><text x="339" y="216">1.2×</text><text x="534" y="272">2.4×</text></g>
+<g class="sub" text-anchor="middle"><text x="131" y="314">0</text><text x="292" y="314">1× 基线</text><text x="454" y="314">2×</text></g>
+</svg>
