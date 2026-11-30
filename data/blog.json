@@ -1,7 +1,16 @@
 {
-  "updated": "2026-11-20",
+  "updated": "2026-11-30",
   "note": "NPU Frontier Dispatch — periodic analysis of where RL, the open-weight frontier, and the Ascend stack are heading. Add a post: drop a markdown file in docs/blog/ and prepend an entry here.",
   "posts": [
+    {
+      "id": "dispatch-49-nvidia-rubin-training-inference",
+      "title": "Dispatch 49 · NVIDIA Rubin：大模型训练、长提示与逐词生成分别快在哪里",
+      "subtitle": "对照 Blackwell Ultra、已出货的 Vera Rubin NVL72 和面向低延迟解码的 Groq 3 LPX。用同卡数的 MLPerf 训练结果、Kimi K3 同系统并发曲线，区分硬件规格、标准评测和厂商路线图。",
+      "date": "2026-11-30",
+      "tags": ["NVIDIA", "Vera Rubin", "Blackwell Ultra", "inference", "training", "MLPerf", "FP4"],
+      "file": "docs/blog/dispatch-49-nvidia-rubin-training-inference.md",
+      "read": "reads/dispatch-49-nvidia-rubin-training-inference.html"
+    },
     {
       "id": "dispatch-48-deepswe-cpu-npu-runtime",
       "title": "Dispatch 48 · 昇腾 RL infra",
