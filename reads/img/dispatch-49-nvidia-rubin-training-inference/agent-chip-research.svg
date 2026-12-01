@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="896" viewBox="0 0 1040 896" role="img" aria-labelledby="title desc">
+<title id="title">多用户 Agent 解码芯片与事件模拟器</title>
+<desc id="desc">主机选择八个就绪会话。单一 HBM 端口搬运共享权重和每人私有的 KV，分别进入片上双缓冲，再由矩阵单元与注意力单元处理。下方按比例绘制默认配置中第一层 QKV 的前三个搬运组和计算区间。</desc>
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#45535b"/></marker>
+  <style>
+  text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#202c32}
+  .k{font-size:15px;font-weight:650;fill:#47695e}.h{font-size:32px;font-weight:700}.h2{font-size:21px;font-weight:650}
+  .sm{font-size:16px;fill:#42545c}.strong{font-size:17px;font-weight:650}.micro{font-size:14px;fill:#42545c}
+  .w{fill:#e0f0e8;stroke:#80a699}.kv{fill:#e6edf9;stroke:#8aa0c2}.box{fill:#fff;stroke:#a3afb1}
+  .f{fill:none;stroke:#45535b;stroke-width:1.7;marker-end:url(#a)}.ctrl{stroke-dasharray:5 4}
+  </style>
+</defs>
+<rect width="1040" height="896" fill="#f7faf8"/>
+<text x="32" y="32" class="k">ARCHITECTURE STUDY  /  单芯片 · 性能模型</text>
+<text x="32" y="75" class="h">八个会话，如何共享一颗解码芯片？</text>
+<text x="32" y="105" class="sm">约 32B 稠密模型 · 每人 32K 历史 · 批内各生成一个新 token · 参数是假设值，非产品规格</text>
+
+<rect x="32" y="129" width="666" height="114" rx="6" class="box"/>
+<text x="50" y="157" class="h2">HBM 显存</text><text x="250" y="157" class="sm">80 GiB 容量预算 · 一个共享端口</text>
+<rect x="49" y="171" width="306" height="55" rx="3" class="w"/>
+<rect x="368" y="171" width="313" height="55" rx="3" class="kv"/>
+<text x="61" y="194" class="strong">共享权重 + 比例因子</text><text x="61" y="215" class="micro">约 16.97 GB / 步 · 只读一份</text>
+<text x="380" y="194" class="strong">U1 … U8 私有 KV 页池</text><text x="380" y="215" class="micro">32 GiB 历史 / 步 · 另追加当前 K、V</text>
+<rect x="720" y="129" width="288" height="114" rx="6" class="box"/>
+<text x="737" y="157" class="h2">主机 · 就绪队列</text><text x="737" y="188" class="sm">会话 ID、历史长度、就绪时间</text><text x="737" y="215" class="sm">等待工具：保留 KV，让出算位</text>
+
+<rect x="32" y="266" width="976" height="390" rx="7" fill="#f0f4f3" stroke="#849799"/>
+<text x="50" y="293" class="k">芯片边界  /  实线为数据，虚线为控制</text>
+<path d="M365 244V306" class="f"/>
+<path d="M389 307V245" class="f"/>
+<path d="M864 244V307" class="f ctrl"/>
+<rect x="51" y="309" width="630" height="53" rx="3" class="box"/>
+<text x="68" y="342" class="strong">HBM 控制器 / DMA：每次搬运 = 启动时间 + 字节数 ÷ 有效带宽</text>
+<rect x="727" y="309" width="262" height="53" rx="3" class="box"/>
+<text x="744" y="342" class="strong">发射器：最多选 8 个就绪会话</text>
+<path d="M727 335H684" class="f ctrl"/>
+<path d="M208 363V386" class="f"/><path d="M524 363V386" class="f"/>
+<rect x="51" y="389" width="300" height="68" rx="3" class="w"/>
+<text x="67" y="416" class="h2">权重 SRAM · A / B</text><text x="67" y="442" class="sm">一槽放一组权重和缩放因子</text>
+<rect x="381" y="389" width="300" height="68" rx="3" class="kv"/>
+<text x="396" y="416" class="h2">KV SRAM · A / B</text><text x="396" y="442" class="sm">按会话、层、页号抓取历史</text>
+<path d="M201 458V479" class="f"/><path d="M531 458V479" class="f"/>
+<rect x="51" y="482" width="300" height="81" rx="3" class="w"/>
+<text x="67" y="511" class="h2">矩阵单元</text><text x="67" y="537" class="sm">同一块 W 乘以八行不同的输入</text>
+<rect x="381" y="482" width="300" height="81" rx="3" class="kv"/>
+<text x="396" y="511" class="h2">注意力 / 归约单元</text><text x="396" y="537" class="sm">每个 Q 只查询自己的 K 和 V</text>
+<path d="M352 501H377" class="f"/><path d="M380 545H355" class="f"/>
+<text x="726" y="410" class="strong">一层内的依赖次序</text>
+<text x="726" y="441" class="sm">① 八行输入 → Q、K、V</text>
+<text x="726" y="469" class="sm">② 各写自己的新 K、V</text>
+<text x="726" y="497" class="sm">③ 各读历史 + 当前 K、V</text>
+<text x="726" y="525" class="sm">④ 输出投影 → 前馈网络</text>
+<text x="726" y="553" class="micro">本步新 K、V 从片上转发，不重读。</text>
+<path d="M201 564V585" class="f"/>
+<rect x="51" y="588" width="938" height="48" rx="3" class="box"/>
+<text x="68" y="619" class="strong">层循环 × 32 → 词表输出头 → 8 个 token 完成事件 → 各会话继续、等工具或结束</text>
+
+<text x="32" y="698" class="h2">放大第一层：搬下一组时，上一组能否算完？</text>
+<text x="32" y="724" class="sm">默认 8 人 QKV，前三组实际模拟事件（微秒）；W0 等是 DMA 搬运组，不是一条乘法指令。</text>
+<g stroke="#d0d9d6" stroke-dasharray="3 4"><path d="M160 745V828 M354 745V828 M548 745V828 M742 745V828 M936 745V828"/></g>
+<text x="36" y="772" class="strong">HBM 搬运</text><text x="36" y="815" class="strong">矩阵计算</text>
+<g fill="#c9e3d6"><rect x="160" y="751" width="218.92" height="28"/><rect x="378.92" y="751" width="218.92" height="28"/><rect x="597.84" y="751" width="218.92" height="28"/></g>
+<g fill="#d8e3f3"><rect x="378.92" y="793" width="101.71" height="28"/><rect x="597.84" y="793" width="101.71" height="28"/><rect x="816.76" y="793" width="101.71" height="28"/></g>
+<g text-anchor="middle" class="sm"><text x="269" y="772">W0 写 A</text><text x="488" y="772">W1 写 B</text><text x="707" y="772">W2 写 A</text><text x="430" y="814">八行读 A</text><text x="649" y="814">八行读 B</text><text x="868" y="814">八行读 A</text></g>
+<g text-anchor="middle" class="micro"><text x="160" y="848">0</text><text x="354" y="848">0.2</text><text x="548" y="848">0.4</text><text x="742" y="848">0.6</text><text x="936" y="848">0.8 µs</text></g>
+<text x="32" y="876" class="sm">下方空白 = 计算单元等数据。增加缓冲能重叠工作，不能让共享 HBM 超过带宽上限。</text>
+</svg>
