@@ -1,8 +1,48 @@
 # Dispatch 49 · NVIDIA Rubin：大模型训练、长提示与逐词生成分别快在哪里
 
-2026-11-30 · NPU Frontier Dispatch
+2026-11-30 · NPU Frontier Dispatch · 2026-12-01 增订
 
-从 Rubin 的一次矩阵乘追到 HBM4、片上双缓冲和 NVLink，拆开 MoE、Attention 与 FP4 缩放的成本。对照 Google TPU 8t / 8i 和 Ironwood 仿真，再用 MLPerf 结果检验哪些收益能留到训练与服务端。
+五年芯片时间线与单 GPU 显存带宽图：从 Hopper 八卡节点、Blackwell 液冷机柜，到 Rubin GPU 与 Groq 3 LPU 的三种推理分工。再对照 TPU、FP4 算子与 MLPerf 训练和服务结果。
+
+## 2022–2026 芯片时间线：从八卡服务器到 Rubin 与 Groq 3
+
+如果只记三步：Hopper 先把八张 GPU 接成一个训练节点；Blackwell 把高速互连扩到一整柜；Rubin 则让通用 GPU 柜可以与低延迟推理柜分工。后一步没有淘汰前一步，八卡 HGX 和纯 GPU 推理仍有各自的位置。以下只看数据中心大模型主线，不把桌面显卡、CPU、LPU 和 GPU 混排成性能榜。
+
+### 五年时间线：发布了什么，系统变在哪里？
+
+从最新到最旧；年份指对应产品事件，不是架构代号首次在路线图上出现的年份。
+
+| 时间与状态 | 芯片 / 架构变化 | 服务器含义 |
+| :--- | :--- | :--- |
+| 2026 · 1 月平台公告；8 月 LPX 量产；11 月确认 NVL72 已出货。[CES 平台公告](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Kicks-Off-the-Next-Generation-of-AI-With-Rubin--Six-New-Chips-One-Incredible-AI-Supercomputer/default.aspx)、[LPX 量产公告](https://blogs.nvidia.com/blog/vera-rubin-lpx-spectrum-x-nvlink-fusion/)、[11 月出货确认](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/) | Vera CPU + Rubin GPU；HBM4、第六代 NVLink。另一条线是 Groq 3 LPU。 | 72 颗 Rubin GPU 与 36 颗 Vera CPU 构成 NVL72；低延迟服务可在柜外另配 LPX，不是每台 Rubin 都有 LPU。 |
+| 2025 · 3 月发布 Blackwell Ultra。[Blackwell Ultra 公告](https://investor.nvidia.com/news/press-release-details/2025/NVIDIA-Blackwell-Ultra-AI-Factory-Platform-Paves-Way-for-Age-of-AI-Reasoning/default.aspx)、[Blackwell Ultra 架构表](https://developer.nvidia.com/blog/nvidia-blackwell-ultra-for-the-era-of-ai-reasoning/) | B300 / GB300 仍属 Blackwell 家族，提升 attention 处理能力和可用的显存容量。 | GB300 NVL72 继续采用 72 GPU + 36 Grace CPU，整柜 GPU 显存约 20 TB。与前代柜相比，带宽不变不代表可承载的上下文或并发不变。 |
+| 2024 · 3 月发布 Blackwell。[Blackwell 发布](https://nvidianews.nvidia.com/news/nvidia-blackwell-platform-arrives-to-power-a-new-era-of-computing) | 两块计算裸片组成一个逻辑 GPU；第二代 Transformer Engine 增加微块缩放与 FP4，减少搬运权重的字节。 | 两种形态并行：HGX B200 是八卡节点；GB200 则用一颗 Grace 配两颗 Blackwell GPU，36 个这样的模块通过 NVLink 5 接成液冷 NVL72。 |
+| 2023 · 5 月公布 DGX GH200；11 月发布 H200，公告预计系统次年二季度起交付。[DGX GH200 公告](https://nvidianews.nvidia.com/news/nvidia-announces-dgx-gh200-ai-supercomputer)、[H200 公告](https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform) | H200 沿用 Hopper，换 HBM3e：141 GB、4.8 TB/s。GH200 则是 Grace CPU 与 Hopper GPU 的组合，不是 H200 的下一代。 | 前者提高单 GPU 能驻留的权重和 KV 容量；后者用 NVLink-C2C 连接 CPU 和 GPU，为后来按超级芯片组织机柜提供了先例。 |
+| 2022 · 3 月发布 H100；9 月宣布量产。[H100 发布](https://nvidianews.nvidia.com/news/nvidia-announces-dgx-h100-systems-worlds-most-advanced-enterprise-ai-infrastructure)、[H100 量产](https://nvidianews.nvidia.com/news/nvidia-hopper-in-full-production) | Hopper 的 Transformer Engine 引入 FP8 混合精度；代表 SKU 为 H100 SXM，80 GB HBM3。 | DGX H100 每节点 8 GPU，节点内用 NVLink / NVSwitch；扩大训练集群还要考虑节点间网络，八卡带宽不能当作全网带宽。 |
+
+![单 GPU 峰值 HBM 带宽（TB/s）：2026 Rubin 19.2；2025 GB300 8；2024 GB200 8；2023 H200 4.8；2022 H100 3.35。](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/hbm-timeline.svg)
+
+五年带宽对照 · 七十二卡机柜已归一到每颗 GPU；横轴从零开始。两条 Blackwell 柱子一样长；差别在显存容量、注意力计算和联网。Groq 3 LPX 的片上 SRAM 是另一类存储，没有画在同一条轴上。
+
+H100、H200 采用 SXM 参考值；GB200、GB300 各取 NVL72 的整柜 HBM 带宽 576 TB/s 除以 72，均为每 GPU 8 TB/s；Rubin 直接取交付规格里的单 GPU 栏 19.2 TB/s。由此算出的 5.73 倍是 Rubin 相对 H100 的显存带宽比，不是训练或推理提速倍数。数据：[HGX H100/H200 参考表](https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components)、[GB200 NVL72](https://www.nvidia.com/en-us/data-center/gb200-nvl72/)、[GB300 NVL72](https://www.nvidia.com/en-us/data-center/gb300-nvl72/)、[Vera Rubin NVL72](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/)。
+
+### 2026 新芯片：Rubin 保留通用性，Groq 3 用 SRAM 换响应时间
+
+Rubin GPU 面向训练、预填充和解码：每颗有 288 GB HBM4，适合保留大模型分片与长上下文 KV。Vera CPU 负责主机侧工作，NVLink 6 Switch 连柜内 GPU，ConnectX-9 与 Spectrum-6 负责向外联网，BlueField-4 可卸载基础设施任务。三条路径要分开：读本卡 HBM、访问同柜其他 GPU、跨柜发激活，各有各的等待时间。[Vera Rubin NVL72](https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/)、[七款芯片在系统里的位置](https://developer.nvidia.com/blog/nvidia-vera-rubin-pod-seven-chips-five-rack-scale-systems-one-ai-supercomputer/)。
+
+Groq 3 是 LPU 芯片（型号 LP30），LPX 才是机柜。单颗约 500 MB 片上 SRAM，标称 150 TB/s；编译器事先安排数据何时从存储移到计算单元、何时传给下一颗芯片。它牺牲单芯片存储容量，换取可预测的逐 token 执行。256 颗 LPU 合计约 128 GB SRAM，另有 DDR5；不能把全柜约 40 PB/s 的片上带宽拿来和一颗 Rubin 的 HBM 带宽相除。NVIDIA 已宣布 LPX 量产，Nebius 已宣布采用，这两件事都不等于每家云已普遍开放。[Groq 3 LPX 产品规格](https://www.nvidia.com/en-us/data-center/lpx/)、[LP30 的片上数据流](https://developer.nvidia.com/blog/inside-nvidia-groq-3-lpx-the-low-latency-inference-accelerator-for-the-nvidia-vera-rubin-platform/)、[Nebius 采用公告](https://nebius.com/blog/posts/nvidia-groq-3-lpx-nebius-token-factory)。
+
+### 同一个推理请求，有三种拆法
+
+NVIDIA 公布的三种可选配置，不是三个必须依次执行的阶段。
+
+| 分工方式 | Rubin 做什么 / LPX 做什么 | 链路要传什么 |
+| :--- | :--- | :--- |
+| 按阶段：预填充 / 解码 | Rubin 读提示并建 KV；LPX 接手全部解码。 | 每轮交接 KV。输入越长，交接的体积越值得量。 |
+| 按层内算子：Attention / FFN | Rubin 保留 KV、算解码注意力；LPX 算前馈网络或 MoE 专家。 | 传中间激活并回传结果，不用逐层搬整份 KV；要防高频往返拖慢逐 token 延迟。 |
+| 按模型：草稿 / 验证 | LPX 用小模型先拟几个 token；Rubin 上的大模型并行验证。 | 传候选 token 与验证反馈，两边各留自己的 KV。接受率低，草稿算得快也未必省时。 |
+
+选型时先在同一模型、精度、提示长度和到达流量下建立纯 Rubin 基线，再看加 LPX 后每用户的 token 间隔 P95 是否下降，以及满足同一延迟目标的总吞吐是否仍划算。三种拓扑搬的分别是 KV、激活和 token，不能用同一个“跨柜带宽”数字替代。[NVIDIA Hot Chips：三种部署方式](https://developer.nvidia.com/blog/how-nvidia-groq-3-lpx-unlocks-ultrafast-interactivity-at-long-context-on-nvidia-vera-rubin/)。
 
 ## 先分清芯片、机柜和路线图
 
