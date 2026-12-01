@@ -12,24 +12,6 @@
       "read": "reads/dispatch-49-nvidia-rubin-training-inference.html"
     },
     {
-      "id": "dispatch-48-deepswe-cpu-npu-runtime",
-      "title": "Dispatch 48 · 昇腾 RL infra",
-      "subtitle": "新增参考 MiMo 与 DSec 分区布局绘制的系统总览，结合四张配套图梳理 Sandbox、Harness、Agent Loop、Rollout 与 Learner 的硬件分工、独立接口和状态归属。以 v42→v43 解释策略发布、显存切换、完整组消费与跨步恢复，给出 512 路环境的分层配额和三阶段验收方案。拓扑与协议为项目设计，昇腾性能收益待实测。",
-      "date": "2026-11-20",
-      "tags": [
-        "RL-infra",
-        "DeepSWE",
-        "agentic-RL",
-        "sandbox",
-        "Harness",
-        "Ascend",
-        "colocated-RL",
-        "partial-rollout"
-      ],
-      "file": "docs/blog/dispatch-48-deepswe-cpu-npu-runtime.md",
-      "read": "reads/dispatch-48-deepswe-cpu-npu-runtime.html"
-    },
-    {
       "id": "dispatch-47-910b-async-rl",
       "title": "Dispatch 47 · 910B 异步 RL：吞吐、策略滞后与训推一致性",
       "subtitle": "基于 verl 团队 910B 异步调优指南与 vLLM-Ascend 官方文档，梳理资源配比、策略滞后、同卡显存管理及权重同步；附 GMC-GRPO 和 Agentic-OPD 研究线索与可复现实验记录清单。公开案例来自作者报告，不是本站实测。",
