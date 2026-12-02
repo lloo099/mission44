@@ -1,12 +1,13 @@
 {
   "updated": "2026-11-30T19:21:12Z",
-  "checked": "2026-11-30T19:21:12Z",
-  "stale": false,
+  "checked": "2026-12-02T02:44:27Z",
+  "stale": true,
   "source": "curated (data/feed_pinned.json) + arXiv API",
-  "count": 34,
+  "count": 33,
   "pinned": 8,
-  "live": 26,
-  "buckets_ok": [
+  "live": 25,
+  "buckets_ok": [],
+  "buckets_failed": [
     "rl-llm",
     "reasoning-rl",
     "agentic-rl",
@@ -15,7 +16,6 @@
     "fp8-lowprec",
     "efficient-llm"
   ],
-  "buckets_failed": [],
   "items": [
     {
       "title": "Inkling 2 Small · 11 月 12 日开放权重",
@@ -224,21 +224,6 @@
       "year": "2026-11-27",
       "summary": "Clinical reasoning is inherently structured: physicians gather evidence, form hypotheses, compare alternatives, and commit to decisions under uncertainty. Yet most approaches to medical specialization of large language models treat reasoning as flat text, supervising and optimizing it only at the tr…",
       "url": "https://arxiv.org/abs/2611.37274",
-      "category": "rl-llm",
-      "tags": [
-        "live",
-        "rl-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "Pacemaker: Keeping Training Fed in Long-Horizon Agentic RL via Progress-Driven Training-Rollout Co-Orchestration",
-      "org": "Songyun Qu +5",
-      "year": "2026-11-27",
-      "summary": "Long-horizon agentic reinforcement learning (agentic RL) trains LLMs over multi-turn inference and tool execution. Under group-relative algorithms such as GRPO, wide variance in interaction depth and tool latency creates a two-level long tail: a single straggler stalls its entire sampling group, whi…",
-      "url": "https://arxiv.org/abs/2611.37166",
       "category": "rl-llm",
       "tags": [
         "live",
