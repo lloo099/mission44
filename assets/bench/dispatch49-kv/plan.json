@@ -1,0 +1,26 @@
+{
+  "schema": "dispatch49_kv_microbench_v1",
+  "shape": {
+    "users": 8,
+    "context": 131072,
+    "hot": 2048,
+    "split": 256
+  },
+  "footprint": {
+    "cold_bytes": 1123024896,
+    "hot_bytes": 67108864,
+    "packed_read_bytes": 1190133760,
+    "expanded_cold_bytes": 4227858432,
+    "partial_bytes": 135266304,
+    "hbm_target_us": 148.76672,
+    "unpack_target_us": 374.341632
+  },
+  "seed": 49,
+  "timing": {
+    "warmup": 3,
+    "samples": 20,
+    "repeats": 3
+  },
+  "status": "not_measured",
+  "results": null
+}

@@ -2,7 +2,7 @@
 
 2026-11-30 · NPU Frontier Dispatch · 2026-12-03 增订
 
-从 Hopper、Blackwell 到 Rubin、Groq 3 和 TPU，对照训推架构和 MLPerf。用 32B 模拟对比三种未来架构，并扫描八人 128K 单步 20 ms 所需的有效带宽与融合解包速率。
+从 Hopper、Blackwell 到 Rubin、Groq 3 和 TPU，对照训推架构和 MLPerf。含八人 128K 的 20 ms 模拟扫参及连续与打散 KV 微基准脚本，硬件数据待测。
 
 ## 2022–2026 芯片时间线：从八卡服务器到 Rubin 与 Groq 3
 
@@ -320,6 +320,48 @@ NVIDIA 自身披露的 Rubin Ultra / Kyber 方向继续扩大 NVLink 域，并�
 **先复测 8 / 3 / 90 这个参考点。** 即 8 TB/s 有效 HBM、3 TB/s 压缩输入解包速率、90 TFLOP/s 有效注意力。理想模型给 18.61 ms，约有 1.39 ms 单步余量；7 TB/s 搭配相同的解包和注意力仅约 19.59 ms，太贴边。别拿接口标称带宽填进表：在相同的 KV 页布局下，同时采样片上解包吞吐、真实 HBM 读写和阵列等待，判断实际更接近上图还是下图。
 
 **如果 HBM 只有 6 TB/s，先看 DMA 启动能否少付。** 保持解包 4 TB/s、注意力 120 TFLOP/s 和理想融合不变，单独把每组启动假设从 40 ns 降到 20 ns，模型从 20.91 降到 15.05 ms。值得做的实测是用同一批 KV 页改变 DMA 合并程度、并发深度和布局，看启动耗时能遮住多少。最后再用长日志检索、工具参数正确率和多会话 P95 验收；模拟上的 20 ms 不等于上线达标。
+
+## 硬件微基准：连续与打散 KV，8 / 3 TB/s 能不能达到？
+
+**状态：尚无 GPU 实测。** 本地是 Apple Silicon，没有 CUDA。这次交付 [主脚本](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/kv_bench.py)、[Triton 内核](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/kv_kernels.py) 和 [复跑与 Nsight 说明](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/protocol.md)；本地已核对字节守恒、页表、格式参考和输出口径。CUDA 的内核编译与小样本正确性仍需在目标机器验证。[未实测的计划 JSON](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/plan.json) 的状态是 not_measured，性能结果为 null。
+
+### 固定一层和同一份数据，先测两种页布局
+
+用 32B 推演中的单层形状：8 位会话、每位 131,072 个历史位置、8 个 KV 头、64 个查询头、头维 128、16 个位置一页。旧页按 [OCP MX v1.1](https://www.opencompute.org/documents/ocp-microxcaling-mx-specification-v1-1-0/) 存 MXFP4（含分块尺度），最近 2,048 个位置保留 BF16。连续和打散用相同的逻辑 KV 内容和 Q，只置换冷、热池内的物理槽。这里控制的是显存地址顺序，不是假定能指定 HBM 的物理通道。
+
+按有效载荷计算的目标预算，不是观测值
+
+| 测项 | 每次有效载荷 | 参考目标 | 对应时间预算 |
+| :--- | :--- | :--- | :--- |
+| 分页读探针（冷 + 热） | 1,190,133,760 B | 8 TB/s | ≤148.77 µs |
+| 旧页解包探针（含尺度） | 1,123,024,896 B | 3 TB/s | ≤374.34 µs |
+
+脚本用 CUDA events 在预热后计时，保存中位数、P95 和原始样本。先用完整工作集测“有用字节 ÷ 时间”；再用 [Nsight Compute 官方手册](https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html#nvtx-filtering) 对两种布局采 DRAM 读写字节，核对缓存与额外流量。有效载荷吞吐不等于 HBM 计数器带宽，小尺寸冒烟测试也不能拿来宣称达到 8 TB/s。
+
+### 串行和融合：分别计时，不用相减来估解包峰值
+
+GPU 实测栏 · 只有 CUDA events 和正确性检查通过后才填写
+
+| 测项 | 连续页 | 打散页 | 测的是什么 |
+| :--- | :--- | :--- | :--- |
+| 分页读取 | 未测 | 未测 | 读取冷、热池并写少量校验值；对照 8 TB/s |
+| 片上解包探针 | 未测 | 未测 | 读压缩数据、解包、校验；按压缩输入对照 3 TB/s |
+| 解包并写 BF16 | 未测 | 未测 | 单独展开整份旧 KV，计入额外写回 |
+| 已展开 KV 的 BF16 注意力 | 未测 | 未测 | 和融合路径使用同一分段归约 |
+| 串行解包 + 注意力 | 未测 | 未测 | 同一个计时窗里先写 BF16，再重读计算 |
+| 融合解包 + 注意力 | 未测 | 未测 | 读压缩页后片上解包，无整份 BF16 写回；仍含分段合并 |
+
+融合是片上软件解包加 BF16 乘加，不是原生 FP4 指令。数值验证要求两个内核、两种布局结果一致，并用一个用户的一组查询头和密集 FP32 参考对照。融合更快也可能主要来自少了一次显存写读，而不是解包单元更快；不能从两条端到端延迟相减倒推出融合解包速率。[Triton 分块注意力](https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html)。
+
+### 模拟结果单列：怎样拿实测反校
+
+前文的 **18.61 ms** 仍是 32 层单步的模拟点：8 TB/s HBM、3 TB/s 解包、90 TFLOP/s 有效注意力，并假设理想融合。本节的 148.77 / 374.34 µs 分别只是一层中两个探针的目标时间，不相加，也不替代满步或在线 P95。拿到数据后先用打散页的有效速率校准 HBM，再用融合内核的实际耗时校准注意力路径；若参考内核没过阈值，先区分是页读取、内核占用还是额外写回。合成数据只校验计算一致性，实际 Agent 的长文质量要另测。
+
+```bash
+python3 kv_bench.py --dry-run --json plan.json
+python3 kv_bench.py --users 2 --context 256 --hot 32 --split 64 --samples 3 --repeats 1
+CUDA_VISIBLE_DEVICES=0 python3 kv_bench.py --json kv-128k-8u.json
+```
 
 ## 下一轮实验该验证什么
 
