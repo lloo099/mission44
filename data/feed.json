@@ -1,13 +1,12 @@
 {
-  "updated": "2026-11-30T19:21:12Z",
-  "checked": "2026-12-02T02:44:27Z",
-  "stale": true,
+  "updated": "2026-12-03T07:32:41Z",
+  "checked": "2026-12-03T07:32:41Z",
+  "stale": false,
   "source": "curated (data/feed_pinned.json) + arXiv API",
-  "count": 33,
+  "count": 31,
   "pinned": 8,
-  "live": 25,
-  "buckets_ok": [],
-  "buckets_failed": [
+  "live": 23,
+  "buckets_ok": [
     "rl-llm",
     "reasoning-rl",
     "agentic-rl",
@@ -16,6 +15,7 @@
     "fp8-lowprec",
     "efficient-llm"
   ],
+  "buckets_failed": [],
   "items": [
     {
       "title": "Inkling 2 Small · 11 月 12 日开放权重",
@@ -174,11 +174,11 @@
       "verified": "2026-11-13"
     },
     {
-      "title": "PocketRL: Training a 7B Language Model with Reinforcement Learning on One RTX 5090",
-      "org": "Stephen Chung +1",
-      "year": "2026-11-27",
-      "summary": "It is now common to post-train large language models with reinforcement learning with verifiable rewards (RLVR), but its heavy memory use, and hence high cost, is an important bottleneck for RLVR research and a major expense in training frontier models. We introduce PocketRL, a low-cost, memory-effi…",
-      "url": "https://arxiv.org/abs/2611.37942",
+      "title": "Grounded Policy Learning for Computer Use Agents",
+      "org": "Hyunseo Yang +3",
+      "year": "2026-12-02",
+      "summary": "Multi-modal large language models have given rise to computer use agents (CUAs) that perceive screenshots and operate real desktop applications over long horizons. However, these agents frequently take actions that are plausible for the task at hand but not grounded in the given screen. We attribute…",
+      "url": "https://arxiv.org/abs/2612.04357",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -189,11 +189,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Different Parallelism, Same Bits: Bitwise-Consistent LLM Reinforcement Learning with Unimatch",
-      "org": "Honglin Zhu +8",
-      "year": "2026-11-27",
-      "summary": "Reinforcement learning (RL) of LLMs computes each token's probability twice, once in rollout and once in the trainer, and expects the two to be bitwise consistent. In practice they differ, and this training-inference mismatch (TIM) can make training collapse. TIM mainly comes from parallelism. An en…",
-      "url": "https://arxiv.org/abs/2611.37869",
+      "title": "Generative Curriculum Learning",
+      "org": "Animesh Jha +8",
+      "year": "2026-12-02",
+      "summary": "Curriculum learning, training on data in a defined order rather than at random, has been frustratingly inconsistent for LLM pretraining despite its intuitive appeal, success in reinforcement learning, and ubiquity in human and animal learning environments. We start by implementing representative cur…",
+      "url": "https://arxiv.org/abs/2612.04319",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -204,11 +204,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "TARS: Extending Reinforcement Learning Gains to the Long Tail under Limited Data for Domain-Specific Visual Recognition",
-      "org": "Beomchan Park +2",
-      "year": "2026-11-27",
-      "summary": "Visual recognition in domain-specific applications, such as biodiversity research and agriculture, often suffers from limited and imbalanced training data. Large Vision-Language Models (LVLMs) offer a promising starting point with rich visual and semantic knowledge acquired through web-scale pretrai…",
-      "url": "https://arxiv.org/abs/2611.37281",
+      "title": "Multi-Task Post-Training of Small Language Models for Industrial Job-Person Matching: From SFT Cold-Start to Reinforcement Learning",
+      "org": "Fuyuan Zhang +8",
+      "year": "2026-12-02",
+      "summary": "Job-person matching is a core component of recruitment platforms. Large language models (LLMs) judge semantics better, yet deploying them here is difficult: online pipelines bound latency and concurrency, API and self-hosted inference costs scale with volume, and long chain-of-thought (CoT) tightens…",
+      "url": "https://arxiv.org/abs/2612.04106",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -219,11 +219,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Intern-Med: Step-Level Credit Assignment for Medical Reasoning",
-      "org": "Shuyun Yang +14",
-      "year": "2026-11-27",
-      "summary": "Clinical reasoning is inherently structured: physicians gather evidence, form hypotheses, compare alternatives, and commit to decisions under uncertainty. Yet most approaches to medical specialization of large language models treat reasoning as flat text, supervising and optimizing it only at the tr…",
-      "url": "https://arxiv.org/abs/2611.37274",
+      "title": "Improving Sequential Recommendation through Reinforced Serendipitous Guidance from LLMs",
+      "org": "Hongxi Cui +10",
+      "year": "2026-12-02",
+      "summary": "Serendipity recommendation aims to introduce unexpected yet interesting items to broaden user interests, mitigating filter bubbles and improving long-term system profits. While recent studies have explored Large Language Models (LLMs) for serendipitous recommendation, existing methods still fail to:…",
+      "url": "https://arxiv.org/abs/2612.03849",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -234,11 +234,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Proactive Monitoring and Mitigation of Reward Hacking in Recursively Improving AI via Representational Effective Theory",
-      "org": "Muhammed Ustaomeroglu +1",
-      "year": "2026-11-27",
-      "summary": "Future AI systems capable of recursive self-improvement could develop undesirable behaviors that were absent at deployment. In this paper, we use Representational Effective Theory (RET), a recently developed interpretability framework that can learn low-dimensional macrostates and their dynamics fro…",
-      "url": "https://arxiv.org/abs/2611.37159",
+      "title": "RLEF: Reinforcement Learning from Ecosystem Feedback for LLM-Powered Industrial Retrieval",
+      "org": "Ziwei Guan +21",
+      "year": "2026-12-02",
+      "summary": "Industrial recommendation systems increasingly use LLM-generated content as input, but the generators are still trained primarily with language-level objectives that ignore the retrieval outcomes their content induces. Attributed conversions appear to provide the missing supervision, but each conver…",
+      "url": "https://arxiv.org/abs/2612.03359",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -249,11 +249,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Beyond Sharpening: Proper Scoring Policy Optimization for Online LLM Reasoning",
-      "org": "Zhengyuan Fan",
-      "year": "2026-11-27",
-      "summary": "Online reinforcement learning methods such as GRPO have become the main way to improve the reasoning of large language models, yet it is still debated whether their gains come mainly from sharpening, that is, from making the model's existing answer distribution more concentrated. The answer decides …",
-      "url": "https://arxiv.org/abs/2611.37158",
+      "title": "Seen but Overruled: Why Multimodal LLM Judges Miss Visual Errors and What Repairs Them",
+      "org": "Shuyang Hou +3",
+      "year": "2026-12-02",
+      "summary": "Multimodal LLM judges score model outputs and supply training rewards, yet they often reward fluent responses that contradict the image. Is such a judge blind to the contradiction, or does it see it and rule against it anyway? We answer in three steps. Measure: CrossExam, 5,713 quadruples, crosses t…",
+      "url": "https://arxiv.org/abs/2612.03224",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -264,11 +264,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "G-Skill: Graph-Grounded Skill Evolution for Agentic Reinforcement Learning",
-      "org": "Jue Hou +8",
-      "year": "2026-11-27",
-      "summary": "Equipping large language model agents with reusable skills improves exploration and generalization in agentic reinforcement learning. However, existing skill-learning methods typically distill trajectories into isolated skills via costly language-model generation and update the bank only by adding o…",
-      "url": "https://arxiv.org/abs/2611.36935",
+      "title": "AscendInfraBench: Benchmarking Coding Agents for Full-Lifecycle LLM Infrastructure Engineering on Ascend NPUs",
+      "org": "Zechao Chen +11",
+      "year": "2026-12-02",
+      "summary": "We introduce a task construction method for evaluating coding agents on full-lifecycle LLM infrastructure engineering. Each task fixes the model workload, required computation, state transitions, and performance objectives while leaving implementation choices open. Using this method, we construct As…",
+      "url": "https://arxiv.org/abs/2612.03065",
       "category": "rl-llm",
       "tags": [
         "live",
@@ -279,11 +279,26 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Granite Docling V2: Technical Report",
-      "org": "Ahmed Nassar +18",
-      "year": "2026-11-27",
-      "summary": "We present Granite Docling V2, a family of two compact vision-language models, Granite Docling V2 500M and Granite Docling V2 2B, designed around one principle: a document's representation should preserve its structure as well as its text. Each model converts a page image directly into DocLang, a st…",
-      "url": "https://arxiv.org/abs/2611.37727",
+      "title": "PolicyPolish: LLM-Guided Weight Editing of Reinforcement Learning Policies for Dynamic RMSA in Elastic Optical Networks",
+      "org": "Masayuki Shimoda",
+      "year": "2026-12-02",
+      "summary": "We propose PolicyPolish, in which an LLM improves a trained reinforcement-learning RMSA policy by editing its weights, guided by a few simulation runs. On NSFNET and JPN48, it reduces the blocking probability of Graph Transformer policies by up to 43% without retraining.",
+      "url": "https://arxiv.org/abs/2612.02938",
+      "category": "rl-llm",
+      "tags": [
+        "live",
+        "rl-llm",
+        "auto"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取"
+    },
+    {
+      "title": "StratEdit: Curing Overthinking via 0.3% Weight Edits Without RL",
+      "org": "Qihong Lin +2",
+      "year": "2026-12-02",
+      "summary": "Long chain-of-thought reasoning models suffer from severe overthinking, which inflates latency and causes repeated self-doubt that triggers looping truncations and self-overturns. Existing decoding truncation and early-exit probes fail to reshape the underlying reasoning rhythm, while online length-…",
+      "url": "https://arxiv.org/abs/2612.04220",
       "category": "reasoning-rl",
       "tags": [
         "live",
@@ -294,11 +309,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Not All Tokens Should Be Treated Equally: Context Credits Reassignment",
-      "org": "Shujian Gao +7",
-      "year": "2026-11-27",
-      "summary": "Multimodal Reinforcement learning with verifiable rewards (RLVR) algorithms assign the same advantage to every token in a generated sequence, providing no differential signal for tokens with varying degrees of dependence on visual evidence. A simple experiment confirms this issue: \\textbf{scaling to…",
-      "url": "https://arxiv.org/abs/2611.37368",
+      "title": "From Solving Ability to Solvability: A Two-Stage Verifiable Reward-based Policy Optimization Framework for Math Word Problem Generation",
+      "org": "Zhuoxuan Jiang +4",
+      "year": "2026-12-02",
+      "summary": "Automatically generating reliable math word problems (MWPs) is both important and challenging. Although recent approaches based on large language models (LLMs) have shown promising progress, they still struggle to guarantee the solvability of generated problems. In this paper, we investigate how the…",
+      "url": "https://arxiv.org/abs/2612.03981",
       "category": "reasoning-rl",
       "tags": [
         "live",
@@ -309,11 +324,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "PRFT: Prefix Rejection Fine-Tuning for Multimodal Reasoning Distillation",
-      "org": "Binjie Zhang +3",
-      "year": "2026-11-27",
-      "summary": "In multimodal reasoning distillation, post-training methods such as supervised fine-tuning (SFT) enable a student vision-language model (VLM) to learn stronger reasoning capabilities from a teacher model. However, on complex figures, teacher trajectories decouple visual deduction from text terminati…",
-      "url": "https://arxiv.org/abs/2611.37223",
+      "title": "RLVR Makes Old Answers More Common on MATH-Perturb but Not on New Problems",
+      "org": "Mao Li",
+      "year": "2026-12-02",
+      "summary": "Reinforcement learning with verifiable rewards (RLVR) improves the mathematical reasoning of language models, but may not remove all errors equally. This paper studies one error: giving the answer of a well-known original problem (the old answer) after a modification has changed the correct answer. …",
+      "url": "https://arxiv.org/abs/2612.03956",
       "category": "reasoning-rl",
       "tags": [
         "live",
@@ -324,11 +339,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Aligning Physical Reasoning and Video Generation via Coupled Reinforcement Learning",
-      "org": "Yanzhe Hu +4",
-      "year": "2026-11-27",
-      "summary": "Image-to-video models can produce visually realistic videos, which, yet, often violate the physical constraints of motion and interactions. This is harmful for the downstream embodied prediction and planning. Recent remedies focus on reasoning-based prompt refinement or post-training of the video ge…",
-      "url": "https://arxiv.org/abs/2611.36916",
+      "title": "Beyond Text Coordinates: A Dorsal Pathway for Vision-Language-Action Models",
+      "org": "Xiwen Chen +6",
+      "year": "2026-12-02",
+      "summary": "Physical AI needs models that turn language into precise physical action. Yet embodied vision-language models and vision-language-action (VLA) models often express spatial grounding as autoregressive text coordinates, which must be generated number by number and parsed back into pixels, or as opaque…",
+      "url": "https://arxiv.org/abs/2612.03325",
       "category": "reasoning-rl",
       "tags": [
         "live",
@@ -339,26 +354,41 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Revisit with Evidence: Agentic Video Generation with Spatial Memory",
-      "org": "Qirui Zhong +3",
-      "year": "2026-11-27",
-      "summary": "Camera-controlled video generation should preserve scenes across revisits despite incomplete historical evidence. We introduce Revisit-with-Evidence, an agentic framework that learns to coordinate visual Memory and Geometry tools around a frozen video backbone. An evidence-conditioned planner select…",
-      "url": "https://arxiv.org/abs/2611.37026",
-      "category": "agentic-rl",
+      "title": "Merging RLVR-Trained Experts via Policy-Shift-Guided Spectral Alignment",
+      "org": "Geeho Kim +4",
+      "year": "2026-12-02",
+      "summary": "We propose Policy-Shift-Guided Spectral Alignment (PSA), a novel model-merging framework for experts independently post-trained using reinforcement learning with verifiable rewards (RLVR). It consolidates these experts into a single model without joint retraining. We first show that existing merging…",
+      "url": "https://arxiv.org/abs/2612.03299",
+      "category": "reasoning-rl",
       "tags": [
         "live",
-        "agentic-rl",
+        "reasoning-rl",
         "auto"
       ],
       "confidence": "self-reported",
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Generic, Not Wrong: Behavioural Drift under Visual KV-Cache Pruning",
-      "org": "Md Salman Shamil +1",
-      "year": "2026-11-27",
-      "summary": "Visual tokens dominate the KV cache of Video-LLMs, making their pruning a common efficiency strategy whose validity is typically established by showing that task accuracy is preserved. A flat accuracy curve does not imply preserved behaviour: across twelve pruning configurations on NExT-QA, up to 27…",
-      "url": "https://arxiv.org/abs/2611.37419",
+      "title": "SPARK: Path-Aware Experiential Self-Evolution for VLMs Spatiotemporal Reasoning",
+      "org": "Chengzhengxu Li +7",
+      "year": "2026-12-02",
+      "summary": "While vision-language models (VLMs) perform well on general tasks, their spatiotemporal reasoning remains limited. Existing distillation and Reinforcement Learning (RL) methods are often computationally expensive and poorly generalizable. Recent studies suggest that model self-improvement by experie…",
+      "url": "https://arxiv.org/abs/2612.03226",
+      "category": "reasoning-rl",
+      "tags": [
+        "live",
+        "reasoning-rl",
+        "auto"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取"
+    },
+    {
+      "title": "Sequential Stopping Rules for LLM Reasoning",
+      "org": "Terence D. Agbeyegbe +1",
+      "year": "2026-12-02",
+      "summary": "Long-context reasoning in large language models (LLMs) is sequential evidence accumulation: each added sample, token, or step contributes information, and when computation is costly, deciding when to stop is a statistical problem. Existing heuristics (fixed budgets, confidence thresholds, entropy-ba…",
+      "url": "https://arxiv.org/abs/2612.04034",
       "category": "sparse-attention",
       "tags": [
         "live",
@@ -369,11 +399,56 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "BudgetGT: Distributed Full-Graph Transformer on Large Graphs with Budgeted Attention and Memory",
-      "org": "Chu Zhao +3",
-      "year": "2026-11-27",
-      "summary": "Graph Transformers have attracted increasing attention for their ability to capture nonlocal dependencies. However, pairwise attention makes training on large graphs costly. Although sparse attention reduces this burden, computational and memory demands can remain prohibitively high on a single GPU.…",
-      "url": "https://arxiv.org/abs/2611.37397",
+      "title": "MiniMesh: Breaking Interconnect, DVFS, and Routing Walls for Distributed LLM Inference on Commodity Apple Silicon Clusters",
+      "org": "YinChing Zhao +3",
+      "year": "2026-12-02",
+      "summary": "Serving dense (27.48 GiB 8-bit 27B) and sparse Mixture-of-Experts (19.03 GiB 4-bit 35B-A3B) models interactively across 7x16 GiB Apple M4 Mac minis exposes three hardware and software walls that break datacenter parallelism: (1) a dual-speed Thunderbolt 4 (TB4) cliff, where macOS L3 forwarding colla…",
+      "url": "https://arxiv.org/abs/2612.03838",
+      "category": "efficient-llm",
+      "tags": [
+        "live",
+        "efficient-llm",
+        "auto"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取"
+    },
+    {
+      "title": "Specialization Before Routing: Router-Free Competition Unlocks High Hindsight Performance in Mixture-of-Experts",
+      "org": "So Kariyama +1",
+      "year": "2026-12-02",
+      "summary": "Mixture-of-Experts (MoE) was originally proposed to improve the overall performance of a model through a division of labor in which each expert handles the inputs for which it is best suited. Recent MoE-based large language models, however, have adopted this architecture primarily for its computatio…",
+      "url": "https://arxiv.org/abs/2612.03136",
+      "category": "efficient-llm",
+      "tags": [
+        "live",
+        "efficient-llm",
+        "auto"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取"
+    },
+    {
+      "title": "Hyperparameter Transfer For Reinforcement Learning Post-Training",
+      "org": "Yihe Dong +2",
+      "year": "2026-12-01",
+      "summary": "Reinforcement learning (RL) post-training of language models can be unstable and sensitive to hyperparameter choices, requiring extensive tuning that is particularly costly for larger models. We investigate whether hyperparameters selected on a smaller model can transfer to wider and deeper models d…",
+      "url": "https://arxiv.org/abs/2612.02728",
+      "category": "reasoning-rl",
+      "tags": [
+        "live",
+        "reasoning-rl",
+        "auto"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取"
+    },
+    {
+      "title": "Shorter Sequences, Faster Models: Sequence Length Compression as a Stackable Primitive for LLM Training and Inference",
+      "org": "Marc Neumann",
+      "year": "2026-12-01",
+      "summary": "The efficiency of decoder-only LLMs is routinely improved by making attention cheaper per token: reducing KV-cache size, restricting the receptive field, or replacing the attention operator. All of these leave the number of tokens flowing through the network unchanged, so the FFNs and the token-wise…",
+      "url": "https://arxiv.org/abs/2612.02368",
       "category": "sparse-attention",
       "tags": [
         "live",
@@ -384,86 +459,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "RTAQ: Reasoning Termination Aware Quantization for Mixture of Experts Architectures",
-      "org": "Minjae Choi +3",
-      "year": "2026-11-27",
-      "summary": "Extreme low-bit post-training quantization is key to serving large-scale mixture-of-experts (MoE) language models, yet reasoning models quantized to around two bits often collapse on long-horizon reasoning tasks. We show that a major source of this collapse is not a loss of knowledge but a failure t…",
-      "url": "https://arxiv.org/abs/2611.37751",
-      "category": "efficient-llm",
-      "tags": [
-        "live",
-        "efficient-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "Scaling Laws for LLM Memory Sparsity",
-      "org": "Maciej Stefaniak +5",
-      "year": "2026-11-27",
-      "summary": "Sparse memory architectures offer a route to expanding language-model capacity while accessing only a small fraction of parameters per token. Their finer access granularity promises greater sparsity than conventional mixture-of-experts (MoE), but how memory capacity should scale with active computat…",
-      "url": "https://arxiv.org/abs/2611.37471",
-      "category": "efficient-llm",
-      "tags": [
-        "live",
-        "efficient-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "Bidirectional Across Items, Sequential Within IDs: Hierarchy-Preserving Masked Discrete Diffusion for Generative Recommendation",
-      "org": "Katherine Tieu +7",
-      "year": "2026-11-27",
-      "summary": "Generative recommendation represents items with hierarchical semantic IDs (SIDs) and casts next-item prediction as sequence generation. Autoregressive language models preserve the coarse-to-fine order imposed by residual quantization but apply the same causal factorization across the interaction seq…",
-      "url": "https://arxiv.org/abs/2611.37093",
-      "category": "efficient-llm",
-      "tags": [
-        "live",
-        "efficient-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "ESEA: Error-Aware Sparse Expert Allocation for Efficient Diffusion MoE Inference",
-      "org": "Jing Xu +3",
-      "year": "2026-11-27",
-      "summary": "Mixture-of-Experts (MoE) has emerged as a promising paradigm for scaling diffusion models, yet activating a fixed number of experts for all tokens leaves computational redundancy. Existing expert skipping methods mainly target LLMs and overlook the iterative denoising nature of diffusion models, lea…",
-      "url": "https://arxiv.org/abs/2611.36930",
-      "category": "efficient-llm",
-      "tags": [
-        "live",
-        "efficient-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "MedFrame-R1: Reliable Reinforcement Learning Framework for a Baseline Medical MLLM with Multimodal Reasoning",
-      "org": "Shayan Nasiriboukani +7",
-      "year": "2026-11-26",
-      "summary": "Reinforcement learning (RL) with rewards from LLM judges is increasingly used to improve medical multimodal large language models (MLLMs), yet the reliability and reproducibility of these pipelines remain insufficiently examined. We identify four fundamental limitations: uninformative reward groups …",
-      "url": "https://arxiv.org/abs/2611.36732",
-      "category": "rl-llm",
-      "tags": [
-        "live",
-        "rl-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "KVFocus: A Perturbation-Theoretic Token-Risk Score for Selective KV Cache Reuse in RAG",
-      "org": "Shizhuo Zhang +12",
-      "year": "2026-11-26",
-      "summary": "In retrieval-augmented generation (RAG) scenarios, the prefill delay of long inputs to large language models (LLMs) is the dominant component of the time-to-first-token (TTFT). Reusing KV caches across different LLM inputs reduces this cost, but the resulting cross-context mismatch on reused chunks …",
-      "url": "https://arxiv.org/abs/2611.36349",
+      "title": "Anchor: Amortized KV-Cache Compaction for Procedural Skills",
+      "org": "Weixing Wang +7",
+      "year": "2026-12-01",
+      "summary": "LLM agents increasingly rely on long procedural skills: prompts packaging tool schemas and invocation instructions that consume extensive context on every request. KV-cache compaction promises to reclaim this budget by emitting a compacted KV prefix for unseen skills in a single forward pass, yet ex…",
+      "url": "https://arxiv.org/abs/2612.02283",
       "category": "sparse-attention",
       "tags": [
         "live",
@@ -474,56 +474,26 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Same-Expert Iteration Improves a Translation MoE Where Expert Communication Does Not",
-      "org": "Libo Sun +3",
-      "year": "2026-11-26",
-      "summary": "Mixture-of-Experts (MoE) models scale through sparse expert routing, but experts process tokens independently. A natural hypothesis is that expert communication (learned topologies, message passing, or sequential chains) should improve performance. We test this on WMT14 En-De translation with a smal…",
-      "url": "https://arxiv.org/abs/2611.36726",
-      "category": "efficient-llm",
+      "title": "SealKV: Accurate Low-Bit KV Compression for Faster LLM Inference",
+      "org": "Lijie Yang +4",
+      "year": "2026-12-01",
+      "summary": "Long-context reasoning and agentic workloads have made the key-value (KV) cache the dominant cost of LLM serving: it is re-read at every decoding step and grows with every generated token, bounding both decoding speed and concurrency. Compressing it pays off only if it combines high quality, low mem…",
+      "url": "https://arxiv.org/abs/2612.02036",
+      "category": "sparse-attention",
       "tags": [
         "live",
-        "efficient-llm",
+        "sparse-attention",
         "auto"
       ],
       "confidence": "self-reported",
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "Temporal Expert Caching for Accelerating Inference in MoE Diffusion Language Models",
-      "org": "Vikhyath Kothamasu +2",
-      "year": "2026-11-26",
-      "summary": "Diffusion models have become the industry standard for image and video generation, with properties such as parallel decoding and bidirectional context distinguishing them from classical autoregressive alternatives. Diffusion language models (DLMs) bring the same principles to text, and recent models…",
-      "url": "https://arxiv.org/abs/2611.36634",
-      "category": "efficient-llm",
-      "tags": [
-        "live",
-        "efficient-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "RScale: Routing-Aware Token-Adaptive Output Correction for Dynamic Expert Skipping in Mixture-of-Experts LLMs",
-      "org": "Zhenhao Zhu +3",
-      "year": "2026-11-26",
-      "summary": "Dynamic expert skipping reduces the inference cost of Mixture-of-Experts (MoE) LLMs by executing only a token-dependent subset of the top-$k$ routed experts. Renormalizing the router weights over the surviving experts keeps the mixture convex, but it changes the statistics of the MoE output: the out…",
-      "url": "https://arxiv.org/abs/2611.36514",
-      "category": "efficient-llm",
-      "tags": [
-        "live",
-        "efficient-llm",
-        "auto"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取"
-    },
-    {
-      "title": "MXFP4 for LLM Inference: Complementary Post-Training Quantization Techniques and Their Interactions",
-      "org": "Natalia Frumkin +4",
-      "year": "2026-11-24",
-      "summary": "Recent advances in low-precision representation have introduced several microscaling numerical formats for LLM quantization. By sharing a scale factor across groups of 16 or 32 elements, these formats enable aggressive low-precision quantization with minimal accuracy degradation, particularly when c…",
-      "url": "https://arxiv.org/abs/2611.32873",
+      "title": "ZenMargin: Margin-Refined Two-Limb FP4 Attention for Long-Context Language Models",
+      "org": "Yingwei Song +4",
+      "year": "2026-11-28",
+      "summary": "Long-context LLM serving faces a frustrating trade-off on 4-bit tensor cores: uniform 4-bit attention degrades long-range retrieval, while selective FP16 fallback forces systems to keep a full-precision KV cache and leaves decoding unaccelerated. We show that no FP16 backup is needed. Analyzing why …",
+      "url": "https://arxiv.org/abs/2611.39144",
       "category": "fp8-lowprec",
       "tags": [
         "live",
@@ -534,11 +504,11 @@
       "source": "arXiv · 自动抓取"
     },
     {
-      "title": "DeCo-Attention: Decompose to Compensate for Low-Precision Attention",
-      "org": "Yuhang He +10",
-      "year": "2026-11-24",
-      "summary": "Self-attention over tens of thousands of tokens dominates the generation time of video diffusion transformers, because its cost grows quadratically with sequence length. The FP4 matrix products of modern GPUs can speed up attention, but the 4-bit rounding of the queries Q and the keys K introduces l…",
-      "url": "https://arxiv.org/abs/2611.32035",
+      "title": "Reducing Memory Traffic in FP4 LLM Training",
+      "org": "Chandra Sekhar Mummidi +1",
+      "year": "2026-11-28",
+      "summary": "Native FP4 training retains higher-precision gradient computation and weight-gradient accumulation. Our characterization of NVIDIA Transformer Engine on Blackwell identifies two sources of intermediate global-memory traffic: a numerical boundary, where unavailable scaling information forces gradient…",
+      "url": "https://arxiv.org/abs/2611.39032",
       "category": "fp8-lowprec",
       "tags": [
         "live",
