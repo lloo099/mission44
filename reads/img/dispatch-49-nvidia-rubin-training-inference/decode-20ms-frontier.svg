@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="805" viewBox="0 0 750 805" role="img" aria-labelledby="title desc">
+<title id="title">128K × 8 人的 20 毫秒达标区间</title>
+<desc id="desc">两张表同为 120 TFLOP/s 注意力有效算力。上图让解包与注意力串行，下图假设可以理想重叠。单元格是模拟毫秒数，绿色加粗代表小于等于 20 毫秒。</desc>
+<style>text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#19323a}.h{font-size:26px;font-weight:700}.sub{font-size:19px;font-weight:650}.axis{font-size:14px;font-weight:650}.num{font-size:14px;font-variant-numeric:tabular-nums}.pass{font-weight:750;fill:#165640}.muted{font-size:13px;fill:#425f66}.tag{font-size:13px;fill:#48686e;font-weight:650}</style>
+<rect width="750" height="805" fill="#f7faf9"/>
+<text x="24" y="28" class="tag" text-anchor="start">DISPATCH 49  /  模拟器扫参 · 32B 混合精度 KV</text>
+<text x="24" y="63" class="h" text-anchor="start">128K × 8 人：20 ms 的达标区间</text>
+<text x="24" y="88" class="muted" text-anchor="start">单步时间（ms）；固定 120 TFLOP/s 有效注意力与 40 ns / DMA 组</text>
+<rect x="24" y="104" width="12" height="12" fill="#c7e9d6"/>
+<text x="43" y="115" class="muted" text-anchor="start">绿色加粗：≤20 ms</text>
+<rect x="213" y="104" width="12" height="12" fill="#f3e0d5"/>
+<text x="232" y="115" class="muted" text-anchor="start">其余：未达标</text>
+<text x="24" y="142" class="sub" text-anchor="start">A · 串行：每组解包后再做注意力</text>
+<text x="24" y="172" class="axis" text-anchor="start">解包</text>
+<text x="78" y="172" class="muted" text-anchor="middle">TB/s</text>
+<text x="715" y="142" class="muted" text-anchor="end">HBM（TB/s）</text>
+<text x="144.0" y="174" class="axis" text-anchor="middle">4</text>
+<text x="81" y="205" class="axis" text-anchor="middle">8</text>
+<rect x="112" y="187" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 8 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="204" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="233" class="axis" text-anchor="middle">7</text>
+<rect x="112" y="215" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 7 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="232" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="261" class="axis" text-anchor="middle">6</text>
+<rect x="112" y="243" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 6 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="260" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="289" class="axis" text-anchor="middle">5</text>
+<rect x="112" y="271" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 5 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="288" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="317" class="axis" text-anchor="middle">4</text>
+<rect x="112" y="299" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 4 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="316" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="345" class="axis" text-anchor="middle">3</text>
+<rect x="112" y="327" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 3 TB/s：27.1852 ms，未达标</title></rect>
+<text x="144.0" y="344" class="num" text-anchor="middle">27.2</text>
+<text x="81" y="373" class="axis" text-anchor="middle">2</text>
+<rect x="112" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 2 TB/s：33.1739 ms，未达标</title></rect>
+<text x="144.0" y="372" class="num" text-anchor="middle">33.2</text>
+<text x="81" y="401" class="axis" text-anchor="middle">1</text>
+<rect x="112" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 1 TB/s：51.1402 ms，未达标</title></rect>
+<text x="144.0" y="400" class="num" text-anchor="middle">51.1</text>
+<text x="211.0" y="174" class="axis" text-anchor="middle">5</text>
+<rect x="179" y="187" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 8 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="204" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="215" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 7 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="232" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="243" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 6 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="260" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="271" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 5 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="288" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 4 TB/s：23.2347 ms，未达标</title></rect>
+<text x="211.0" y="316" class="num" text-anchor="middle">23.2</text>
+<rect x="179" y="327" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 5，解包 3 TB/s：26.2290 ms，未达标</title></rect>
+<text x="211.0" y="344" class="num" text-anchor="middle">26.2</text>
+<rect x="179" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 5，解包 2 TB/s：32.2177 ms，未达标</title></rect>
+<text x="211.0" y="372" class="num" text-anchor="middle">32.2</text>
+<rect x="179" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 5，解包 1 TB/s：50.1849 ms，未达标</title></rect>
+<text x="211.0" y="400" class="num" text-anchor="middle">50.2</text>
+<text x="278.0" y="174" class="axis" text-anchor="middle">6</text>
+<rect x="246" y="187" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 8 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="204" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="215" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 7 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="232" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="243" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 6 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="260" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="271" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 5 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="288" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 4 TB/s：22.5972 ms，未达标</title></rect>
+<text x="278.0" y="316" class="num" text-anchor="middle">22.6</text>
+<rect x="246" y="327" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 6，解包 3 TB/s：25.5916 ms，未达标</title></rect>
+<text x="278.0" y="344" class="num" text-anchor="middle">25.6</text>
+<rect x="246" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 6，解包 2 TB/s：31.5803 ms，未达标</title></rect>
+<text x="278.0" y="372" class="num" text-anchor="middle">31.6</text>
+<rect x="246" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 6，解包 1 TB/s：49.5480 ms，未达标</title></rect>
+<text x="278.0" y="400" class="num" text-anchor="middle">49.5</text>
+<text x="345.0" y="174" class="axis" text-anchor="middle">7</text>
+<rect x="313" y="187" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 8 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="204" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="215" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 7 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="232" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="243" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 6 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="260" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="271" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 7，解包 5 TB/s：20.3453 ms，未达标</title></rect>
+<text x="345.0" y="288" class="num" text-anchor="middle">20.3</text>
+<rect x="313" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 7，解包 4 TB/s：22.1419 ms，未达标</title></rect>
+<text x="345.0" y="316" class="num" text-anchor="middle">22.1</text>
+<rect x="313" y="327" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 7，解包 3 TB/s：25.1363 ms，未达标</title></rect>
+<text x="345.0" y="344" class="num" text-anchor="middle">25.1</text>
+<rect x="313" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 7，解包 2 TB/s：31.1250 ms，未达标</title></rect>
+<text x="345.0" y="372" class="num" text-anchor="middle">31.1</text>
+<rect x="313" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 7，解包 1 TB/s：49.0931 ms，未达标</title></rect>
+<text x="345.0" y="400" class="num" text-anchor="middle">49.1</text>
+<text x="412.0" y="174" class="axis" text-anchor="middle">8</text>
+<rect x="380" y="187" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 8 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="204" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="215" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 7 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="232" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="243" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 6 TB/s：18.8061 ms，达标</title></rect>
+<text x="412.0" y="260" class="num pass" text-anchor="middle">18.8</text>
+<rect x="380" y="271" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 8，解包 5 TB/s：20.0038 ms，未达标</title></rect>
+<text x="412.0" y="288" class="num" text-anchor="middle">20.004</text>
+<rect x="380" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 8，解包 4 TB/s：21.8004 ms，未达标</title></rect>
+<text x="412.0" y="316" class="num" text-anchor="middle">21.8</text>
+<rect x="380" y="327" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 8，解包 3 TB/s：24.7948 ms，未达标</title></rect>
+<text x="412.0" y="344" class="num" text-anchor="middle">24.8</text>
+<rect x="380" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 8，解包 2 TB/s：30.7835 ms，未达标</title></rect>
+<text x="412.0" y="372" class="num" text-anchor="middle">30.8</text>
+<rect x="380" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 8，解包 1 TB/s：48.7519 ms，未达标</title></rect>
+<text x="412.0" y="400" class="num" text-anchor="middle">48.8</text>
+<text x="479.0" y="174" class="axis" text-anchor="middle">9</text>
+<rect x="447" y="187" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 8 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="204" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="215" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 7 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="232" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="243" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 9，解包 6 TB/s：18.6303 ms，达标</title></rect>
+<text x="479.0" y="260" class="num pass" text-anchor="middle">18.6</text>
+<rect x="447" y="271" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 9，解包 5 TB/s：19.8281 ms，达标</title></rect>
+<text x="479.0" y="288" class="num pass" text-anchor="middle">19.8</text>
+<rect x="447" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 9，解包 4 TB/s：21.6247 ms，未达标</title></rect>
+<text x="479.0" y="316" class="num" text-anchor="middle">21.6</text>
+<rect x="447" y="327" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 9，解包 3 TB/s：24.6191 ms，未达标</title></rect>
+<text x="479.0" y="344" class="num" text-anchor="middle">24.6</text>
+<rect x="447" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 9，解包 2 TB/s：30.6080 ms，未达标</title></rect>
+<text x="479.0" y="372" class="num" text-anchor="middle">30.6</text>
+<rect x="447" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 9，解包 1 TB/s：48.5764 ms，未达标</title></rect>
+<text x="479.0" y="400" class="num" text-anchor="middle">48.6</text>
+<text x="546.0" y="174" class="axis" text-anchor="middle">10</text>
+<rect x="514" y="187" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 8 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="204" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="215" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 7 TB/s：17.7501 ms，达标</title></rect>
+<text x="546.0" y="232" class="num pass" text-anchor="middle">17.8</text>
+<rect x="514" y="243" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 10，解包 6 TB/s：18.6056 ms，达标</title></rect>
+<text x="546.0" y="260" class="num pass" text-anchor="middle">18.6</text>
+<rect x="514" y="271" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 10，解包 5 TB/s：19.8034 ms，达标</title></rect>
+<text x="546.0" y="288" class="num pass" text-anchor="middle">19.8</text>
+<rect x="514" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 10，解包 4 TB/s：21.6000 ms，未达标</title></rect>
+<text x="546.0" y="316" class="num" text-anchor="middle">21.6</text>
+<rect x="514" y="327" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 10，解包 3 TB/s：24.5943 ms，未达标</title></rect>
+<text x="546.0" y="344" class="num" text-anchor="middle">24.6</text>
+<rect x="514" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 10，解包 2 TB/s：30.5834 ms，未达标</title></rect>
+<text x="546.0" y="372" class="num" text-anchor="middle">30.6</text>
+<rect x="514" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 10，解包 1 TB/s：48.5518 ms，未达标</title></rect>
+<text x="546.0" y="400" class="num" text-anchor="middle">48.6</text>
+<text x="613.0" y="174" class="axis" text-anchor="middle">11</text>
+<rect x="581" y="187" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 8 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="204" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="215" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 7 TB/s：17.7299 ms，达标</title></rect>
+<text x="613.0" y="232" class="num pass" text-anchor="middle">17.7</text>
+<rect x="581" y="243" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 11，解包 6 TB/s：18.5854 ms，达标</title></rect>
+<text x="613.0" y="260" class="num pass" text-anchor="middle">18.6</text>
+<rect x="581" y="271" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 11，解包 5 TB/s：19.7831 ms，达标</title></rect>
+<text x="613.0" y="288" class="num pass" text-anchor="middle">19.8</text>
+<rect x="581" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 11，解包 4 TB/s：21.5797 ms，未达标</title></rect>
+<text x="613.0" y="316" class="num" text-anchor="middle">21.6</text>
+<rect x="581" y="327" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 11，解包 3 TB/s：24.5741 ms，未达标</title></rect>
+<text x="613.0" y="344" class="num" text-anchor="middle">24.6</text>
+<rect x="581" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 11，解包 2 TB/s：30.5634 ms，未达标</title></rect>
+<text x="613.0" y="372" class="num" text-anchor="middle">30.6</text>
+<rect x="581" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 11，解包 1 TB/s：48.5318 ms，未达标</title></rect>
+<text x="613.0" y="400" class="num" text-anchor="middle">48.5</text>
+<text x="680.0" y="174" class="axis" text-anchor="middle">12</text>
+<rect x="648" y="187" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 8 TB/s：17.0713 ms，达标</title></rect>
+<text x="680.0" y="204" class="num pass" text-anchor="middle">17.1</text>
+<rect x="648" y="215" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 7 TB/s：17.7130 ms，达标</title></rect>
+<text x="680.0" y="232" class="num pass" text-anchor="middle">17.7</text>
+<rect x="648" y="243" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 12，解包 6 TB/s：18.5685 ms，达标</title></rect>
+<text x="680.0" y="260" class="num pass" text-anchor="middle">18.6</text>
+<rect x="648" y="271" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 12，解包 5 TB/s：19.7663 ms，达标</title></rect>
+<text x="680.0" y="288" class="num pass" text-anchor="middle">19.8</text>
+<rect x="648" y="299" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 12，解包 4 TB/s：21.5629 ms，未达标</title></rect>
+<text x="680.0" y="316" class="num" text-anchor="middle">21.6</text>
+<rect x="648" y="327" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 12，解包 3 TB/s：24.5573 ms，未达标</title></rect>
+<text x="680.0" y="344" class="num" text-anchor="middle">24.6</text>
+<rect x="648" y="355" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 12，解包 2 TB/s：30.5466 ms，未达标</title></rect>
+<text x="680.0" y="372" class="num" text-anchor="middle">30.5</text>
+<rect x="648" y="383" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 12，解包 1 TB/s：48.5150 ms，未达标</title></rect>
+<text x="680.0" y="400" class="num" text-anchor="middle">48.5</text>
+<text x="24" y="427" class="sub" text-anchor="start">B · 理想融合：每组取两者较慢的时间</text>
+<text x="24" y="457" class="axis" text-anchor="start">解包</text>
+<text x="78" y="457" class="muted" text-anchor="middle">TB/s</text>
+<text x="715" y="427" class="muted" text-anchor="end">HBM（TB/s）</text>
+<text x="144.0" y="459" class="axis" text-anchor="middle">4</text>
+<text x="81" y="490" class="axis" text-anchor="middle">8</text>
+<rect x="112" y="472" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 8 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="489" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="518" class="axis" text-anchor="middle">7</text>
+<rect x="112" y="500" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 7 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="517" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="546" class="axis" text-anchor="middle">6</text>
+<rect x="112" y="528" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 6 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="545" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="574" class="axis" text-anchor="middle">5</text>
+<rect x="112" y="556" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 5 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="573" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="602" class="axis" text-anchor="middle">4</text>
+<rect x="112" y="584" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 4 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="601" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="630" class="axis" text-anchor="middle">3</text>
+<rect x="112" y="612" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 3 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="629" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="658" class="axis" text-anchor="middle">2</text>
+<rect x="112" y="640" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 2 TB/s：25.4931 ms，未达标</title></rect>
+<text x="144.0" y="657" class="num" text-anchor="middle">25.5</text>
+<text x="81" y="686" class="axis" text-anchor="middle">1</text>
+<rect x="112" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 4，解包 1 TB/s：42.1218 ms，未达标</title></rect>
+<text x="144.0" y="685" class="num" text-anchor="middle">42.1</text>
+<text x="211.0" y="459" class="axis" text-anchor="middle">5</text>
+<rect x="179" y="472" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 8 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="489" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="500" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 7 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="517" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="528" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 6 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="545" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="556" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 5 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="573" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="584" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 4 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="601" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="612" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 3 TB/s：22.7404 ms，未达标</title></rect>
+<text x="211.0" y="629" class="num" text-anchor="middle">22.7</text>
+<rect x="179" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 5，解包 2 TB/s：23.1994 ms，未达标</title></rect>
+<text x="211.0" y="657" class="num" text-anchor="middle">23.2</text>
+<rect x="179" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 5，解包 1 TB/s：41.1656 ms，未达标</title></rect>
+<text x="211.0" y="685" class="num" text-anchor="middle">41.2</text>
+<text x="278.0" y="459" class="axis" text-anchor="middle">6</text>
+<rect x="246" y="472" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 8 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="489" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="500" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 7 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="517" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="528" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 6 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="545" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="556" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 5 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="573" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="584" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 4 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="601" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="612" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 3 TB/s：20.9052 ms，未达标</title></rect>
+<text x="278.0" y="629" class="num" text-anchor="middle">20.9</text>
+<rect x="246" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 6，解包 2 TB/s：22.5620 ms，未达标</title></rect>
+<text x="278.0" y="657" class="num" text-anchor="middle">22.6</text>
+<rect x="246" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 6，解包 1 TB/s：40.5285 ms，未达标</title></rect>
+<text x="278.0" y="685" class="num" text-anchor="middle">40.5</text>
+<text x="345.0" y="459" class="axis" text-anchor="middle">7</text>
+<rect x="313" y="472" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 8 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="489" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="500" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 7 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="517" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="528" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 6 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="545" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="556" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 5 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="573" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="584" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 4 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="601" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="612" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 7，解包 3 TB/s：19.5943 ms，达标</title></rect>
+<text x="345.0" y="629" class="num pass" text-anchor="middle">19.6</text>
+<rect x="313" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 7，解包 2 TB/s：22.1067 ms，未达标</title></rect>
+<text x="345.0" y="657" class="num" text-anchor="middle">22.1</text>
+<rect x="313" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 7，解包 1 TB/s：40.0736 ms，未达标</title></rect>
+<text x="345.0" y="685" class="num" text-anchor="middle">40.1</text>
+<text x="412.0" y="459" class="axis" text-anchor="middle">8</text>
+<rect x="380" y="472" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 8 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="489" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="500" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 7 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="517" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="528" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 6 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="545" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="556" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 5 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="573" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="584" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 4 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="601" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="612" width="64" height="25" rx="2" fill="#c7e9d6"><title>HBM 8，解包 3 TB/s：18.6112 ms，达标</title></rect>
+<text x="412.0" y="629" class="num pass" text-anchor="middle">18.6</text>
+<rect x="380" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 8，解包 2 TB/s：21.7652 ms，未达标</title></rect>
+<text x="412.0" y="657" class="num" text-anchor="middle">21.8</text>
+<rect x="380" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 8，解包 1 TB/s：39.7324 ms，未达标</title></rect>
+<text x="412.0" y="685" class="num" text-anchor="middle">39.7</text>
+<text x="479.0" y="459" class="axis" text-anchor="middle">9</text>
+<rect x="447" y="472" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 8 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="489" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="500" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 7 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="517" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="528" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 6 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="545" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="556" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 5 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="573" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="584" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 4 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="601" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="612" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 9，解包 3 TB/s：17.9364 ms，达标</title></rect>
+<text x="479.0" y="629" class="num pass" text-anchor="middle">17.9</text>
+<rect x="447" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 9，解包 2 TB/s：21.5895 ms，未达标</title></rect>
+<text x="479.0" y="657" class="num" text-anchor="middle">21.6</text>
+<rect x="447" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 9，解包 1 TB/s：39.5569 ms，未达标</title></rect>
+<text x="479.0" y="685" class="num" text-anchor="middle">39.6</text>
+<text x="546.0" y="459" class="axis" text-anchor="middle">10</text>
+<rect x="514" y="472" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 8 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="489" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="500" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 7 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="517" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="528" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 6 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="545" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="556" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 5 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="573" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="584" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 4 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="601" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="612" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 10，解包 3 TB/s：17.5124 ms，达标</title></rect>
+<text x="546.0" y="629" class="num pass" text-anchor="middle">17.5</text>
+<rect x="514" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 10，解包 2 TB/s：21.5647 ms，未达标</title></rect>
+<text x="546.0" y="657" class="num" text-anchor="middle">21.6</text>
+<rect x="514" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 10，解包 1 TB/s：39.5324 ms，未达标</title></rect>
+<text x="546.0" y="685" class="num" text-anchor="middle">39.5</text>
+<text x="613.0" y="459" class="axis" text-anchor="middle">11</text>
+<rect x="581" y="472" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 8 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="489" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="500" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 7 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="517" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="528" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 6 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="545" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="556" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 5 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="573" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="584" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 4 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="601" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="612" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 11，解包 3 TB/s：17.1656 ms，达标</title></rect>
+<text x="613.0" y="629" class="num pass" text-anchor="middle">17.2</text>
+<rect x="581" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 11，解包 2 TB/s：21.5445 ms，未达标</title></rect>
+<text x="613.0" y="657" class="num" text-anchor="middle">21.5</text>
+<rect x="581" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 11，解包 1 TB/s：39.5123 ms，未达标</title></rect>
+<text x="613.0" y="685" class="num" text-anchor="middle">39.5</text>
+<text x="680.0" y="459" class="axis" text-anchor="middle">12</text>
+<rect x="648" y="472" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 8 TB/s：16.8765 ms，达标</title></rect>
+<text x="680.0" y="489" class="num pass" text-anchor="middle">16.9</text>
+<rect x="648" y="500" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 7 TB/s：16.8765 ms，达标</title></rect>
+<text x="680.0" y="517" class="num pass" text-anchor="middle">16.9</text>
+<rect x="648" y="528" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 6 TB/s：16.8765 ms，达标</title></rect>
+<text x="680.0" y="545" class="num pass" text-anchor="middle">16.9</text>
+<rect x="648" y="556" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 5 TB/s：16.8765 ms，达标</title></rect>
+<text x="680.0" y="573" class="num pass" text-anchor="middle">16.9</text>
+<rect x="648" y="584" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 4 TB/s：16.8765 ms，达标</title></rect>
+<text x="680.0" y="601" class="num pass" text-anchor="middle">16.9</text>
+<rect x="648" y="612" width="64" height="25" rx="2" fill="#aee0c7"><title>HBM 12，解包 3 TB/s：16.8765 ms，达标</title></rect>
+<text x="680.0" y="629" class="num pass" text-anchor="middle">16.9</text>
+<rect x="648" y="640" width="64" height="25" rx="2" fill="#f3e0d5"><title>HBM 12，解包 2 TB/s：21.5277 ms，未达标</title></rect>
+<text x="680.0" y="657" class="num" text-anchor="middle">21.5</text>
+<rect x="648" y="668" width="64" height="25" rx="2" fill="#ebd6ca"><title>HBM 12，解包 1 TB/s：39.4956 ms，未达标</title></rect>
+<text x="680.0" y="685" class="num" text-anchor="middle">39.5</text>
+<text x="24" y="742" class="axis" text-anchor="start">60 TFLOP/s 注意力在整个扫参范围内无解：仅注意力 + 线性层就至少 21.52 ms。</text>
+<text x="24" y="768" class="muted" text-anchor="start">解包以每秒处理的压缩 KV 字节计；融合是乐观模型，不是已测内核。</text>
+<text x="24" y="787" class="muted" text-anchor="start">同一模型、8 人各生成 1 个 token；不含预填充、排队与真实任务质量。</text>
+</svg>
