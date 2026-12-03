@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="460" viewBox="0 0 840 460" role="img" aria-labelledby="title desc">
+<title id="title">候选架构：把长历史留在 HBM 旁，只交换查询与部分结果</title>
+<desc id="desc">同一用户的长历史分给两个带计算单元的 HBM 域，各自处理本地 KV 页，接收查询并返回部分向量和归一化统计量。上方低比特矩阵单元复用共享权重。底部的主机内存只保留暂停会话，不应成为每步解码的必经通路。</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#365962"/></marker>
+  <style>
+    text{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;fill:#183139}
+    .title{font-size:27px;font-weight:700}.h{font-size:22px;font-weight:650}.label{font-size:17px;fill:#304b54}.eyebrow{font-size:14px;fill:#41676a;font-weight:650}
+    .wire{fill:none;stroke:#365962;stroke-width:1.6;marker-end:url(#arrow)}.return{stroke-dasharray:5 3}
+  </style>
+</defs>
+<rect width="840" height="460" fill="#f5f9f8"/>
+<text x="28" y="33" class="eyebrow">2027–2031 / 架构假设，不代表厂商产品</text>
+<text x="28" y="69" class="title">长历史不跨芯搬，让查询和部分结果跨芯</text>
+<rect x="164" y="92" width="512" height="75" rx="4" fill="#ddeddf" stroke="#689581"/>
+<text x="420" y="121" text-anchor="middle" class="h">低比特矩阵计算 + 全局归约</text>
+<text x="420" y="148" text-anchor="middle" class="label">共享权重服务多行输入；合并各分片的注意力结果</text>
+<path d="M230 167V236" class="wire"/><path d="M315 236V167" class="wire return"/>
+<path d="M525 167V236" class="wire"/><path d="M610 236V167" class="wire return"/>
+<text x="222" y="201" text-anchor="end" class="label">Q</text><text x="325" y="201" class="label">部分结果</text>
+<text x="517" y="201" text-anchor="end" class="label">Q</text><text x="620" y="201" class="label">部分结果</text>
+<g fill="#e0ecf6" stroke="#829fb3"><rect x="28" y="240" width="374" height="96" rx="4"/><rect x="438" y="240" width="374" height="96" rx="4"/></g>
+<text x="46" y="270" class="h">HBM 域 A · 本地注意力</text><text x="456" y="270" class="h">HBM 域 B · 本地注意力</text>
+<text x="46" y="300" class="label">同一会话的 KV 片段 A</text><text x="456" y="300" class="label">同一会话的 KV 片段 B</text>
+<text x="46" y="324" class="label">分页读取 → 解包 → 局部归约</text><text x="456" y="324" class="label">分页读取 → 解包 → 局部归约</text>
+<path d="M215 341V370 M625 341V370" class="wire return" marker-start="url(#arrow)"/>
+<rect x="28" y="375" width="784" height="51" rx="4" fill="#f8edda" stroke="#aa9062"/>
+<text x="420" y="406" text-anchor="middle" class="label">慢层：主机 DRAM 保留暂停会话 · 恢复时预取 · 不参与正常逐 token 扫描</text>
+<text x="28" y="448" class="eyebrow">每个工作域仍必须读取自身的历史；节省的是跨芯传输，不是本地显存字节。</text>
+</svg>
