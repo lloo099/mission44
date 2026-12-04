@@ -1,6 +1,10 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-04",
   "trends": [
+    {
+      "title": "12 月观察：Agent 性能要拆开测模型、Harness 和环境",
+      "body": "Ai2 把训练搜索改成本地环境，降低了 rollout 等工具的时间；HarnessHub 则展示同一模型换编排器后，调用行为、超时和成绩都会变。做优化时先固定任务与模型版本，每次只改一层，再记录通过率、工具等待和单位时间内通过验收的轨迹数。"
+    },
     {
       "title": "长程化:agent 评测与训练的新标尺",
       "body": "OSWorld 2.0 把标尺换成人类中位 1.6 小时的长程任务后最强系统仅 20.6%(原版已 85% 饱和);Horizon Gap 综述梳理 1547 篇提出单步能力与多小时可靠性之间的能力缺口;训练侧回应是信用分配稠密化(ADRS 自蒸馏 token 级)与异步 off-policy 容忍度提升(ESTR/PNPO)。竞争重心从模型分数移向长程可靠性+生产级 agent 运行时(MCP 无状态化)。"
@@ -35,6 +39,68 @@
     }
   ],
   "items": [
+    {
+      "title": "HarnessHub · 固定模型，对照三套新 Harness",
+      "org": "HarnessHub",
+      "year": "2026-12-02",
+      "category": "evaluation",
+      "track": "industry",
+      "innovation": "新增 Mistral Vibe 3.1.2、ZCode 3.17.2、Reasonix 2.60.0，对同一批任务做多次运行。",
+      "summary": "第三方榜单覆盖 198 道任务，每题跑 3 次；DeepSeek-V4.1-Flash 和 GLM-5.3-Flash 按 low/high 分列。结果测的是模型与 Harness 的组合，而不是新的 DeepSeek 版本或纯模型分数。",
+      "analysis": "读成绩时连同采样温度、推理历史是否保留、上下文压缩和供应商限流一起看。若比较两个 Harness，尽量固定模型端点与版本、推理档位、超时和预算，再分别统计通过、模型失败以及基础设施错误。",
+      "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/main/CHANGELOG.md",
+      "tags": ["DeepSeek", "GLM", "harness", "evaluation"],
+      "confidence": "self-reported",
+      "source": "HarnessHub · 独立评测方原始变更日志",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "Ai2 DR Tulu 2 · 让深度研究 Agent 在本地搜索环境中做 RL",
+      "org": "Ai2",
+      "year": "2026-12-01",
+      "category": "framework",
+      "track": "academic",
+      "innovation": "DR-Anything 从文档集和种子问题构建题目、评分规则与本地 BM25 搜索环境；用在线 RL 训练 4B 模型。",
+      "summary": "公开权重、代码、数据和模拟环境。作者报告，在其设定下每条 rollout 等待搜索的平均时间从 186 秒降至 0.8 秒，并验证了迁移到真实网页搜索的效果。数字指搜索等待，不是整个训练 step 的加速倍数。",
+      "analysis": "可借鉴的是让可冻结的工具依赖在环境内就地执行，并保持返回格式和错误模式一致；另用真实服务验收迁移。搜索任务的实测不能直接外推到 SWE 沙箱的编译或测试。",
+      "url": "https://allenai.org/blog/dr-tulu2",
+      "tags": ["deep-research", "Agentic RL", "environment", "rollout"],
+      "confidence": "self-reported",
+      "source": "Ai2 · 作者发布，附技术报告、代码与数据",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "AWS AgentCore · 同一会话中切换至 Ergo",
+      "org": "AWS",
+      "year": "2026-12-01",
+      "category": "infrastructure",
+      "track": "industry",
+      "innovation": "托管 Harness 可按单次调用选择模型，独立于 Agent 逻辑维护会话上下文。",
+      "summary": "AgentCore 宣布支持 Bedrock 上的 Amazon Ergo。官方说明切换时会话上下文可保留，这不代表两个模型能共享底层 KV cache，也不保证切换不增加 prefill 延迟。",
+      "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-harness-amazon-ergo/",
+      "tags": ["AWS", "harness", "routing", "agentic"],
+      "confidence": "self-reported",
+      "source": "AWS · AgentCore 官方发布",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "DeepSeek 应用 API · 搜索、文件、网页与语音工具上线",
+      "org": "DeepSeek",
+      "year": "2026-11-13",
+      "category": "infrastructure",
+      "track": "industry",
+      "innovation": "模型内置联网和读网页通过工具开启；搜索、OCR、ASR、TTS 也提供独立 API。",
+      "summary": "这是工具与应用服务更新，不是发布新权重。10 月 17 日的 Flash-1017 才是此次核验到的 Flash 权重版本更新。做 Agent 评测时应记录内置工具是否开启，避免将搜索收益当作裸模型提升。",
+      "url": "https://api-docs.deepseek.com/updates/#date-2026-11-13",
+      "tags": ["DeepSeek", "API", "harness", "tool-use"],
+      "confidence": "self-reported",
+      "source": "DeepSeek · 官方 API 更新日志",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
     {
       "title": "昇腾 Agentic RL 项目进展 · DeepSWE 沙箱、异步训推与算子验收",
       "org": "本站项目记录",

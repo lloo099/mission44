@@ -1,6 +1,91 @@
 {
-  "updated": "2026-11-13",
+  "updated": "2026-12-04",
   "items": [
+    {
+      "title": "Qwen4-35B-A3B · 开放权重与原生 1M 上下文",
+      "org": "Qwen",
+      "year": "2026-12-04",
+      "category": "model-report",
+      "innovation": "视觉编码器搭配多模态 MoE；40 层中 30 层用 Gated DeltaNet，10 层用稀疏注意力，原生上下文 1,048,576 token。",
+      "summary": "官方已公开 Apache-2.0 权重。35B 是语言模型主干、每 token 激活约 3B；模型卡另列 20B n-gram 嵌入和 2B 多 token 预测（MTP）模块。部署不能只按 35B 或 3B 估显存，1M 上下文也不等于单卡能以该长度稳定服务。",
+      "analysis": "对多用户长上下文推理，先量三笔开销：权重和嵌入占多少显存、线性状态与稀疏 KV 随上下文怎样增长、多个用户分流到不同专家时吞吐如何变化。建议分别用 32K/128K、单用户/8 用户跑峰值显存、首 token 和逐 token 的 P95 延迟；不要把普通全注意力 32B 的 KV 模型直接套过来。",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "tags": ["Qwen4", "open-weights", "MoE", "multimodal", "long-context"],
+      "confidence": "self-reported",
+      "source": "Qwen · 官方权重仓与模型卡",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "DeepSeek · 公开系统性风险管理政策摘要",
+      "org": "DeepSeek",
+      "year": "2026-12",
+      "category": "governance",
+      "innovation": "对可下载权重与托管服务分别评估；托管服务可在上线后继续调整应用与运营防护。",
+      "summary": "文件只标注 2026 年 12 月。它说明如何决定开放权重或托管部署，不是模型发布，也没有宣布 V4.1 Pro 的权重、规格或发布日期。",
+      "url": "https://fe-static.deepseek.com/chat/transparency/b1175a43248a48eecf814aea5f31a97ee12a229b3f11fc782d68e3d89424752e.pdf",
+      "tags": ["DeepSeek", "governance", "open-weights"],
+      "confidence": "self-reported",
+      "source": "DeepSeek · 官方政策摘要",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "Amazon Ergo 1.0 · 1.1T 开放权重 Agent 模型",
+      "org": "AWS",
+      "year": "2026-12-01",
+      "category": "model-report",
+      "innovation": "面向软件工程和长程任务的文本 MoE，模型卡列出 1.1T 总参数、55B 激活、1M 上下文。",
+      "summary": "标准版进入 Bedrock，并提供可下载权重。权重采用 Amazon Ergo Open-Weights License，不是 Apache-2.0 或 MIT。标准版与由 Trainium3SR 加速的 Turbo 预览不能混用速度数据。",
+      "url": "https://huggingface.co/Amazon-FMR/Ergo",
+      "tags": ["AWS", "open-weights", "MoE", "agentic"],
+      "confidence": "self-reported",
+      "source": "AWS · Ergo 权重模型卡与 Bedrock 发布说明",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "Trainium3SR / Trainium4 · 解码用 SRAM，下一代关注 KV 压缩",
+      "org": "AWS",
+      "year": "2026-12-01",
+      "category": "inference",
+      "innovation": "Trainium3 负责 prefill，配对的 SRAM 芯片加速 decode；Trainium4 路线图提出 CPTC 量化。",
+      "summary": "Trainium3SR 是限量预览。AWS 报告 Ergo 最高 2,200 输出 token/s，但这不是本站的 128K×8 并发延迟实测。Trainium4 计划 2027 年下半年提供；CPTC 的 3.5 倍 KV 压缩是 AWS 的测试结果，不宜外推到其他模型或直接等同 MXFP4。",
+      "url": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip",
+      "tags": ["AWS", "Trainium", "SRAM", "KV cache", "quantization"],
+      "confidence": "self-reported",
+      "source": "Amazon · 官方芯片公告",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "GPT-6.2 Astra / Sol · 专业工作与 API 双档更新",
+      "org": "OpenAI",
+      "year": "2026-11-17",
+      "category": "model-report",
+      "innovation": "Astra 和 Sol 是两个模型；各自提供推理档位，Ultrafast 另属服务选项。",
+      "summary": "上线 Work、Codex 与 API，接受文本和图像输入、输出文本。官方报告两款模型更省输出 token；跨版本对比时仍应固定推理档位、服务选项与 harness，并核对每任务耗时和费用。",
+      "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+      "tags": ["OpenAI", "API", "reasoning", "agentic"],
+      "confidence": "self-reported",
+      "source": "OpenAI · 官方发布",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "Qwen4-Max · 正式版上线",
+      "org": "阿里云 / Qwen",
+      "year": "2026-11-16",
+      "category": "model-report",
+      "innovation": "旗舰托管模型支持图像和视频理解、工具调用与结构化输出。",
+      "summary": "11 月 16 日上线正式版；11 月 25 日旧 Preview ID 改为路由到正式版，按正式版规则计费。它与 12 月开放权重的 Qwen4-35B-A3B 是两个不同模型，评测不可代填。",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates",
+      "tags": ["Qwen4", "API", "multimodal", "tool-use"],
+      "confidence": "self-reported",
+      "source": "阿里云 · Token Plan 产品动态",
+      "verified": "2026-12-04",
+      "timelineSummary": true
+    },
     {
       "title": "Inkling 2 Small · 11 月 12 日开放权重",
       "org": "Thinking Machines Lab",
@@ -63,8 +148,8 @@
       "year": "2026-11-11",
       "category": "model-report",
       "innovation": "旗舰多模态预览支持图像、视频理解和工具调用。",
-      "summary": "阿里云文档注明仅通过 Token Plan 提供，预览至北京时间 11 月 25 日 24:00，随后下线。",
-      "url": "https://help.aliyun.com/en/model-studio/qwen4-max-preview",
+      "summary": "历史记录：预览于北京时间 11 月 25 日 10:00 结束。原 ID 仍可调用，但请求路由到正式版 qwen4-max，预览折扣不再适用。",
+      "url": "https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates",
       "timelineSummary": true,
       "tags": ["Qwen4", "preview", "multimodal", "tool-use"],
       "confidence": "confirmed"
@@ -1364,14 +1449,14 @@
       "confidence": "self-reported"
     },
     {
-      "title": "DeepSeek-V4.1-Flash-1017:小版本更新,11 项基准全涨、输出更短,但各项用的 harness 不同",
+      "title": "DeepSeek-V4.1-Flash-1017 · 开放权重与 API 版本更新",
       "org": "DeepSeek",
-      "year": "2026-10",
+      "year": "2026-10-17",
       "category": "model-report",
-      "innovation": "同架构、同配置的小版本迭代,目标是缩短 agent 任务的执行时间与输出长度",
-      "summary": "2026-10-17 发布,Hugging Face 模型卡自称对 V4.1-Flash 的'小幅更新(minor update)',已替换 9 月版本,在 deepseek-flash 这一 API 名称、网页与 App 中生效,价格不变;权重 MIT。官方表格显示**所列 11 项基准全部提升**,例如 DeepSWE v1.1 从 74.2 升到 77.0;并称缩短了任务执行时间与输出长度。专门适配了 DeepSeek Harness、腾讯 CodeBuddy 与 WorkBuddy,建议把 DeepSeek Harness 升级到 0.2.1-rc.1 及以上。",
-      "analysis": "两处引用纪律。① **同一张表里不同基准用的是不同 harness**:Terminal-Bench 4.0 在 Claude Code 中测得,DeepSWE v1.1 用 Mini-SWE-V2——这正是本站 D29 / D42 反复记录的'harness 即分数'问题,跨厂商比较时必须对齐 harness。② 有媒体称 1017 版'引入'了 CED 架构与原生图像理解,**这是错的**:这些早已写在 09-10 发布的 V4.1-Flash 模型卡里(本站 D42 已拆解),1017 的配置文件与 9 月版相同。对昇腾:vLLM-Ascend v0.30.0rc1 已在 A2/A3 上以 W8A8 支持 DeepSeek V4.1,配置不变意味着 1017 大概率可直接沿用,但发布说明未单独声明 1017,且未覆盖昇腾 950。全部经二手摘要读取。",
-      "url": "https://technode.com/2026/10/19/deepseek-releases-v4-1-flash-1017-with-stronger-coding-and-agent-capabilities/",
+      "innovation": "9 月 Flash 的后续迭代，目标是减少任务耗时与输出 token；原生视觉并非 1017 首次引入。",
+      "summary": "DeepSeek 官方公开 MIT 权重，并在网页、App 与 deepseek-flash API 上切换到 1017。官方 API 仍将 deepseek-v4-pro 单列，当前对应 V4-Pro-0813，并不是 V4.1 Pro 或 Flash 的别名。",
+      "analysis": "官方自测的 DeepSWE v1.1 为 77.0（Mini-SWE-V2），Terminal-Bench 4.0 为 42.3（Claude Code）。即使都出自同一份发布说明，也不能与 Qwen 的 Terminal-Bench 4.1 或未对齐 harness 的 DeepSWE 成绩直接排名。",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "tags": [
         "DeepSeek",
         "V4.1-Flash",
@@ -1379,7 +1464,10 @@
         "open-weights",
         "MIT"
       ],
-      "confidence": "secondary"
+      "confidence": "self-reported",
+      "source": "DeepSeek · 官方权重仓与 API 更新日志",
+      "verified": "2026-12-04",
+      "timelineSummary": true
     },
     {
       "title": "Reflection AI Beam:501B-A23B 开放权重(Apache 2.0),先发 API、约十天后放权重",

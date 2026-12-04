@@ -5,7 +5,8 @@ curated, dated snapshot, not a live or exhaustive global leaderboard.
 
 ## Evidence boundaries
 
-- Default: independent evaluation, currently Artificial Analysis v5.0.1.
+- Default: independent evaluation, currently Artificial Analysis v5.0.2.
+  The November v5.0.1 snapshot remains a separate historical selection.
 - Vendor reports: separate by report publisher, benchmark version and harness.
   Baseline scores in a vendor's table remain vendor-reported evidence.
 - History: `data/archive/compare-2026-10-26.json` preserves the previous file.
@@ -22,7 +23,7 @@ silently replaced with the model's best score on another benchmark.
 1. Read the evaluator's current leaderboard and methodology, not a vendor's
    quotation of an older index. Record the exact benchmark version.
 2. Create a new group when evaluator, benchmark version or harness changes.
-   Do not merge FrontierCode and FrontierCode-AA, or index v4.3/v5.0/v5.0.1.
+   Do not merge FrontierCode and FrontierCode-AA, or different index versions.
 3. Preserve the source's numerical precision and exact model/configuration.
    Unknown settings must remain explicitly unknown. Do not infer a model's
    access mode, open-weight status or hardware compatibility from its score.

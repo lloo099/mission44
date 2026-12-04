@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 const data = JSON.parse(readFileSync(new URL('../data/compare.json', import.meta.url)));
+const currentMetric = data.metrics.find(m => m.id === data.default);
 const start = source.indexOf('/* ---------- model comparison:');
 const end = source.indexOf('/* ---------- training curves', start);
 assert(start >= 0 && end > start);
@@ -14,7 +15,7 @@ const context = vm.createContext({});
 vm.runInContext(source.slice(start, end) + source.slice(escapeStart, escapeEnd), context);
 
 test('independent rows sort only within one group without mutating source', () => {
-  const metric = structuredClone(data.metrics[1]);
+  const metric = structuredClone(data.metrics.find(m => m.id === 'aa-terminal-4'));
   const original = JSON.stringify(metric);
   const rows = context.comparisonItems(metric);
   assert.equal(rows[0].score, 65.2);
@@ -34,7 +35,7 @@ test('vendor and mixed-harness rows retain report order, with no bars', () => {
 });
 
 test('missing scores stay missing and sort last; zero remains a real score', () => {
-  const metric = structuredClone(data.metrics[0]);
+  const metric = structuredClone(currentMetric);
   metric.items = [
     { model: 'Missing', setting: 'Unknown', score: null, missingReason: 'No run', sourceUrl: metric.sourceUrl },
     { model: 'Zero', setting: 'low', score: 0, sourceUrl: metric.sourceUrl }
@@ -49,8 +50,8 @@ test('missing scores stay missing and sort last; zero remains a real score', () 
 });
 
 test('index is not rendered as percent; dates and provenance are visible', () => {
-  const html = context.renderComparisonMetric(data.metrics[0]);
-  assert(html.includes('v5.0.1'));
+  const html = context.renderComparisonMetric(currentMetric);
+  assert(html.includes(`v${currentMetric.version}`));
   assert(html.includes('成绩（指数）'));
   assert(!html.includes('65%'));
   assert(html.includes('来源未披露逐模型实测日期'));
@@ -59,7 +60,7 @@ test('index is not rendered as percent; dates and provenance are visible', () =>
 });
 
 test('untrusted labels are escaped and unsafe source URLs rejected', () => {
-  const metric = structuredClone(data.metrics[0]);
+  const metric = structuredClone(currentMetric);
   metric.items[0].model = '<img src=x onerror=alert(1)>';
   const html = context.renderComparisonMetric(metric);
   assert(!html.includes('<img'));

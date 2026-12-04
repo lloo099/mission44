@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "updated": "2026-11-13",
-  "default": "aa-5-0-1",
-  "note": "收录截至 2026-11-13 核验的代表模型与明确配置，不是全量市场排名。相同评测套件不代表相同 token、费用或时长预算；分数接近也不表示差异具有统计显著性。",
+  "updated": "2026-12-04",
+  "default": "aa-5-0-2",
+  "note": "默认展示 12 月核验的 AA v5.0.2 代表模型和配置，不是全量市场排名。旧版指数与厂商报告单列。相同评测套件不代表相同 token、费用或时长预算。",
   "archive": {
     "url": "data/archive/compare-2026-10-26.json",
     "date": "2026-10-26",
@@ -11,11 +11,137 @@
   },
   "metrics": [
     {
+      "capturedAt": "2026-12-04",
+      "evaluationDate": null,
+      "publishedAt": null,
+      "id": "aa-5-0-2",
+      "label": "综合能力 · AA v5.0.2",
+      "evidence": "independent",
+      "benchmark": "Artificial Analysis Intelligence Index",
+      "version": "5.0.2",
+      "evaluator": "Artificial Analysis",
+      "unit": "index",
+      "comparable": true,
+      "harness": "AA 各子任务的官方实现",
+      "protocol": "含知识工作、编码、科学和通用能力的 9 项评测。按原榜整数精度记录，非正确率百分比。",
+      "budget": "推理档位逐行注明；算力、费用和时长不统一。未知档位不等于默认档。",
+      "note": "v5.0.2 更新了 Terminal-Bench 4.1 验证器与 FrontierCode-AA 轨迹判定。旧版 v5.0.1 保留在独立的历史评测组，不混排，也不据此计算进步。",
+      "sourceUrl": "https://artificialanalysis.ai/leaderboards/models",
+      "methodologyUrl": "https://artificialanalysis.ai/methodology/intelligence-benchmarking",
+      "items": [
+        {
+          "model": "Claude Fable 5.2",
+          "setting": "max · Default Fallback",
+          "score": 65,
+          "sourceUrl": "https://artificialanalysis.ai/leaderboards/models"
+        },
+        {
+          "model": "GPT-6.2 Astra",
+          "setting": "max",
+          "score": 62,
+          "sourceUrl": "https://artificialanalysis.ai/models/comparisons/gpt-6-2-astra-vs-deepseek-v4-1-flash-1017"
+        },
+        {
+          "model": "Gemini 4 Carbon",
+          "setting": "high",
+          "score": 60,
+          "sourceUrl": "https://artificialanalysis.ai/leaderboards/models"
+        },
+        {
+          "model": "GPT-6.2 Sol",
+          "setting": "max",
+          "score": 57,
+          "sourceUrl": "https://artificialanalysis.ai/leaderboards/models"
+        },
+        {
+          "model": "Kimi K3.1 Pro",
+          "setting": "来源未注明",
+          "score": 47,
+          "sourceUrl": "https://artificialanalysis.ai/leaderboards/models"
+        },
+        {
+          "model": "Qwen4-Max",
+          "setting": "来源未注明",
+          "score": 43,
+          "sourceUrl": "https://artificialanalysis.ai/models/qwen4-max"
+        },
+        {
+          "model": "Amazon Ergo 1.0",
+          "setting": "AA 测试配置 · 推理档位未注明",
+          "score": 38,
+          "sourceUrl": "https://artificialanalysis.ai/models/amazon-ergo"
+        },
+        {
+          "model": "DeepSeek-V4.1-Flash-1017",
+          "setting": "max",
+          "score": 32,
+          "sourceUrl": "https://artificialanalysis.ai/models/comparisons/gpt-6-2-astra-vs-deepseek-v4-1-flash-1017"
+        },
+        {
+          "model": "DeepSeek-V4.1-Flash-1017",
+          "setting": "high",
+          "score": 29,
+          "sourceUrl": "https://artificialanalysis.ai/models/comparisons/gpt-6-2-astra-vs-deepseek-v4-1-flash-1017"
+        },
+        {
+          "model": "DeepSeek-V4.1-Flash-1017",
+          "setting": "non-reasoning",
+          "score": 19,
+          "sourceUrl": "https://artificialanalysis.ai/models/comparisons/gpt-6-2-astra-vs-deepseek-v4-1-flash-1017"
+        }
+      ]
+    },
+    {
+      "capturedAt": "2026-12-04",
+      "evaluationDate": null,
+      "publishedAt": "2026-12-04",
+      "id": "qwen-work360",
+      "label": "Work360 · Qwen 报告",
+      "evidence": "vendor",
+      "benchmark": "Work360",
+      "version": "未披露",
+      "evaluator": "Qwen",
+      "unit": "%",
+      "comparable": false,
+      "harness": "未披露",
+      "protocol": "仅摘录 Qwen 官方图中明确归为自建职业工作流评测的 Work360。按图表顺序展示。",
+      "budget": "模型推理档位、评测工具、重复次数与计算预算未逐项披露。",
+      "note": "官方图中的 Terminal-Bench 4.1 等另有评测方，未归为 Qwen 自测。本站不将这张图作为同口径独立榜的来源。",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/README.md",
+      "methodologyUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/README.md",
+      "items": [
+        {
+          "model": "Qwen4-35B-A3B",
+          "setting": "未披露",
+          "score": 42.9,
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/README.md"
+        },
+        {
+          "model": "Qwen3.8-Flash-Next",
+          "setting": "未披露",
+          "score": 43.7,
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/README.md"
+        },
+        {
+          "model": "Qwen3.8-27B",
+          "setting": "未披露",
+          "score": 37.1,
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/README.md"
+        },
+        {
+          "model": "Inkling 2 Mini",
+          "setting": "未披露",
+          "score": 30.4,
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/README.md"
+        }
+      ]
+    },
+    {
       "capturedAt": "2026-11-13",
       "evaluationDate": null,
       "publishedAt": null,
       "id": "aa-5-0-1",
-      "label": "综合能力 · AA v5.0.1",
+      "label": "历史综合能力 · AA v5.0.1",
       "evidence": "independent",
       "benchmark": "Artificial Analysis Intelligence Index",
       "version": "5.0.1",
@@ -331,14 +457,14 @@
   ],
   "pending": [
     {
-      "model": "LongCat-2.5",
-      "reason": "本轮未收录可核验的同口径 AA v5.0.1 成绩，不以旧版 LongCat 分数代填。",
-      "sourceUrl": "https://huggingface.co/meituan-longcat/LongCat-2.5"
+      "model": "Qwen4-35B-A3B",
+      "reason": "尚未核验到该版本的 AA v5.0.2 综合指数。官方图中的部分成绩来自 AA 和 Mercor，并不等于统一综合指数；Qwen 自建 Work360 单列在厂商报告。",
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen4-35B-A3B"
     },
     {
-      "model": "Qwen4-Max-Preview",
-      "reason": "本轮未收录可核验的同口径 AA v5.0.1 成绩，不以 Qwen3.8 代填。",
-      "sourceUrl": "https://help.aliyun.com/en/model-studio/qwen4-max-preview"
+      "model": "LongCat-2.5",
+      "reason": "未收录可核验的同口径 AA v5.0.2 成绩，不以旧版 LongCat 分数代填。",
+      "sourceUrl": "https://huggingface.co/meituan-longcat/LongCat-2.5"
     }
   ]
 }
