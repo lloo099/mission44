@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-07",
   "trends": [
     {
       "title": "12 月观察：Agent 性能要拆开测模型、Harness 和环境",
@@ -49,7 +49,12 @@
       "summary": "第三方榜单覆盖 198 道任务，每题跑 3 次；DeepSeek-V4.1-Flash 和 GLM-5.3-Flash 按 low/high 分列。结果测的是模型与 Harness 的组合，而不是新的 DeepSeek 版本或纯模型分数。",
       "analysis": "读成绩时连同采样温度、推理历史是否保留、上下文压缩和供应商限流一起看。若比较两个 Harness，尽量固定模型端点与版本、推理档位、超时和预算，再分别统计通过、模型失败以及基础设施错误。",
       "url": "https://huggingface.co/spaces/harness-hub/harness-leaderboard/blob/main/CHANGELOG.md",
-      "tags": ["DeepSeek", "GLM", "harness", "evaluation"],
+      "tags": [
+        "DeepSeek",
+        "GLM",
+        "harness",
+        "evaluation"
+      ],
       "confidence": "self-reported",
       "source": "HarnessHub · 独立评测方原始变更日志",
       "verified": "2026-12-04",
@@ -65,7 +70,12 @@
       "summary": "公开权重、代码、数据和模拟环境。作者报告，在其设定下每条 rollout 等待搜索的平均时间从 186 秒降至 0.8 秒，并验证了迁移到真实网页搜索的效果。数字指搜索等待，不是整个训练 step 的加速倍数。",
       "analysis": "可借鉴的是让可冻结的工具依赖在环境内就地执行，并保持返回格式和错误模式一致；另用真实服务验收迁移。搜索任务的实测不能直接外推到 SWE 沙箱的编译或测试。",
       "url": "https://allenai.org/blog/dr-tulu2",
-      "tags": ["deep-research", "Agentic RL", "environment", "rollout"],
+      "tags": [
+        "deep-research",
+        "Agentic RL",
+        "environment",
+        "rollout"
+      ],
       "confidence": "self-reported",
       "source": "Ai2 · 作者发布，附技术报告、代码与数据",
       "verified": "2026-12-04",
@@ -80,7 +90,12 @@
       "innovation": "托管 Harness 可按单次调用选择模型，独立于 Agent 逻辑维护会话上下文。",
       "summary": "AgentCore 宣布支持 Bedrock 上的 Amazon Ergo。官方说明切换时会话上下文可保留，这不代表两个模型能共享底层 KV cache，也不保证切换不增加 prefill 延迟。",
       "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-harness-amazon-ergo/",
-      "tags": ["AWS", "harness", "routing", "agentic"],
+      "tags": [
+        "AWS",
+        "harness",
+        "routing",
+        "agentic"
+      ],
       "confidence": "self-reported",
       "source": "AWS · AgentCore 官方发布",
       "verified": "2026-12-04",
@@ -95,7 +110,12 @@
       "innovation": "模型内置联网和读网页通过工具开启；搜索、OCR、ASR、TTS 也提供独立 API。",
       "summary": "这是工具与应用服务更新，不是发布新权重。10 月 17 日的 Flash-1017 才是此次核验到的 Flash 权重版本更新。做 Agent 评测时应记录内置工具是否开启，避免将搜索收益当作裸模型提升。",
       "url": "https://api-docs.deepseek.com/updates/#date-2026-11-13",
-      "tags": ["DeepSeek", "API", "harness", "tool-use"],
+      "tags": [
+        "DeepSeek",
+        "API",
+        "harness",
+        "tool-use"
+      ],
       "confidence": "self-reported",
       "source": "DeepSeek · 官方 API 更新日志",
       "verified": "2026-12-04",
@@ -1816,6 +1836,142 @@
       "confidence": "secondary"
     },
     {
+      "title": "No Silver Bullets for Top-Ranked ARC-AGI-2 & 3 Agents",
+      "org": "Yi-Chia Chen +1",
+      "year": "2026-12-04",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "We present a coding-agent system for the ARC-AGI-2 and ARC-AGI-3 Kaggle tracks of ARC Prize 2026, built on the open-source LLM Qwen3.8-Flash-Next and run without internet access on limited hardware and time. For ARC-AGI-2, independent agents construct and test transformation prog…",
+      "url": "https://arxiv.org/abs/2612.07885",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Feynman-0 Flash: First Steps Toward Scalable RL on Science Tasks",
+      "org": "Xiangyi Li +12",
+      "year": "2026-12-04",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Reinforcement learning (RL) is widely used to train coding and terminal agents. In science, however, published RL work mostly trains on single-turn questions, or trains agents on one task domain and tests them on that domain alone. Whether gains from agentic RL on research tasks …",
+      "url": "https://arxiv.org/abs/2612.07814",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "AgentHOI: A Promptable Agentic Framework for Robust Humanoid-Object Interaction",
+      "org": "Yufei Liu +8",
+      "year": "2026-12-04",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Humanoid robots for general-purpose applications must handle interactions beyond their predefined skills, but acquiring new skills should not require retraining the controller. We present AgentHOI, an agentic framework for humanoid loco-manipulation that integrates an interaction…",
+      "url": "https://arxiv.org/abs/2612.07435",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Cooperative agents specialize more but explore less",
+      "org": "Bufan Gao +2",
+      "year": "2026-12-04",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Cooperation is essential for multi-agent systems to succeed. Prior work has focused on making agents more cooperative, but we argue that cooperation is only the beginning of the problem. We study deep reinforcement learning and large language model agents in sequential social dil…",
+      "url": "https://arxiv.org/abs/2612.07273",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "E2Mem: Learning to Evolve Agentic Memory Efficiently via Reasoning within Semantic Boundaries",
+      "org": "Haoyue Zhang +5",
+      "year": "2026-12-03",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Memory-augmented LLM agents leverage historical experiences and contextual knowledge to support robust long-horizon reasoning and interactions. However, existing RL-based memory agents face critical bottlenecks: memory construction often operates on pre-defined structures and iso…",
+      "url": "https://arxiv.org/abs/2612.05645",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Grounded Policy Learning for Computer Use Agents",
+      "org": "Hyunseo Yang +3",
+      "year": "2026-12-02",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Multi-modal large language models have given rise to computer use agents (CUAs) that perceive screenshots and operate real desktop applications over long horizons. However, these agents frequently take actions that are plausible for the task at hand but not grounded in the given …",
+      "url": "https://arxiv.org/abs/2612.04357",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "SuffiCE: Densifying Supervision for Context Compaction in Agentic Reinforcement Learning with Suffix-Compatibility Estimation",
+      "org": "Xiangyuan Xue +6",
+      "year": "2026-11-30",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Integrating context compaction techniques into agentic reinforcement learning (RL) allows large-language-model (LLM)-based agents to overcome the limit of the context window and to explore and learn more thoroughly on long-horizon tasks. However, current compaction-integrated age…",
+      "url": "https://arxiv.org/abs/2611.41420",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "A Subgoal-driven RL Framework for Improving Long-Horizon Web Agents",
+      "org": "Taiyi Wang +4",
+      "year": "2026-11-29",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Large language model (LLM)-based agents have emerged as powerful autonomous controllers for digital environments, spanning mobile interfaces, operating systems, and web browsers. Web navigation, for example, demands handling dynamic content and long action sequences, making it a …",
+      "url": "https://arxiv.org/abs/2611.39550",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
       "title": "Pacemaker: Keeping Training Fed in Long-Horizon Agentic RL via Progress-Driven Training-Rollout Co-Orchestration",
       "org": "Songyun Qu +5",
       "year": "2026-11-27",
@@ -1874,142 +2030,6 @@
       "track": "academic",
       "summary": "As large language models tackle longer and more complex tasks, understanding when a critic improves the efficiency of reinforcement learning (RL) becomes increasingly important. Proximal Policy Optimization (PPO) trains a critic to reduce variance and provide fine-grained credit …",
       "url": "https://arxiv.org/abs/2611.32013",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Generalizing Agentic Robotics via Multi-Teacher On-Policy Distillation",
-      "org": "Xinxin Liu +7",
-      "year": "2026-11-23",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Building general-purpose robots is a central goal in robotics. Agentic robotics pursues this goal with planners that control robots through tool calls. However, existing methods either rely on proprietary models accessed through APIs, which incur high costs and latency, or post-t…",
-      "url": "https://arxiv.org/abs/2611.30997",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Evaluable Language-Model Treatment Policies for Sepsis Resuscitation via Offline Value-Guided Selection",
-      "org": "Yue Pei +6",
-      "year": "2026-11-23",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Offline treatment learning must balance imitation, which stays close to logged evidence but ignores outcomes, against value maximisation, which uses outcomes but drifts toward treatments the records cannot verify. Numerical reinforcement learning strikes this balance during train…",
-      "url": "https://arxiv.org/abs/2611.30951",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "SAEPO: Sparse-Autoencoder-Guided Credit Assignment for Policy Optimization",
-      "org": "Yusong Zhao +7",
-      "year": "2026-11-23",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Reinforcement Learning with Verifiable Rewards (RLVR) has demonstrated strong performance in improving large language model (LLM) reasoning, yet its credit-assignment signal remains coarse. Outcome verifiers provide scalable supervision by judging whether a completed response is …",
-      "url": "https://arxiv.org/abs/2611.29936",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Reinforcement Learning from LLM-Generated (Suboptimal) Demonstrations",
-      "org": "Anurag Kadkol +1",
-      "year": "2026-11-22",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Reinforcement learning (RL) has achieved substantial progress across many domains, but training an agent \\textit{tabula rasa} remains highly sample-inefficient. A common remedy is to initialize the agent using a neural network pretrained on demonstrations. However, collecting dem…",
-      "url": "https://arxiv.org/abs/2611.29732",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Hierarchical Agentic Mid-Band Agility for Reliable Low-Latency Space-Air-Ground Integrated V2X Networks",
-      "org": "Liu Cao +5",
-      "year": "2026-11-20",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Upper-mid-band spectrum offers bandwidth opportunities for the integrated networks of ground vehicles, unmanned aerial vehicles (UAVs), and low Earth orbit (LEO) satellites to support 6G wide-area vehicle-to-everything (V2X) connectivity. However, V2X services' latency and reliab…",
-      "url": "https://arxiv.org/abs/2611.27659",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "agentic-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "WEIR: Watershed Exploration and Drift-Aware Prefix Shrinkage for Multi-Turn Agent Reinforcement Learning",
-      "org": "Pixel Nomand +3",
-      "year": "2026-11-20",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Multi-turn language model agents often receive only a single binary reward at the end of a long interaction trajectory, making it difficult to separate decisive decisions from routine steps or estimate accurate intermediate values. Prefix-tree methods improve sample efficiency by…",
-      "url": "https://arxiv.org/abs/2611.27570",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "agentic-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Breaking the Long Horizon: Short-Horizon Process Supervision for Long-Form Generation in LLMs",
-      "org": "Heyang Xu +6",
-      "year": "2026-11-20",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Long-form generation is increasingly important for agentic LLM systems, yet current reinforcement learning methods typically optimize an entire document with a single outcome-level reward. This delayed and coarse-grained supervision makes it difficult to localize errors and assig…",
-      "url": "https://arxiv.org/abs/2611.27348",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Training LLMs to Follow Reasoning Instructions with Minimal Edits",
-      "org": "Alexandra Yakovleva +4",
-      "year": "2026-11-19",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Large language models increasingly rely on extended reasoning traces, yet the training signals used to shape this behavior remain coarse. Supervised fine-tuning on full trajectories forces the model to imitate an entire demonstration, overconstraining its output distribution, whi…",
-      "url": "https://arxiv.org/abs/2611.26342",
       "tags": [
         "academic",
         "agentic-rl",
