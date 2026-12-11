@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-11",
   "trends": [
     {
       "title": "12 月观察：Agent 性能要拆开测模型、Harness 和环境",
@@ -39,6 +39,38 @@
     }
   ],
   "items": [
+    {
+      "title": "MiniMax Code vs. DeepSeek Harness · 厂商同模型自测",
+      "org": "MiniMax Code",
+      "year": "2026-12-08",
+      "category": "evaluation",
+      "track": "industry",
+      "innovation": "MiniMax Code 用程序化工具调用和稳定前缀减少反复传入模型的内容；DeepSeek Harness 用 Cordis 将模型、工具、会话和 Agent Loop 做成可替换插件。",
+      "summary": "MiniMax 报告表 15 固定同一 M4 checkpoint 和验证器，比较 8 套 Harness、230 道混合任务。MiniMax Code 0.8.0：57.59%，每题 2,068 万原始 token；DeepSeek Harness 0.2.0-rc.2：56.87%，每题 2,401 万。MiniMax 在这一组少用约 14% token；得分差的置信区间跨 0，不能判定解题更强。",
+      "analysis": "两个 Harness 跑的是同一 M4，并非 M4 与 DeepSeek 模型对打。表 15 是单次快照，MiniMax Code 分数计算时还有 1 题在途；附录 D.2 补报其完整得分为 57.75%。原始 token 包含缓存读取、未缓存输入和输出，不等于未缓存计算量或账单。要拆解具体收益，应固定模型、工具和任务，分别计量模型请求数、缓存命中和工具等待，再做单项消融。第三方 FrontierHarness Eval v1.1 是另一组任务、模型与版本，单列，不合榜。",
+      "url": "https://arxiv.org/abs/2612.13801",
+      "tags": ["MiniMax Code", "DeepSeek Harness", "harness", "evaluation"],
+      "confidence": "self-reported",
+      "source": "MiniMax 厂商自测 · arXiv v1 表 15 与附录 D.2；日期按 arXiv",
+      "verified": "2026-12-11",
+      "timelineSummary": true
+    },
+    {
+      "title": "SandWeaver · 交互命令优先，最终判分按题组截止时间排队",
+      "org": "ETH Zurich",
+      "year": "2026-12-07",
+      "category": "infrastructure",
+      "track": "academic",
+      "innovation": "将仍在 Agent 循环里的交互执行和可独立验收的最终补丁分开调度，估计最迟判分启动时间，并按阶段预留内存。",
+      "summary": "作者在异步 SWE-bench Pro 的 128 条并发轨迹实验中，相对 AgentEnv 报告有效轨迹吞吐 +16%、每美元有效轨迹 +34%（计 CPU 与 GPU）。给 DeepSWE 的启发：保持整组入批门禁不变，在独立 Verifier 队列里用题组截止时间减去预计判分耗时来定优先级，并与先来先服务对照。",
+      "analysis": "有效轨迹是正常完成验收并取得有效奖励，不要求补丁通过。若最终补丁能在干净环境里复现判分，就可以分离重测试和延迟敏感的交互命令；依赖原沙箱进程或其他状态的任务不能直接照搬。在固定模型、题序和资源的 A/B 中，看每 NPU 卡时有效题组数、Verifier 排队 P95 和过期组数，而非把论文的收益当作昇腾实测。",
+      "url": "https://arxiv.org/abs/2612.11230",
+      "tags": ["SandWeaver", "sandbox", "DeepSWE", "verifier", "scheduling"],
+      "confidence": "self-reported",
+      "source": "ETH Zurich 作者实验 · arXiv v1 §4.3、§5.2 图 8",
+      "verified": "2026-12-11",
+      "timelineSummary": true
+    },
     {
       "title": "MiMo-V2.6 RL 直播 · 活跃沙箱规模与训练入批口径",
       "org": "小米 MiMo",
@@ -115,6 +147,22 @@
       "confidence": "self-reported",
       "source": "AWS · AgentCore 官方发布",
       "verified": "2026-12-04",
+      "timelineSummary": true
+    },
+    {
+      "title": "MiniMax Code vs. DSH Minimal · FrontierHarness 第三方评测",
+      "org": "FrontierHarness Eval / Runta",
+      "year": "2026-11-17",
+      "category": "evaluation",
+      "track": "industry",
+      "innovation": "FrontierHarness Eval v1.1 为各套 Harness 采用同一组五个模型和 62 道终端题，每个模型与任务组合计 4 次。",
+      "summary": "第三方 FrontierHarness Eval v1.1 五模型汇总：MiniMax Code 0.6.13 的通过率 56.8%、单次通过成本 $1.14；DSH Minimal 0.2.1-rc.3 为 57.4%、$1.15。这里是 Minimal 配置，不代表所有 DeepSeek Harness 配置；版本、任务和成本口径均与 MiniMax 的 M4 自测不同，不合榜。",
+      "analysis": "每个 Harness 配置有 1,240 次计分尝试。模型在 Baseten 上运行，按标价计费；每通过成本由平均任务成本和通过率计算，不等于 MiniMax 报告的每题原始 token 或加权 token。日期使用 Runta 的 v1.1 发布日，数据取评测方公开结果表。",
+      "url": "https://github.com/frontier-harness-eval/eval#full-results",
+      "tags": ["MiniMax Code", "DeepSeek Harness", "harness", "evaluation", "third-party"],
+      "confidence": "confirmed",
+      "source": "FrontierHarness Eval v1.1 · 第三方公开结果表；Runta 2026-11-17 发布",
+      "verified": "2026-12-11",
       "timelineSummary": true
     },
     {
