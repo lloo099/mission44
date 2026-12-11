@@ -40,6 +40,22 @@
   ],
   "items": [
     {
+      "title": "MiMo-V2.6 RL 直播 · 活跃沙箱规模与训练入批口径",
+      "org": "小米 MiMo",
+      "year": "2026-09-17",
+      "category": "infrastructure",
+      "track": "industry",
+      "innovation": "将活跃环境数和每步训练样本数并列观察，用任务耗时和题组接受率判断在途并发需求。",
+      "summary": "9 月 17 日看板快照：Pro 约 23,700，Flash 约 37,800 个活跃环境。这是历史读数，不是峰值或同时执行的命令数。技术报告给出的训练批次是 1,568 题 × 16 条 = 25,088 条轨迹；沙箱节点数、CPU 及内存实配未披露。",
+      "analysis": "训练入批与采样在途分别计量：动态采样过滤全对或全错的组，未完成的 rollout 可跨步续采。若按每活跃环境预留 1 vCPU + 2 GiB 做纸面换算，Pro 约 23,700 vCPU / 46 TiB，Flash 约 37,800 vCPU / 74 TiB，不含预热池、独立判分和节点余量。这不是小米用量。环境资源规划应分别观测等待模型、执行工具、排队与验收，以每卡时完成的有效题组数验证扩容收益。",
+      "url": "https://rits.shanghai.nyu.edu/ai/xiaomi-mimo-v2-6-live-rl-dashboard",
+      "tags": ["MiMo-V2.6", "sandbox", "partial-rollout", "capacity-planning"],
+      "confidence": "secondary",
+      "source": "NYU 上海 · 2026-09-17 小米 RL 看板观察",
+      "verified": "2026-12-11",
+      "timelineSummary": true
+    },
+    {
       "title": "HarnessHub · 固定模型，对照三套新 Harness",
       "org": "HarnessHub",
       "year": "2026-12-02",

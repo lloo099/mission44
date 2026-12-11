@@ -535,6 +535,10 @@ table.cmp-current small { display: block; margin-top: 4px; font-size: 11px; colo
 }
 .timeline-comparison h3 { margin: 0 0 5px; font-size: 17px; }
 .timeline-comparison-intro { margin: 0 0 12px; color: var(--dim); font-size: 13px; }
+.timeline-resource-note { margin: 0 0 12px; padding: 8px 0; border-block: 1px solid var(--line); font-size: 13px; }
+.timeline-resource-note summary { color: var(--text); cursor: pointer; font-weight: 600; }
+.timeline-resource-note summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.timeline-resource-note p { max-width: 90ch; margin: 8px 0 0; color: var(--text-soft); }
 .timeline-table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
 .timeline-table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .timeline-table-scroll table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }

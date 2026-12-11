@@ -224,6 +224,12 @@
       <section class="timeline-comparison" aria-labelledby="deepswe-comparison">
         <h3 id="deepswe-comparison">昇腾 DeepSWE · 四项工作对比</h3>
         <p class="timeline-comparison-intro">当前项目证据来自 512 沙箱实验。下面的迁移方案和验收指标分别对应生成、编排、执行环境与工程优化。</p>
+        <details class="timeline-resource-note">
+          <summary>小米 MiMo-V2.6 · 2.37 万 / 3.78 万活跃环境，怎么估资源？</summary>
+          <p><strong>看板快照：</strong>2026-09-17 中午，Pro 约 23,700、Flash 约 37,800 个活跃环境（<code>env/active</code>）。这是当时的读数，不是峰值，也不是同时执行的命令数。<a class="link" href="https://mimo.xiaomi.com/rl/" target="_blank" rel="noopener">小米 RL 看板</a> · <a class="link" href="https://rits.shanghai.nyu.edu/ai/xiaomi-mimo-v2-6-live-rl-dashboard" target="_blank" rel="noopener">NYU 上海当天记录</a></p>
+          <p><strong>官方披露：</strong>每步训练批次 1,568 题 × 16 条 = 25,088 条轨迹；筛掉的题组和跨步在途轨迹不能用入批数衡量。报告称单次 RL 运行使用数千张 GPU，Pro 后训练成本中采样、训练、判分分别占 43.8%、43.5%、12.7%。沙箱节点数、核数和内存配置未披露。<a class="link" href="https://arxiv.org/html/2610.11959v1#S4.SS1" target="_blank" rel="noopener">技术报告 §4.1 / 图 3</a></p>
+          <p><strong>假设换算（非小米实配）：</strong>每个活跃环境若预留 1 vCPU + 2 GiB，Pro 约需 23,700 vCPU / 46 TiB，Flash 约需 37,800 vCPU / 74 TiB。未计预热池、独立判分和节点余量。做 DeepSWE 容量测试时，先把等待模型、执行工具、验收排队分别计时，再决定扩哪一池。</p>
+        </details>
         <div class="timeline-table-scroll" tabindex="0" role="region" aria-label="DeepSWE 技术对比表，可横向滚动">
           <table aria-labelledby="deepswe-comparison">
             <thead>
