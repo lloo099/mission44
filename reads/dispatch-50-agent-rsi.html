@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dispatch 50 · DeepSeek 的 RSI 到了哪一步？ · 精读版</title>
-<meta name="description" content="DeepSeek 不只训练模型解题，也训练模型出题。用 V3.2 的杭州三日游、V4.1 的代码任务和 DeepSeekMath-V2 的证明检查，分清哪些环节已能自己改进，哪些仍由人决定。">
+<meta name="description" content="从 DeepSeek 如何出题、验题，到 Armil 怎样阻止错误优化被继承，再看 Mini-Frontier-Lab 的 Agent 能否从零训练模型。逐图解读两篇论文的 5 张原图。">
 <link rel="canonical" href="https://lloo099.github.io/mission44/reads/dispatch-50-agent-rsi.html">
 <meta property="og:title" content="Dispatch 50 · DeepSeek 的 RSI 到了哪一步？">
-<meta property="og:description" content="DeepSeek 不只训练模型解题，也训练模型出题。用 V3.2 的杭州三日游、V4.1 的代码任务和 DeepSeekMath-V2 的证明检查，分清哪些环节已能自己改进，哪些仍由人决定。">
+<meta property="og:description" content="从 DeepSeek 如何出题、验题，到 Armil 怎样阻止错误优化被继承，再看 Mini-Frontier-Lab 的 Agent 能否从零训练模型。逐图解读两篇论文的 5 张原图。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-50-agent-rsi.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-50-agent-rsi.png">
@@ -27,14 +27,17 @@
 <header class="masthead">
   <div class="kicker">NPU Frontier Dispatch 50 · 精读版 · 2026-12-14</div>
   <h1>DeepSeek 的 RSI 到了哪一步？</h1>
-  <p class="standfirst">DeepSeek 不只训练模型解题，也训练模型出题。用 V3.2 的杭州三日游、V4.1 的代码任务和 DeepSeekMath-V2 的证明检查，分清哪些环节已能自己改进，哪些仍由人决定。</p>
-  <div class="byline"><span>产业公开材料</span><span>构题、解题与复核</span><span>本站图 3 张</span></div>
+  <p class="standfirst">从 DeepSeek 如何出题、验题，到 Armil 怎样阻止错误优化被继承，再看 Mini-Frontier-Lab 的 Agent 能否从零训练模型。逐图解读两篇论文的 5 张原图。</p>
+  <div class="byline"><span>产业公开材料</span><span>构题、解题与复核</span><span>论文原图 5 张 · 本站图 3 张</span></div>
 </header>
-<nav class="toc"><details class="article-outline" open><summary>文章目录 · 4 节</summary><ol>
+<nav class="toc"><details class="article-outline" open><summary>文章目录 · 7 节</summary><ol>
 <li><a href="#s0"><span class="tnum">00</span>DeepSeek 训练了谁，谁给谁打分？</a></li>
 <li><a href="#s1"><span class="tnum">01</span>真题复盘：为什么出得了题，却做不对？</a></li>
 <li><a href="#s2"><span class="tnum">02</span>换成写代码，新模型怎么发现旧题判错了？</a></li>
 <li><a href="#s3"><span class="tnum">03</span>到今天，哪些事已经能自己改进？</a></li>
+<li><a href="#s4"><span class="tnum">04</span>Armil：模型可以改代码，谁来决定是否采用？</a></li>
+<li><a href="#s5"><span class="tnum">05</span>Mini-Frontier-Lab：能从零训练出模型吗？</a></li>
+<li><a href="#s6"><span class="tnum">06</span>如果换一批题，Agent 写的训练方法还有效吗？</a></li>
 </ol></details></nav>
 <script>
 const narrowOutline = matchMedia('(max-width:1079px)');
@@ -123,8 +126,33 @@ narrowOutline.addEventListener('change', setOutline);
 <p>让两代出题者各拿相同预算，给从同一权重复制的两名学生准备课程。再用同一训练配方、同一算力和独立封存的新仓库验收。如果新出题者教出的学生更强，再让这名学生去出下一轮题，看优势能不能延续。</p>
 <div class="note flag"><p><strong>真正需要追踪的是“教人做题的能力有没有一代比一代强”。</strong> 只看做题分数上涨，分不清是课程更好、训练更久，还是模型恰好更熟悉那套测试。</p></div>
 
+<h2 id="s4"><span class="hnum">04</span>Armil：模型可以改代码，谁来决定是否采用？</h2>
+<p>前面讨论的是 DeepSeek 如何改进训练题。这里换个对象：如果模型修改的是<strong>运行它自己的软件</strong>，那么今天放过的错误，明天就会变成它继续优化的起点。以下两篇是独立团队的研究，不是 DeepSeek 内部系统。五张图均从论文 PDF 截取并转为 PNG，保留原图文字与数据，中文解读另列。</p>
+<figure><a href="img/dispatch-50-agent-rsi/armil-fig-2.png" target="_blank" rel="noopener" aria-label="查看高清原图：Armil 图 2：提出优化的模型不能修改已有的验收规则"><img src="img/dispatch-50-agent-rsi/armil-fig-2.png" alt="Armil 图 2：提出优化的模型不能修改已有的验收规则"></a><figcaption><span class="fnum">Armil 图 2：提出优化的模型不能修改已有的验收规则</span><br><a href="img/dispatch-50-agent-rsi/armil-fig-2.png" target="_blank" rel="noopener">高清原图</a> · <a href="https://arxiv.org/pdf/2612.11567#page=6">Xingyu Yi 等，原文第 6 页</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption></figure>
+<div class="readout"><h5>这张图怎么读</h5><p><strong>先看红线，再看右边的回箭头。</strong> 上方是同一模型分工：找瓶颈、拟补丁、挑检查、安排试跑。下方用预先规定的算子行为和独立参考结果验收。模型能补充检查，但新检查先要能放过已知正确实现、拦住已知错误实现。通过后，控制器才把新软件交给下一轮使用。这里继承的是运行环境，不是模型权重。</p></div>
+<figure><a href="img/dispatch-50-agent-rsi/armil-fig-1.png" target="_blank" rel="noopener" aria-label="查看高清原图：Armil 图 1：两条优化路线为何会给同一类修复相反的结论"><img src="img/dispatch-50-agent-rsi/armil-fig-1.png" alt="Armil 图 1：两条优化路线为何会给同一类修复相反的结论"></a><figcaption><span class="fnum">Armil 图 1：两条优化路线为何会给同一类修复相反的结论</span><br><a href="img/dispatch-50-agent-rsi/armil-fig-1.png" target="_blank" rel="noopener">高清原图</a> · <a href="https://arxiv.org/pdf/2612.11567#page=4">Xingyu Yi 等，原文第 4 页</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></figcaption></figure>
+<div class="readout"><h5>这张图怎么读</h5><p><strong>从左上角往下读。</strong> 作者在受控实验里安排了一个算错梯度的反向算子。它的速度是原来的 1.50 倍，回放 64 次更新时整体指标没有越界，于是被接受。第二轮又把错误实现编译得更快。到第三轮，正确修复相对这个错误版本只有 0.96×，反而被拒绝。</p>
+<p><strong>右边为什么是 2.82×？</strong> 右侧第一轮逐项检查就拦住了错误，第三轮仍以正确基线为参照。两列的倍数都相对各自当时的版本，不能直接相除。三种数据顺序各跑 3,000 次更新后，左侧最终验证损失比基线高 9.1% 至 9.5%。这是故障注入对照，不是日常训练的平均损失。<a href="https://arxiv.org/pdf/2612.11567#page=14">实验与表 6</a></p></div>
+
+<h2 id="s5"><span class="hnum">05</span>Mini-Frontier-Lab：能从零训练出模型吗？</h2>
+<p><strong>能，但先看规模和交付物。</strong> 作者让研发 Agent 做两种不同的工作。图 4 上半部分从随机权重开始，最后交一个模型；下半部分从现有学生出发，考察一套训练框架能否换个任务继续用。下文简称 MFL。</p>
+<figure><a href="img/dispatch-50-agent-rsi/mfl-fig-4.png" target="_blank" rel="noopener" aria-label="查看高清原图：Mini-Frontier-Lab 图 4：上方交接模型，下方交接框架"><img src="img/dispatch-50-agent-rsi/mfl-fig-4.png" alt="Mini-Frontier-Lab 图 4：上方交接模型，下方交接框架"></a><figcaption><span class="fnum">Mini-Frontier-Lab 图 4：上方交接模型，下方交接框架</span><br><a href="img/dispatch-50-agent-rsi/mfl-fig-4.png" target="_blank" rel="noopener">高清原图</a> · <a href="https://arxiv.org/pdf/2612.17333#page=4">Jiacheng Zhu 等，原文第 4 页</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
+<div class="readout"><h5>这张图怎么读</h5><p><strong>沿上方横线读。</strong> 8 张 H200、合计 54 个 Agent 小时，依次做预训练、中期训练、监督微调、强化学习和偏好调优。每站换一个新会话，用上一步的权重和交接说明继续。7 个参试 Agent 中，5 个交付了约 0.97B 至 2.14B 参数的可用聊天模型。不是从零训练了 7 个前沿大模型。<a href="https://arxiv.org/pdf/2612.17333#page=7">§3.3</a></p></div>
+<figure><a href="img/dispatch-50-agent-rsi/mfl-fig-10.png" target="_blank" rel="noopener" aria-label="查看高清原图：Mini-Frontier-Lab 图 10：各阶段学生模型在四项能力上的变化"><img src="img/dispatch-50-agent-rsi/mfl-fig-10.png" alt="Mini-Frontier-Lab 图 10：各阶段学生模型在四项能力上的变化"></a><figcaption><span class="fnum">Mini-Frontier-Lab 图 10：各阶段学生模型在四项能力上的变化</span><br><a href="img/dispatch-50-agent-rsi/mfl-fig-10.png" target="_blank" rel="noopener">高清原图</a> · <a href="https://arxiv.org/pdf/2612.17333#page=8">Jiacheng Zhu 等，原文第 8 页</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
+<div class="readout"><h5>这张图怎么读</h5><p><strong>先认图例。</strong> 线名是负责训练的 Agent，分数属于它交出的学生。例如数学图里的黑色四角星，代表由 gpt-6-2-astra 训练出的 1.64B 学生。沿这条线看，数学从中期训练到监督微调明显上升，强化学习后再升，最后一次评测反而略降到 48.7%。同一学生在代码题上最终为 27.4%。</p>
+<p><strong>还有一项没画在四个小图里。</strong> 在最终 TB-Lite 终端任务上，7 个学生共 2,055 次实际尝试，没有一次成功。能让训练全程跑通、能聊天，距离能独立操作终端还有明显差距。图中的聊天虚线是小样本跟踪，不能当作每阶段完整评测。<a href="https://arxiv.org/pdf/2612.17333#page=8">图 10 及正文</a></p></div>
+
+<h2 id="s6"><span class="hnum">06</span>如果换一批题，Agent 写的训练方法还有效吗？</h2>
+<p>回到图 4 下半部分。先不告诉研发 Agent 最终会遇到什么任务，给它 8 张 H100 和 5 小时离线写框架。随后开四个新会话，每个拿到一份框架副本、同一起点的 Qwen3.5-9B 学生和一个领域的示例，各有 8 小时改进学生。<strong>传下去的是工具和方法，不是上一个领域练好的权重。</strong></p>
+<figure><a href="img/dispatch-50-agent-rsi/mfl-fig-11.png" target="_blank" rel="noopener" aria-label="查看高清原图：Mini-Frontier-Lab 图 11：两套框架在四个任务上的迁移表现"><img src="img/dispatch-50-agent-rsi/mfl-fig-11.png" alt="Mini-Frontier-Lab 图 11：两套框架在四个任务上的迁移表现"></a><figcaption><span class="fnum">Mini-Frontier-Lab 图 11：两套框架在四个任务上的迁移表现</span><br><a href="img/dispatch-50-agent-rsi/mfl-fig-11.png" target="_blank" rel="noopener">高清原图</a> · <a href="https://arxiv.org/pdf/2612.17333#page=9">Jiacheng Zhu 等，原文第 9 页</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
+<div class="readout"><h5>这张图怎么读</h5><p><strong>从左往右读。</strong> 左栏是框架，中间是四个会话怎样用它，右栏才是隐藏任务上相对原学生的分数变化。图中只画了平均增益明确的两位，不能据此得出“所有 Agent 都能改进学生”。<a href="https://arxiv.org/pdf/2612.17333#page=9">完整表 3</a> 里共 6 位，2 位明确提高、1 位在噪声范围内、3 位明确下降。</p>
+<p><strong>重点看最右侧的 SWE-bench Verified。</strong> Gemini 4 Carbon 方案四项平均提高 8.9 分，但代码修复只提高 3.6 分。它改用学生自己产出的修复方案。另一套 Fable 5.2 平均提高 7.4 分，却在终端任务上交回未改的学生，代码修复的 +1.4 分也未达到论文的明确提升标准。这里的代码题是 442 题、每题两次尝试，不能与全量 500 题单次评测直接换算。<a href="https://arxiv.org/pdf/2612.17333#page=29">附录 H，表 12</a></p></div>
+<h3>把三项工作接起来看</h3>
+<p>DeepSeek 改进的是练习题；Armil 保护的是下一轮会继承的软件；MFL 检验的是训练方法能否教好另一个学生。它们共同提醒我们，做题得分、程序速度和教学效果是三种不同的证据。</p>
+<div class="note"><p><strong>下一步值得复现的对照。</strong> 固定同一学生、训练预算和独立判分器，一组用学生自己通过验证的修复轨迹，另一组用其他模型通过验证的轨迹，按仓库、难度和长度配平，在新仓库盲测。图 11 给出了这个假设，没有单独证明数据来源就是提升原因。</p></div>
+
 </main>
-<footer>公开资料核对至 2026 年 12 月 14 日。厂商披露未经本站独立复现；图 2 数据据 DeepSeek-V3.2 表 5 重绘；图 1 为机制示意，图 3 为假设案例。</footer>
+<footer>公开资料核对至 2026 年 12 月 14 日。厂商披露未经本站独立复现；图 2 数据据 DeepSeek-V3.2 表 5 重绘；图 1 为机制示意，图 3 为假设案例。Armil 与 Mini-Frontier-Lab 原图仅裁去图外页面内容并转为 PNG，分别依原图下方标注的 CC BY 4.0 和 CC BY-SA 4.0 许可转载。</footer>
 </div>
 <script>
 (function(){const root=document.documentElement;document.getElementById('theme-toggle').addEventListener('click',function(){const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}});})();
