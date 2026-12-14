@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 444" role="img" aria-labelledby="title desc">
+<title id="title">同一决策点的三个分支</title>
+<desc id="desc">别只比较 A 与 C。B 与 C 同样多了一次提醒，两者的差异才更接近“提醒的具体内容”带来的作用。最后还要撤掉提示，在陌生任务上复测。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#658193"/></marker></defs>
+<rect width="720" height="444" fill="#fff"/>
+<g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+<text x="360" y="40" font-size="28" font-weight="700" fill="#152e41" text-anchor="middle">第 6 轮：同一代码状态与历史对话</text>
+<path d="M360 59V86H124V116" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M360 86V116" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
+<path d="M360 86H596V116" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="14" y="123" width="220" height="106" fill="#eef2f5" rx="8"/><text x="124" y="172" font-size="27" font-weight="700" fill="#152e41" text-anchor="middle">A  自然恢复</text><text x="124" y="205" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">不加提示</text>
+<rect x="250" y="123" width="220" height="106" fill="#e7eefa" rx="8"/><text x="360" y="172" font-size="27" font-weight="700" fill="#365692" text-anchor="middle">B  一般提醒</text><text x="360" y="205" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">再检查一次</text>
+<rect x="486" y="123" width="220" height="106" fill="#def4eb" rx="8"/><text x="596" y="172" font-size="27" font-weight="700" fill="#086b60" text-anchor="middle">C  定向提示</text><text x="596" y="205" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">检索旧调用方</text>
+<path d="M124 229V263H596V229" fill="none" stroke="#658193" stroke-width="3"/>
+<path d="M360 229V292" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="360" y="329" font-size="26" font-weight="600" fill="#152e41" text-anchor="middle">独立检查：新功能与旧客户端是否都通过？</text>
+<rect x="14" y="357" width="692" height="66" fill="#def4eb" rx="7"/>
+<text x="360" y="399" font-size="24" font-weight="600" fill="#086b60" text-anchor="middle">关键比较：C 相比 B，具体提示多带来多少收益？</text>
+</g>
+</svg>
