@@ -1,18 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" role="img" aria-labelledby="title desc">
-<title id="title">失败如何进入下一轮训练</title>
-<desc id="desc">从失败向右读：先独立复现，再依次试成本较低的改动。只有换项目之后仍存在的能力缺口，才值得向上游提出语料实验。三条路径可以并存。</desc>
-<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#658193"/></marker></defs>
-<rect width="720" height="450" fill="#fff"/>
-<g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
-<text x="22" y="38" font-size="30" font-weight="700" fill="#152e41" text-anchor="start">从一次失败，找到三种改进方向</text>
-<rect x="16" y="154" width="262" height="110" fill="#eef2f5" rx="8"/><text x="147" y="205" font-size="27" font-weight="700" fill="#152e41" text-anchor="middle">旧客户端超时</text><text x="147" y="238" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">复现并补齐验收标准</text>
-<path d="M278 209H316V111H358" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
-<path d="M316 209H358" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
-<path d="M316 209V307H358" fill="none" stroke="#658193" stroke-width="3" marker-end="url(#arrow)"/>
-<rect x="365" y="68" width="340" height="86" fill="#def4eb" rx="8"/><text x="535" y="107" font-size="27" font-weight="700" fill="#086b60" text-anchor="middle">文档一补就好</text><text x="535" y="140" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">更新检索或工具</text>
-<rect x="365" y="166" width="340" height="86" fill="#fff0e3" rx="8"/><text x="535" y="205" font-size="27" font-weight="700" fill="#b34a15" text-anchor="middle">知道规则却常做错</text><text x="535" y="238" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">示范与强化学习</text>
-<rect x="365" y="264" width="340" height="86" fill="#e7eefa" rx="8"/><text x="535" y="303" font-size="27" font-weight="700" fill="#365692" text-anchor="middle">跨项目仍追不清依赖</text><text x="535" y="336" font-size="22" font-weight="450" fill="#152e41" text-anchor="middle">小规模试验语料配比</text>
-<path stroke="#b4c6cd" stroke-width="2" d="M20 374H700"/>
-<text x="360" y="416" font-size="26" font-weight="600" fill="#152e41" text-anchor="middle">统一验收：换仓库、同预算、隐藏测试</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 410" role="img" aria-labelledby="title desc">
+<title id="title">同一道题，两个不同的训练目标</title>
+<desc id="desc">横向看，做题者因解法好坏得到反馈，出题者因题目质量得到反馈。向下的箭头表示解题记录可供复查，不表示一次答错就自动更新出题者。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#577383"/></marker></defs>
+<rect width="720" height="410" fill="#fff"/>
+<g font-family="system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+<text x="22" y="43" font-size="31" font-weight="700" fill="#162f43" text-anchor="start">一次练习，产生两种反馈</text>
+<rect x="16" y="76" width="188" height="106" fill="#e7efff" rx="8"/><text x="110" y="124" font-size="27" font-weight="700" fill="#304e94" text-anchor="middle">做题者</text><text x="110" y="158" font-size="22" font-weight="470" fill="#162f43" text-anchor="middle">提交解法</text>
+<path d="M210 129H250" fill="none" stroke="#577383" stroke-width="3.5" marker-end="url(#arrow)"/>
+<rect x="257" y="76" width="205" height="106" fill="#e7efff" rx="8"/><text x="359.5" y="124" font-size="27" font-weight="700" fill="#304e94" text-anchor="middle">解法好不好</text><text x="359.5" y="158" font-size="22" font-weight="470" fill="#162f43" text-anchor="middle">检查任务结果</text>
+<path d="M468 129H508" fill="none" stroke="#577383" stroke-width="3.5" marker-end="url(#arrow)"/>
+<rect x="514" y="76" width="190" height="106" fill="#e7efff" rx="8"/><text x="609" y="124" font-size="27" font-weight="700" fill="#304e94" text-anchor="middle">训练解题</text><text x="609" y="158" font-size="22" font-weight="470" fill="#162f43" text-anchor="middle">改进做法</text>
+<path d="M110 185V236H232V323H251" fill="none" stroke="#577383" stroke-width="3.5" marker-end="url(#arrow)"/>
+<text x="127" y="223" font-size="23" font-weight="600" fill="#993e12" text-anchor="start">复查解题记录</text>
+<rect x="16" y="270" width="188" height="106" fill="#e1f6ee" rx="8"/><text x="110" y="318" font-size="27" font-weight="700" fill="#086658" text-anchor="middle">出题者</text><text x="110" y="352" font-size="22" font-weight="470" fill="#162f43" text-anchor="middle">构造训练题</text>
+<path d="M210 323H250" fill="none" stroke="#577383" stroke-width="3.5" marker-end="url(#arrow)"/>
+<rect x="257" y="270" width="205" height="106" fill="#e1f6ee" rx="8"/><text x="359.5" y="318" font-size="27" font-weight="700" fill="#086658" text-anchor="middle">题好不好</text><text x="359.5" y="352" font-size="22" font-weight="470" fill="#162f43" text-anchor="middle">难度与正确性</text>
+<path d="M468 323H508" fill="none" stroke="#577383" stroke-width="3.5" marker-end="url(#arrow)"/>
+<rect x="514" y="270" width="190" height="106" fill="#e1f6ee" rx="8"/><text x="609" y="318" font-size="27" font-weight="700" fill="#086658" text-anchor="middle">训练构题</text><text x="609" y="352" font-size="22" font-weight="470" fill="#162f43" text-anchor="middle">改进出题能力</text>
 </g>
 </svg>
