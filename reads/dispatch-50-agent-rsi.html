@@ -4,16 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dispatch 50 · DeepSeek 的 RSI 到了哪一步？ · 精读版</title>
-<meta name="description" content="从 DeepSeek 如何出题、验题，到 Armil 怎样阻止错误优化被继承，再看 Mini-Frontier-Lab 的 Agent 能否从零训练模型。逐图解读两篇论文的 5 张原图。">
+<meta name="description" content="从一次 pytest 报错追到下一代训练数据。4 张交互图拆解 Prompt、组内奖励、调度和未来路线，结合 5 张论文原图，看 DeepSeek、Armil 与 Mini-Frontier-Lab 分别验证了什么。">
 <link rel="canonical" href="https://lloo099.github.io/mission44/reads/dispatch-50-agent-rsi.html">
 <meta property="og:title" content="Dispatch 50 · DeepSeek 的 RSI 到了哪一步？">
-<meta property="og:description" content="从 DeepSeek 如何出题、验题，到 Armil 怎样阻止错误优化被继承，再看 Mini-Frontier-Lab 的 Agent 能否从零训练模型。逐图解读两篇论文的 5 张原图。">
+<meta property="og:description" content="从一次 pytest 报错追到下一代训练数据。4 张交互图拆解 Prompt、组内奖励、调度和未来路线，结合 5 张论文原图，看 DeepSeek、Armil 与 Mini-Frontier-Lab 分别验证了什么。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-50-agent-rsi.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-50-agent-rsi.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="stylesheet" href="read.css">
+<script type="module">
+  import { mountDiagrams } from "../js/dispatch-50.mjs";
+  mountDiagrams(document.querySelector("main"));
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -25,12 +29,12 @@
   <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
 </div>
 <header class="masthead">
-  <div class="kicker">NPU Frontier Dispatch 50 · 精读版 · 2026-12-14</div>
+  <div class="kicker">NPU Frontier Dispatch 50 · 精读版 · 2026-12-14 · 12 月 15 日更新</div>
   <h1>DeepSeek 的 RSI 到了哪一步？</h1>
-  <p class="standfirst">从 DeepSeek 如何出题、验题，到 Armil 怎样阻止错误优化被继承，再看 Mini-Frontier-Lab 的 Agent 能否从零训练模型。逐图解读两篇论文的 5 张原图。</p>
-  <div class="byline"><span>产业公开材料</span><span>构题、解题与复核</span><span>论文原图 5 张 · 本站图 3 张</span></div>
+  <p class="standfirst">从一次 pytest 报错追到下一代训练数据。4 张交互图拆解 Prompt、组内奖励、调度和未来路线，结合 5 张论文原图，看 DeepSeek、Armil 与 Mini-Frontier-Lab 分别验证了什么。</p>
+  <div class="byline"><span>产业公开材料</span><span>构题、解题与复核</span><span>4 张交互图 · 5 张论文原图 · 3 张示意图</span></div>
 </header>
-<nav class="toc"><details class="article-outline" open><summary>文章目录 · 7 节</summary><ol>
+<nav class="toc"><details class="article-outline" open><summary>文章目录 · 8 节</summary><ol>
 <li><a href="#s0"><span class="tnum">00</span>DeepSeek 训练了谁，谁给谁打分？</a></li>
 <li><a href="#s1"><span class="tnum">01</span>真题复盘：为什么出得了题，却做不对？</a></li>
 <li><a href="#s2"><span class="tnum">02</span>换成写代码，新模型怎么发现旧题判错了？</a></li>
@@ -38,6 +42,7 @@
 <li><a href="#s4"><span class="tnum">04</span>Armil：模型可以改代码，谁来决定是否采用？</a></li>
 <li><a href="#s5"><span class="tnum">05</span>Mini-Frontier-Lab：能从零训练出模型吗？</a></li>
 <li><a href="#s6"><span class="tnum">06</span>如果换一批题，Agent 写的训练方法还有效吗？</a></li>
+<li><a href="#s7"><span class="tnum">07</span>未来 1 至 5 年，哪一步最可能改变训练方式？</a></li>
 </ol></details></nav>
 <script>
 const narrowOutline = matchMedia('(max-width:1079px)');
@@ -49,6 +54,14 @@ narrowOutline.addEventListener('change', setOutline);
 <h2 id="s0"><span class="hnum">00</span>DeepSeek 训练了谁，谁给谁打分？</h2>
 <p class="lede">普通的强化学习像做一套固定的练习题：模型交答案，判分程序给分，训练器让模型更倾向于产生好答案。<strong>DeepSeek 又往前走了一步：把“怎样造出一道值得练的题”也变成模型要学习的任务。</strong></p>
 <p><a href="https://arxiv.org/html/2609.19969v1#S5.SS1">DeepSeek-V4.1-Flash 技术报告 §5.1</a> 明确说，这一版没有提出新的后训练算法。团队把主要精力放在模型练什么、到哪里练、答完怎么验。下文所说的“局部递归自我改进（RSI）”是对这套做法的分析，不是 DeepSeek 发布的产品名称。</p>
+
+<p>假设有这样一道代码题：新版接口接收毫秒，旧客户端传入的 <code>timeout=30</code> 仍表示 30 秒。有人提交了一个只兼容新版的补丁。我们补跑旧版测试，屏幕上出现 <code>assert 30 == 30000</code>。<strong>这行报错能帮模型修好眼前的代码，但清空对话后，它还知道要查旧接口吗？</strong></p>
+<h3>一行报错，怎样进入下一轮 Prompt？</h3>
+<p>用 Qwen3-32B 演示一次多轮采样（rollout）。模型先写出 <code>pytest -v</code> 这条命令，沙箱在 CPU 上运行测试。负责串联对话的程序把工具结果接在原来的题目、工具定义和模型动作后面，再请模型生成下一段。模型能读到报错，不能直接看见沙箱的整个文件系统。</p>
+<p><strong>同一条轨迹有三笔不同的开销。</strong> 保留全部 100 行通过记录时，第二轮输入是 1,656 个 Token；只保留失败详情和汇总，输入降到 266 个。按每个 ID 占 4 字节算，后者只有 1,064 字节，但全模型的 BF16 KV 缓存仍约占 66.5 MiB。若两轮间命中 208 个历史 Token，只需新算 58 个；换权重后若旧缓存失效，就要重算 266 个。</p>
+<p>数字来自用 <a href="https://huggingface.co/Qwen/Qwen3-32B/blob/main/tokenizer_config.json">Qwen3-32B 的分词模板</a> 对模拟日志分词。按 <a href="https://huggingface.co/Qwen/Qwen3-32B/blob/main/config.json">模型配置</a>，每个位置的 KV 为 64 层 × 8 个 KV 头 × 128 维 × K/V 两份 × 2 字节，即 256 KiB。按 <a href="https://docs.vllm.ai/en/latest/design/prefix_caching/">vLLM 的完整块复用规则</a> 举例，块长取 16。这里算的是紧凑 ID 和全模型理论容量，不是网络流量、单卡显存实测或 DeepSeek 的内部配置。</p>
+<p><strong>三个动作，影响三种不同的东西。</strong> 这轮把报错写进 Prompt，下一轮就能改代码；把这条用例加入判分器，后续提交就很难再蒙混过关；拿纠正后的反馈训练，才可能让模型换个项目也主动检查兼容性。原始日志应单独留存，否则精简时删掉的线索，事后就没法复查。</p>
+
 <h3>一道训练题其实是三样东西</h3>
 <p>拿修程序来说，<strong>题面</strong>写清要修哪个行为；<strong>环境</strong>提供某个时间点的代码、依赖和运行工具；<strong>判分器</strong>检查新问题有没有解决、原有功能有没有破坏。三者只要有一项错了，零分就不一定意味着模型不会做。</p>
 <figure><img class="diagram" src="img/dispatch-50-agent-rsi/fig-1.svg" alt="同一道题，两个不同的训练目标"><figcaption><span class="fnum">图 1</span>同一道题，两个不同的训练目标 <span class="chip c-inf">本站图</span></figcaption></figure>
@@ -84,16 +97,21 @@ narrowOutline.addEventListener('change', setOutline);
 <li><strong>请多个 Agent 试做。</strong> 独立质检 Agent 同时看题目、环境和试做过程，检查是否有投机得分、要求不符或环境错误。发现问题，修题 Agent 修改后重新送验。合格题用于正式训练，新的做题记录又能供下一次复查。</li>
 </ol>
 <h3>一份“满分错解”怎样变成训练材料</h3>
-<p>下面是解释上述机制的假设案例，非 DeepSeek 披露的内部样本。某接口新增毫秒输入，旧客户端仍按秒传值。原测试只测新版。一份补丁让新版全过，却把旧客户端的 30 秒当成了 30 毫秒。</p>
+<p>回到开头的假设案例。为什么我们能在沙箱里看到旧接口报错，这份补丁却拿了满分？因为训练时负责给分的那套测试只覆盖新版。复查时，质检者从接口文档读到“原参数单位是秒”，才另外补跑了开头那条用例。</p>
 <figure><img class="diagram" src="img/dispatch-50-agent-rsi/fig-3.svg" alt="为什么通过所有旧测试，仍可能是错解"><figcaption><span class="fnum">图 3</span>为什么通过所有旧测试，仍可能是错解 <span class="chip c-inf">本站图</span></figcaption></figure>
 <div class="readout"><h5>这张图怎么读</h5><p>读第二行：只处理新版的补丁会被旧测试放行。新增旧接口测试后它被拦住，真正兼容的修复仍能通过。这里改进的是判分标准，做题模型的权重还没有变。</p></div>
 <p>质检者看到错误补丁拿了满分，于是要求补上旧客户端回归测试，再重放三份补丁。<strong>到这一步，变好的是题，模型还没学会兼容。</strong> 只有用修正后的信号重新训练，再看陌生仓库中的兼容性错误是否减少，才能判断做题者有没有进步。</p>
+
+<h3>只加一条测试，为什么错解的训练信号会反转？</h3>
+<p>假设同一道题有 8 份补丁：2 份没修好，4 份只支持新版，2 份兼容新旧接口。旧测试放过 6 份，补测后只放过 2 份。<strong>表面上通过率从 75% 跌到 25%，但 8 份代码一行都没变。</strong> 下降的 4 份，恰好是先前被误奖的错解。</p>
+<p>用 <a href="https://arxiv.org/html/2402.14740v1#S2.SS3">RLOO 的留一基线</a> 算一笔账：某条轨迹的优势等于自身奖励减去其余 7 条的平均奖励。只看那份丢掉旧接口的补丁，原来是 1 − 5/7 = <strong>+2/7</strong>，现在是 0 − 2/7 = <strong>−2/7</strong>。这解释了为什么值得花算力找反例：同样一组采样，训练激励的方向变了。这里只演示二值奖励，不含其他损失项，也不推断 DeepSeek 使用了这一训练配方。</p>
+
 <div class="note"><p><strong>看懂图 7 和图 8。</strong> <a href="https://arxiv.org/pdf/2609.19969#page=27">V4.1 报告第 27 页</a> 展示的是随着强化学习步数增加，模型在一种或多种工具框架下的做题表现。曲线断开还涉及合并不同训练结果后重新启动，并不表示“出题者又进化了一代”。</p></div>
 <div class="vs"><div class="base"><h5>常见判断</h5><p>补完测试，模型就学会了不破坏旧接口。</p></div><div class="real"><h5>需要核对</h5><p>判分器马上可以变好。模型要再训练、再换仓库验证，才能看出能力变化。</p></div></div>
 <p class="delta"><span class="dl">本站判断</span>先用已知好解和坏解验收题目，再把新信号用于训练。</p>
 
 <h2 id="s3"><span class="hnum">03</span>到今天，哪些事已经能自己改进？</h2>
-<p>截至 2026 年 12 月 14 日，我的判断是：<strong>在能明确检验结果的局部任务上，模型已经能改进训练材料、检查方法，甚至试验方案。对下一代通用模型的整体研发，公开证据仍是人确定方向、验收结果，模型承担其中一些环节。</strong></p>
+<p>截至 2026 年 12 月 15 日，我的判断是：<strong>在能明确检验结果的局部任务上，模型已经能改进训练材料、检查方法，甚至试验方案。对下一代通用模型的整体研发，公开证据仍是人确定方向、验收结果，模型承担其中一些环节。</strong></p>
 <h3>DeepSeek 还有一个更接近双向改进的例子</h3>
 <p><a href="https://arxiv.org/pdf/2511.22570#page=5">DeepSeekMath-V2 §2.3</a> 里，一个模型写数学证明，另一个检查证明。写证明的模型变强后，错误也更隐蔽，旧检查者一次可能看不出。团队让它多次独立检查，再让复核模型判断指出的漏洞是否成立，筛出能用于改进检查者的新样本。变强的检查者又能教写证明的模型。</p>
 <p>作者报告最后两轮训练中，这个环节的自动标注替代了人工标注。<strong>自动化的是为新证明生成训练标签，不是整个数学研究过程。</strong> 这也不是 V4.1 代码题一定采用了同样的复核算法。</p>
@@ -134,6 +152,12 @@ narrowOutline.addEventListener('change', setOutline);
 <div class="readout"><h5>这张图怎么读</h5><p><strong>从左上角往下读。</strong> 作者在受控实验里安排了一个算错梯度的反向算子。它的速度是原来的 1.50 倍，回放 64 次更新时整体指标没有越界，于是被接受。第二轮又把错误实现编译得更快。到第三轮，正确修复相对这个错误版本只有 0.96×，反而被拒绝。</p>
 <p><strong>右边为什么是 2.82×？</strong> 右侧第一轮逐项检查就拦住了错误，第三轮仍以正确基线为参照。两列的倍数都相对各自当时的版本，不能直接相除。三种数据顺序各跑 3,000 次更新后，左侧最终验证损失比基线高 9.1% 至 9.5%。这是故障注入对照，不是日常训练的平均损失。<a href="https://arxiv.org/pdf/2612.11567#page=14">实验与表 6</a></p></div>
 
+<h3>调度加速了，还是少做了一道慢题？</h3>
+<p>Armil 给出的一个实用原则是：<strong>先锁定什么算正确，再让模型优化速度。</strong> 论文中的推理服务在 128 并发、特定题集和自适应试跑条件下，每分钟正确答案数从 75.40 升到 766.51，约 10.17 倍；另一次回放 128 个优化任务，耗时从 493.3 秒降至 56.7 秒，约 8.70 倍。两者分母不同，都不能当成 RL 训练加速比。前一个数字还包含部分算子降精度的收益，不含搜索、验证和启动时间。<a href="https://arxiv.org/pdf/2612.11567#page=11">原文图 3e、3f</a> · <a href="https://arxiv.org/pdf/2612.11567#page=27">计时口径</a></p>
+<p>把这个原则移到代码智能体训练。假设只有两个执行槽，A、B、C、D 四道题各用 2、10、4、4 分钟。整批等齐要 14 分钟。让空槽接着跑下一题，A、C、D 刚好能在 B 结束前后做完，总共 10 分钟。如果直接跳过 B，6 分钟就能宣布结束，却只交了 3 题。这里把整题简化为一个作业，不计切换开销，仅用于解释等待。</p>
+<p><strong>怎样验收自动改出来的调度器？</strong> 冻结题目清单、每题采样次数和判分版本，先离线回放相同耗时记录，再做配对真机试验。既记录前几次有效更新何时完成，也等原清单里的慢题全部有去向，把重采、超时和尾部清理计入总卡时。若难题入批率下滑，或同预算盲测解题率变差，就不能只凭队列变短采用新方案。</p>
+
+
 <h2 id="s5"><span class="hnum">05</span>Mini-Frontier-Lab：能从零训练出模型吗？</h2>
 <p><strong>能，但先看规模和交付物。</strong> 作者让研发 Agent 做两种不同的工作。图 4 上半部分从随机权重开始，最后交一个模型；下半部分从现有学生出发，考察一套训练框架能否换个任务继续用。下文简称 MFL。</p>
 <figure><a href="img/dispatch-50-agent-rsi/mfl-fig-4.png" target="_blank" rel="noopener" aria-label="查看高清原图：Mini-Frontier-Lab 图 4：上方交接模型，下方交接框架"><img src="img/dispatch-50-agent-rsi/mfl-fig-4.png" alt="Mini-Frontier-Lab 图 4：上方交接模型，下方交接框架"></a><figcaption><span class="fnum">Mini-Frontier-Lab 图 4：上方交接模型，下方交接框架</span><br><a href="img/dispatch-50-agent-rsi/mfl-fig-4.png" target="_blank" rel="noopener">高清原图</a> · <a href="https://arxiv.org/pdf/2612.17333#page=4">Jiacheng Zhu 等，原文第 4 页</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></figcaption></figure>
@@ -151,8 +175,21 @@ narrowOutline.addEventListener('change', setOutline);
 <p>DeepSeek 改进的是练习题；Armil 保护的是下一轮会继承的软件；MFL 检验的是训练方法能否教好另一个学生。它们共同提醒我们，做题得分、程序速度和教学效果是三种不同的证据。</p>
 <div class="note"><p><strong>下一步值得复现的对照。</strong> 固定同一学生、训练预算和独立判分器，一组用学生自己通过验证的修复轨迹，另一组用其他模型通过验证的轨迹，按仓库、难度和长度配平，在新仓库盲测。图 11 给出了这个假设，没有单独证明数据来源就是提升原因。</p></div>
 
+<h2 id="s7"><span class="hnum">07</span>未来 1 至 5 年，哪一步最可能改变训练方式？</h2>
+<p><strong>我最看好的是能自动找到“高分错解”的验证系统。</strong> 能写补丁的模型越强，越可能写出一种人没想到、现有测试又恰好放过的解法。能把这样的补丁变成一条可靠的反例，一次发现就可以改进此后许多轮训练。下面是从 2026 年底出发的技术判断，时间窗表示我预计值得投入验证的阶段，并非厂商路线图。</p>
+<h3>未来 1 年：让 Agent 主动找判分漏洞</h3>
+<p>回到超时例子。让一个 Agent 专门找“明明不兼容、却能拿满分”的补丁，另一个根据接口规范写最小回归测试。先拿历史正确补丁和故意构造的错解验收，再交给<strong>没有参与改测试的团队</strong>抽查。最大的风险是新测试只认某一种实现，把同样正确的另一种写法判错。</p>
+<p>第一步甚至不用训练。固定一个版本的模型，把新旧判分器都跑在同一批历史提交上，盲审判决不同的样本，并随机抽查两者都通过的补丁。<strong>误放率下降、误杀率不升、额外判分成本可接受</strong>，才值得接进训练。只看新增了多少条测试，识别不出两套判分器共同漏掉的错误。</p>
+<h3>未来 1 至 3 年：用学生学到了什么给出题者打分</h3>
+<p>一条新测试能识别秒和毫秒混用，出题者可以围绕同一原理，生成配置迁移、重试间隔、过期时间等题目。难点在于：出得越难，学生未必学得越好。<strong>更有价值的反馈是，花相同卡时练过这套题后，学生在陌生仓库多修好了多少问题。</strong></p>
+<p>把同一学生复制两份。一份练固定课程，另一份练由失败轨迹生成的课程。课程生成、试做和筛选也计入预算。第一轮用封存仓库验收；下一轮再让新学生出题，用另一批从未见过的仓库复验。只提高原题通过率，说明可能学会了那份测试；连续换题仍有增益，才有理由说教学能力在积累。</p>
+<h3>未来 3 至 5 年：从后训练的错误，反推预训练该补什么</h3>
+<p>先问一个更便宜的问题：把“旧接口单位是秒”直接写进题面后，模型还会出错吗？如果提示一下就修好，先检查检索和上下文；如果能说出换算规则却总忘记跑旧版测试，先改后训练。只有跨仓库、跨表述反复出现的知识缺口，才值得进入预训练数据实验。</p>
+<p>我的设想是把失败归纳成知识类别，构造去重后的接口文档、版本迁移记录与代码对照样本，<strong>不把盲测题和答案直接灌回语料</strong>。用小模型做等 Token、等算力的继续预训练对照，再给两组完全相同的后训练，检查新项目的收益和其他能力的退化。小模型有效，也还要跨规模复验；这距离自动改写下一代基座的训练配方仍有很长一段路。<a href="https://arxiv.org/html/2609.19969v1#S4.SS1">DeepSeek 对预训练数据迭代的披露</a></p>
+<div class="note"><p><strong>我会先做的实验：保留同一批补丁，只换判分器。</strong> 如果连“哪些满分答案其实是错的”都无法稳定复核，扩大采样只会更快地重复错误。能稳定找到这批反例，再检验它们有没有教会下一代模型少犯同类错误。</p></div>
+
 </main>
-<footer>公开资料核对至 2026 年 12 月 14 日。厂商披露未经本站独立复现；图 2 数据据 DeepSeek-V3.2 表 5 重绘；图 1 为机制示意，图 3 为假设案例。Armil 与 Mini-Frontier-Lab 原图仅裁去图外页面内容并转为 PNG，分别依原图下方标注的 CC BY 4.0 和 CC BY-SA 4.0 许可转载。</footer>
+<footer>公开资料核对至 2026 年 12 月 15 日。交互图为本站算例和技术展望。厂商披露未经本站独立复现；图 2 数据据 DeepSeek-V3.2 表 5 重绘；图 1 为机制示意，图 3 为假设案例。Armil 与 Mini-Frontier-Lab 原图仅裁去图外页面内容并转为 PNG，分别依原图下方标注的 CC BY 4.0 和 CC BY-SA 4.0 许可转载。</footer>
 </div>
 <script>
 (function(){const root=document.documentElement;document.getElementById('theme-toggle').addEventListener('click',function(){const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}});})();

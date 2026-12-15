@@ -348,6 +348,11 @@ async function wireBlog() {
         + postNav
         + `<a class="blog-back foot" href="#blog">← 所有 Dispatch</a>`;
       buildBlogLayout(post);
+      if (id === "dispatch-50-agent-rsi") {
+        const prose = post.querySelector(".blog-prose");
+        import("./dispatch-50.mjs").then(({ mountDiagrams }) => mountDiagrams(prose))
+          .catch(error => console.warn("Dispatch 50 diagrams unavailable", error));
+      }
       renderMermaidIn(post);
       document.title = p.title + " · NPU Frontier Dispatch";
       if (metaDesc) metaDesc.content = clampText(plainText(p.subtitle), 200);
