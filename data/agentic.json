@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-15",
   "trends": [
     {
       "title": "12 月观察：Agent 性能要拆开测模型、Harness 和环境",
@@ -49,7 +49,12 @@
       "summary": "MiniMax 报告表 15 固定同一 M4 checkpoint 和验证器，比较 8 套 Harness、230 道混合任务。MiniMax Code 0.8.0：57.59%，每题 2,068 万原始 token；DeepSeek Harness 0.2.0-rc.2：56.87%，每题 2,401 万。MiniMax 在这一组少用约 14% token；得分差的置信区间跨 0，不能判定解题更强。",
       "analysis": "两个 Harness 跑的是同一 M4，并非 M4 与 DeepSeek 模型对打。表 15 是单次快照，MiniMax Code 分数计算时还有 1 题在途；附录 D.2 补报其完整得分为 57.75%。原始 token 包含缓存读取、未缓存输入和输出，不等于未缓存计算量或账单。要拆解具体收益，应固定模型、工具和任务，分别计量模型请求数、缓存命中和工具等待，再做单项消融。第三方 FrontierHarness Eval v1.1 是另一组任务、模型与版本，单列，不合榜。",
       "url": "https://arxiv.org/abs/2612.13801",
-      "tags": ["MiniMax Code", "DeepSeek Harness", "harness", "evaluation"],
+      "tags": [
+        "MiniMax Code",
+        "DeepSeek Harness",
+        "harness",
+        "evaluation"
+      ],
       "confidence": "self-reported",
       "source": "MiniMax 厂商自测 · arXiv v1 表 15 与附录 D.2；日期按 arXiv",
       "verified": "2026-12-11",
@@ -65,7 +70,13 @@
       "summary": "作者在异步 SWE-bench Pro 的 128 条并发轨迹实验中，相对 AgentEnv 报告有效轨迹吞吐 +16%、每美元有效轨迹 +34%（计 CPU 与 GPU）。给 DeepSWE 的启发：保持整组入批门禁不变，在独立 Verifier 队列里用题组截止时间减去预计判分耗时来定优先级，并与先来先服务对照。",
       "analysis": "有效轨迹是正常完成验收并取得有效奖励，不要求补丁通过。若最终补丁能在干净环境里复现判分，就可以分离重测试和延迟敏感的交互命令；依赖原沙箱进程或其他状态的任务不能直接照搬。在固定模型、题序和资源的 A/B 中，看每 NPU 卡时有效题组数、Verifier 排队 P95 和过期组数，而非把论文的收益当作昇腾实测。",
       "url": "https://arxiv.org/abs/2612.11230",
-      "tags": ["SandWeaver", "sandbox", "DeepSWE", "verifier", "scheduling"],
+      "tags": [
+        "SandWeaver",
+        "sandbox",
+        "DeepSWE",
+        "verifier",
+        "scheduling"
+      ],
       "confidence": "self-reported",
       "source": "ETH Zurich 作者实验 · arXiv v1 §4.3、§5.2 图 8",
       "verified": "2026-12-11",
@@ -81,7 +92,12 @@
       "summary": "9 月 17 日单次训练运行快照：Pro 约 23,700、Flash 约 37,800 个活跃环境，不是平台峰值或同时执行的命令数。每步训练批次 25,088 条轨迹不能当作沙箱并发；对应的沙箱生产 CPU 和内存实配未披露。",
       "analysis": "训练入批与采样在途分别计量：动态采样过滤全对或全错的组，未完成的 rollout 可跨步续采。若按每活跃环境预留 1 vCPU + 2 GiB 做纸面换算，Pro 约 23,700 vCPU / 46 TiB，Flash 约 37,800 vCPU / 74 TiB，不含预热池、独立判分和节点余量。这不是小米用量。环境资源规划应分别观测等待模型、执行工具、排队与验收，以每卡时完成的有效题组数验证扩容收益。",
       "url": "https://rits.shanghai.nyu.edu/ai/xiaomi-mimo-v2-6-live-rl-dashboard",
-      "tags": ["MiMo-V2.6", "sandbox", "partial-rollout", "capacity-planning"],
+      "tags": [
+        "MiMo-V2.6",
+        "sandbox",
+        "partial-rollout",
+        "capacity-planning"
+      ],
       "confidence": "secondary",
       "source": "NYU 上海 · 2026-09-17 小米 RL 看板观察",
       "verified": "2026-12-11",
@@ -159,7 +175,13 @@
       "summary": "第三方 FrontierHarness Eval v1.1 五模型汇总：MiniMax Code 0.6.13 的通过率 56.8%、单次通过成本 $1.14；DSH Minimal 0.2.1-rc.3 为 57.4%、$1.15。这里是 Minimal 配置，不代表所有 DeepSeek Harness 配置；版本、任务和成本口径均与 MiniMax 的 M4 自测不同，不合榜。",
       "analysis": "每个 Harness 配置有 1,240 次计分尝试。模型在 Baseten 上运行，按标价计费；每通过成本由平均任务成本和通过率计算，不等于 MiniMax 报告的每题原始 token 或加权 token。日期使用 Runta 的 v1.1 发布日，数据取评测方公开结果表。",
       "url": "https://github.com/frontier-harness-eval/eval#full-results",
-      "tags": ["MiniMax Code", "DeepSeek Harness", "harness", "evaluation", "third-party"],
+      "tags": [
+        "MiniMax Code",
+        "DeepSeek Harness",
+        "harness",
+        "evaluation",
+        "third-party"
+      ],
       "confidence": "confirmed",
       "source": "FrontierHarness Eval v1.1 · 第三方公开结果表；Runta 2026-11-17 发布",
       "verified": "2026-12-11",
@@ -1903,6 +1925,142 @@
       "confidence": "secondary"
     },
     {
+      "title": "Look Before You Answer: Active Evidence Seeking for Multi-Video, Multi-Stream Reasoning",
+      "org": "Yuanhao Zou +9",
+      "year": "2026-12-12",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Multimodal large language models (MLLMs) have made rapid progress in video semantic understanding, yet real-world scenes are often recorded as multiple videos, each with multiple streams from different cameras and sensors (e.g., RGB, thermal and depth), and only a few frames carr…",
+      "url": "https://arxiv.org/abs/2612.20142",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Agentic Continual Pre-training for Data Science Agents",
+      "org": "Bingnan Xiao +7",
+      "year": "2026-12-12",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Large language models (LLMs) are increasingly used as data-science agents that perform tasks by analyzing complex datasets. Data-science agents connect analysis procedures to the meaning and structure of the data and revise their analyses in response to execution feedback, and ar…",
+      "url": "https://arxiv.org/abs/2612.20062",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Convergence Dynamics of LLM-Augmented Reinforcement Learning",
+      "org": "Christophe D. Hounwanou +2",
+      "year": "2026-12-12",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Hybrid agents that pair a large language model (LLM) planner with a reinforcement learning (RL) controller can be formalized as a Goal-Augmented MDP (GA-MDP). In companion work we showed that using the LLM's per-state progress score as a bounded potential preserves the set of opt…",
+      "url": "https://arxiv.org/abs/2612.19654",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Qwen-Image-2.1: A General, Fast, and Strong Open Image Generation Foundation Model",
+      "org": "Shengming Yin +64",
+      "year": "2026-12-11",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Existing open image generation models excel in specific verticals such as text rendering, portraits, and aesthetics. Although proprietary models demonstrate preliminary general-purpose generation capability, their pipelines are opaque, often agentic, and computationally heavy. Th…",
+      "url": "https://arxiv.org/abs/2612.18943",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "agentic-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "VEL: Verifiable Experiential Learning for Recursive Self-Improving Agents",
+      "org": "Zhengzhou Cai +9",
+      "year": "2026-12-11",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Large language model (LLM) agents are increasingly applied to long-horizon tasks that require sustained interactions and iterative decision-making. In such environments, agents often need to learn from their previous attempts, improving future behaviors by extracting and reusing …",
+      "url": "https://arxiv.org/abs/2612.18128",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Scaling Long-Horizon Cyber Red-Teaming Capabilities for Frontier LLMs",
+      "org": "Sheng Guo +7",
+      "year": "2026-12-07",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "In this paper, we provide the principled designs for scaling the red-teaming capabilities (e.g., long-horizon system penetration and exploitation) for frontier LLMs. Genuine cyber red-teaming requires an autonomous agent to operate strictly black-box against live production syste…",
+      "url": "https://arxiv.org/abs/2612.11046",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Proximal Actor-Critic",
+      "org": "Zikang Shan +5",
+      "year": "2026-12-07",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "Credit assignment drives sample efficiency in reinforcement learning (RL), especially as large language model (LLM) RL shifts toward long-horizon, multi-turn tool use. Although actor-critic methods address credit assignment via a learned value model, critics are largely abandoned…",
+      "url": "https://arxiv.org/abs/2612.10857",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
+      "title": "Sample-Efficient Self-Training and Self-Play for Large Language Models",
+      "org": "Deep Shah +1",
+      "year": "2026-12-06",
+      "category": "algorithm",
+      "track": "academic",
+      "summary": "As large language models exhaust high-quality human text, post-training increasingly depends on self-training, self-play, and reinforcement learning with verifiable rewards. Yet scaling these methods exposes a central paradox: synthetic reasoning traces are cheap to generate, whi…",
+      "url": "https://arxiv.org/abs/2612.10086",
+      "tags": [
+        "academic",
+        "agentic-rl",
+        "long-horizon-rl"
+      ],
+      "confidence": "self-reported",
+      "source": "arXiv · 自动抓取",
+      "auto": true
+    },
+    {
       "title": "No Silver Bullets for Top-Ranked ARC-AGI-2 & 3 Agents",
       "org": "Yi-Chia Chen +1",
       "year": "2026-12-04",
@@ -1965,142 +2123,6 @@
         "academic",
         "agentic-rl",
         "agentic-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "E2Mem: Learning to Evolve Agentic Memory Efficiently via Reasoning within Semantic Boundaries",
-      "org": "Haoyue Zhang +5",
-      "year": "2026-12-03",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Memory-augmented LLM agents leverage historical experiences and contextual knowledge to support robust long-horizon reasoning and interactions. However, existing RL-based memory agents face critical bottlenecks: memory construction often operates on pre-defined structures and iso…",
-      "url": "https://arxiv.org/abs/2612.05645",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Grounded Policy Learning for Computer Use Agents",
-      "org": "Hyunseo Yang +3",
-      "year": "2026-12-02",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Multi-modal large language models have given rise to computer use agents (CUAs) that perceive screenshots and operate real desktop applications over long horizons. However, these agents frequently take actions that are plausible for the task at hand but not grounded in the given …",
-      "url": "https://arxiv.org/abs/2612.04357",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "SuffiCE: Densifying Supervision for Context Compaction in Agentic Reinforcement Learning with Suffix-Compatibility Estimation",
-      "org": "Xiangyuan Xue +6",
-      "year": "2026-11-30",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Integrating context compaction techniques into agentic reinforcement learning (RL) allows large-language-model (LLM)-based agents to overcome the limit of the context window and to explore and learn more thoroughly on long-horizon tasks. However, current compaction-integrated age…",
-      "url": "https://arxiv.org/abs/2611.41420",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "A Subgoal-driven RL Framework for Improving Long-Horizon Web Agents",
-      "org": "Taiyi Wang +4",
-      "year": "2026-11-29",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Large language model (LLM)-based agents have emerged as powerful autonomous controllers for digital environments, spanning mobile interfaces, operating systems, and web browsers. Web navigation, for example, demands handling dynamic content and long action sequences, making it a …",
-      "url": "https://arxiv.org/abs/2611.39550",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Pacemaker: Keeping Training Fed in Long-Horizon Agentic RL via Progress-Driven Training-Rollout Co-Orchestration",
-      "org": "Songyun Qu +5",
-      "year": "2026-11-27",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Long-horizon agentic reinforcement learning (agentic RL) trains LLMs over multi-turn inference and tool execution. Under group-relative algorithms such as GRPO, wide variance in interaction depth and tool latency creates a two-level long tail: a single straggler stalls its entire…",
-      "url": "https://arxiv.org/abs/2611.37166",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "Token-Level Credit Assignment via In-Context Value Learning",
-      "org": "Rohin Manvi +3",
-      "year": "2026-11-26",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Reinforcement learning has proven extraordinarily effective at fine-tuning large language models to align to human preferences and elicit reasoning capabilities. However, when training policies for long-horizon tasks, a sparse outcome reward provides poor credit assignment, resul…",
-      "url": "https://arxiv.org/abs/2611.35388",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "ASTERISM: Do Multimodal LLMs Actually Look at All the Images?",
-      "org": "Chanseul Cho +5",
-      "year": "2026-11-24",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "Multi-image benchmarks aim to test whether a multimodal large language model (MLLM) combines evidence across images, but many of their items can be answered from a single image. Across about 33k items from 19 public benchmarks, our audit and a two-stage single-image filter find t…",
-      "url": "https://arxiv.org/abs/2611.32316",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
-      ],
-      "confidence": "self-reported",
-      "source": "arXiv · 自动抓取",
-      "auto": true
-    },
-    {
-      "title": "To Critic Or Not To Critic",
-      "org": "Jason Wei +4",
-      "year": "2026-11-24",
-      "category": "algorithm",
-      "track": "academic",
-      "summary": "As large language models tackle longer and more complex tasks, understanding when a critic improves the efficiency of reinforcement learning (RL) becomes increasingly important. Proximal Policy Optimization (PPO) trains a critic to reduce variance and provide fine-grained credit …",
-      "url": "https://arxiv.org/abs/2611.32013",
-      "tags": [
-        "academic",
-        "agentic-rl",
-        "long-horizon-rl"
       ],
       "confidence": "self-reported",
       "source": "arXiv · 自动抓取",
