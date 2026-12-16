@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 354" role="img" aria-labelledby="title desc">
+<title id="title">学会判断确认、提议与撤销</title>
+<desc id="desc">三次改动的通过矩阵。先取最后的时间，再识别确认，最后补上撤销情形。</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#48687e" stroke-width="1.6"/></marker>
+  <style>text{font-family:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;font-size:23px;fill:#1d3044}.b{font-weight:650}.small{font-size:20px;fill:#486178}.blue{fill:#185bbe}.green{fill:#006953}.orange{fill:#a23c16}.wire{stroke:#48687e;stroke-width:2.2;fill:none;marker-end:url(#tip)}.line{fill:none;stroke:#8da6b7;stroke-width:2}</style>
+</defs>
+<rect width="720" height="354" fill="white"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <text x="22" y="43" class="b">同一组回归题，三版操作流程</text>
+  <text x="695" y="43" class="small" text-anchor="end">构造示例</text>
+  <path d="M22 63H698" stroke="#cfdae6" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="340" y="102" class="b">只看最后</text>
+    <text x="478" y="102" class="b">只取确认</text>
+    <text x="620" y="102" class="b green">再验撤销</text>
+  </g>
+  <g transform="translate(0 120)">
+    <text x="21" y="38">最后一条是确认</text>
+    <rect x="277" width="126" height="57" rx="5" fill="#dff5ed"/>
+    <text x="340" y="38" text-anchor="middle" class="b green">通过</text>
+    <rect x="416" width="126" height="57" rx="5" fill="#dff5ed"/>
+    <text x="479" y="38" text-anchor="middle" class="b green">通过</text>
+    <rect x="555" width="126" height="57" rx="5" fill="#dff5ed"/>
+    <text x="618" y="38" text-anchor="middle" class="b green">通过</text>
+  </g>
+  <g transform="translate(0 193)">
+    <text x="21" y="38">后面又有人提议</text>
+    <rect x="277" width="126" height="57" rx="5" fill="#ffecdf"/>
+    <text x="340" y="38" text-anchor="middle" class="b orange">误改</text>
+    <rect x="416" width="126" height="57" rx="5" fill="#dff5ed"/>
+    <text x="479" y="38" text-anchor="middle" class="b green">通过</text>
+    <rect x="555" width="126" height="57" rx="5" fill="#dff5ed"/>
+    <text x="618" y="38" text-anchor="middle" class="b green">通过</text>
+  </g>
+  <g transform="translate(0 266)">
+    <text x="21" y="38">确认后又撤销</text>
+    <rect x="277" width="126" height="57" rx="5" fill="#ffecdf"/>
+    <text x="340" y="38" text-anchor="middle" class="b orange">误改</text>
+    <rect x="416" width="126" height="57" rx="5" fill="#ffecdf"/>
+    <text x="479" y="38" text-anchor="middle" class="b orange">误改</text>
+    <rect x="555" width="126" height="57" rx="5" fill="#dff5ed"/>
+    <text x="618" y="38" text-anchor="middle" class="b green">通过</text>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispatch 51 · Hardware-Aware Self-Evolving Mobile Agents · 精读版</title>
+<meta name="description" content="手机 Agent 什么时候该多看一眼？从一次日历改期出发，拆解视觉预算、真机成本与强化学习，再用反例检验新技能能否留到下一轮。">
+<link rel="canonical" href="https://lloo099.github.io/mission44/reads/dispatch-51-hardware-aware-mobile-agents.html">
+<meta property="og:title" content="Dispatch 51 · Hardware-Aware Self-Evolving Mobile Agents">
+<meta property="og:description" content="手机 Agent 什么时候该多看一眼？从一次日历改期出发，拆解视觉预算、真机成本与强化学习，再用反例检验新技能能否留到下一轮。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-51-hardware-aware-mobile-agents.html">
+<meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-51-hardware-aware-mobile-agents.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="read.css">
+<link rel="stylesheet" href="../css/dispatch-51.css">
+<script type="module">
+  import { mountDiagrams } from "../js/dispatch-51.mjs";
+  mountDiagrams(document.querySelector("main"));
+</script>
+</head>
+<body class="mobile-agents">
+<div class="wrap">
+<div class="readbar">
+  <a class="brand" href="../index.html">RL on NPU · Research Dashboard</a>
+  <a href="../index.html#blog/dispatch-51-hardware-aware-mobile-agents">看板内阅读原文</a>
+  <a href="../docs/blog/dispatch-51-hardware-aware-mobile-agents.md">Markdown 源</a>
+  <span class="spacer"></span>
+  <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
+</div>
+<header class="masthead">
+  <div class="kicker">NPU Frontier Dispatch 51 · 精读版 · 2026-12-16</div>
+  <h1>Hardware-Aware <span>Self-Evolving</span> Mobile Agents</h1>
+  <p class="standfirst">手机 Agent 什么时候该多看一眼？从一次日历改期出发，拆解视觉预算、真机成本与强化学习，再用反例检验新技能能否留到下一轮。</p>
+  <div class="byline"><span>产业公开材料</span><span>硬件感知与持续学习</span><span>3 张图解 · 3 个交互实验</span></div>
+</header>
+<nav class="toc"><details class="article-outline" open><summary>文章目录 · 7 节</summary><ol>
+<li><a href="#s0"><span class="tnum">00</span>一条新消息，值得再跑一次视觉模型吗？</a></li>
+<li><a href="#s1"><span class="tnum">01</span>先分清三个时钟</a></li>
+<li><a href="#s2"><span class="tnum">02</span>把计算预算变成模型可以选择的动作</a></li>
+<li><a href="#s3"><span class="tnum">03</span>用强化学习教它什么时候多算一步</a></li>
+<li><a href="#s4"><span class="tnum">04</span>持续学习与 RSI：下一轮继承了什么？</a></li>
+<li><a href="#s5"><span class="tnum">05</span>三个平台，先各做一个有答案的实验</a></li>
+<li><a href="#s6"><span class="tnum">06</span>下一步：用两代实验区分省电和自我改进</a></li>
+</ol></details></nav>
+<script>
+const narrowOutline = matchMedia('(max-width:1079px)');
+const setOutline = () => { document.querySelector('.article-outline').open = !narrowOutline.matches; };
+setOutline();
+narrowOutline.addEventListener('change', setOutline);
+</script>
+<main>
+
+<h2 id="s0"><span class="hnum">00</span>一条新消息，值得再跑一次视觉模型吗？</h2>
+<p class="lede">“把周四的项目复盘会改到群里最后确认的时间，别发通知。”手机打开群聊，第一条写着“原定 14:00”，第二条写着“确认改到 15:30”。就在准备切到日历时，又来了一句：“16:00 可以吗？”</p>
+<p><strong>现在该填几点？</strong> 16:00 是提议，15:30 才是最后确认的时间。就算识别对了全部数字，按“取最后一条”执行，依然会改错。反过来，如果为了省电只保留一个时间值，删掉“确认”和“可以吗”，下一步再强的模型也很难从那个数字还原事实。</p>
+<figure><img src="img/dispatch-51-hardware-aware-mobile-agents/fig-1.svg" alt="群聊中的三个时间，只有一个应写进日历" loading="lazy"><figcaption><span class="fnum">图 1</span>什么才值得跨屏保留？ <span class="chip c-inf">本站图</span></figcaption></figure>
+<div class="readout"><h5>读图</h5><p>这是本文构造的例子。应传下去的是会议身份、确认值和来源，不能只传屏幕坐标或最后识别出的数字。保存前核对原日程，保存后检查只改了一条、地点没变、没有发出通知。</p></div>
+<p>这个例子对应一个真实的薄弱环节。<a href="https://arxiv.org/pdf/2611.41383#page=14">PhoneBench 附录表 8</a> 把复杂组合任务拆开看：同一个 GLM-5.3-Flash 在普通操作上完成了 515/600（85.8%），在需要把关键信息从一处带到另一处时只完成了 35/198（17.7%）。这是两类操作的完成率，不能当成整题成功率或手机本地模型的分数。</p>
+<p>我想研究的正是这次取舍：<strong>让 Agent 学会把有限的计算用在可能改变决定的证据上。</strong> 还要让它从改错日历的经历中找出更好的操作方法，经独立检验后交给下一轮使用。本文把这条研究路线称为“硬件感知的自演进移动智能体”，它是研究设想，下面引用的工作分别验证了其中一部分。</p>
+
+<h2 id="s1"><span class="hnum">01</span>先分清三个时钟</h2>
+<p>一次操作有三个时钟。<strong>芯片时钟</strong>计视觉编码、读入提示和生成动作；<strong>应用时钟</strong>计切页、控件出现和保存回执；<strong>任务时钟</strong>从用户发出指令走到结果通过核验，包括点错后的返回、重读和重试。三个时钟有重叠，不能把每段日志里的耗时直接相加。</p>
+<h3>解码更快，为什么反而交付更晚？</h3>
+<p><a href="https://arxiv.org/pdf/2611.08496#page=6">MobiInfer 表 3</a> 在一加 13 上测试 MAI-UI-2B，使用同一套 RealWorld 数据、量化、提示模板和动作格式。这里有一个适合做立项判断的反例。</p>
+<div class="tbl"><table><thead><tr><th>方案</th><th>解码吞吐相对值</th><th>端到端耗时</th><th>任务成功率</th></tr></thead>
+<tbody>
+<tr><td>MNN 基线</td><td>1.00×</td><td>118.3 秒</td><td>42.3%</td></tr>
+<tr><td>加 EAGLE-3</td><td>1.15×</td><td>126.5 秒</td><td>39.6%</td></tr>
+<tr><td>按动作格式起草</td><td>1.84×</td><td>93.2 秒</td><td>41.4%</td></tr>
+</tbody></table></div>
+<p>EAGLE-3 让解码吞吐提高了 15%，但草稿模型和校验带来额外开销，整题反而多用 8.2 秒。按固定动作格式起草省了 25.1 秒，成功率点估计也低了 0.9 个百分点。决定是否上线前，要知道少做对的是哪些题，尤其有没有把原本正确的写操作改错。</p>
+<h3>只要选一个按钮，为什么还要写一段话？</h3>
+<p>在已获授权的测试环境里，界面控件可以变成几个候选项：A 查看旧日程，B 编辑选中项，C 返回群聊，D 请求确认。模型读完提示后，已经算出了下一个 Token 的分数。若标签各占一个 Token、候选覆盖充分且动作可逆，就有机会直接选择；置信度不够或需要填时间时，再做额外推理。<strong>省掉的是逐字解释选择的过程，判断依据仍要读。</strong></p>
+<p><a href="https://arxiv.org/pdf/2611.20772#page=8">DroidPrefill 表 1</a> 给出了同机对照。小米 17 运行 Qwen3-4B-Instruct，QAIRT W4A16，仅输入无障碍控件信息。相对 T3A+，平均每步输出从 318.6 降到 26.7 个 Token，推理时间从 24.2 降到 4.6 秒。简单任务成功率从 10.7% 升到 23.0%，中难任务从 0% 升到 3.6%。</p>
+<p><strong>4.6 秒和 3.6% 必须放在一起读。</strong> 电脑运行 AndroidWorld 模拟器并负责执行与判分，手机做决策；4.6 秒是每步推理均值，不是整题时间。这里同时改变了输入、状态管理和动作选择，不能把全部收益算给某一个算子。更快地选一个按钮，仍然解决不了用户到底确认了哪个时间。</p>
+
+<h2 id="s2"><span class="hnum">02</span>把计算预算变成模型可以选择的动作</h2>
+<p>回到复盘会。假设系统只提供三种观察方式：整张高清图、全局缩略图、缩略图加一块高清局部。进入群聊时先找时间所在的消息，看到两个相似数字再放大；进入日历后复用已确认的事实，不必把十张群聊截图全部塞回去。</p>
+<h3>看清一行字，要付多少内存？</h3>
+<p>按 <a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/blob/main/config.json">Qwen3-VL-2B 配置</a> 和<a href="https://github.com/QwenLM/Qwen3-VL">官方图像预处理说明</a>，对齐后的静态图像，每 32 × 32 像素约对应一个送入语言模型的视觉位置。每个位置的 BF16 键值缓存（KV）为 28 层 × 8 个 KV 头 × 128 维 × 2 份 K/V × 2 字节，即 112 KiB。</p>
+<div class="tbl"><table><thead><tr><th>送进模型的图像</th><th>视觉位置</th><th>对应 BF16 KV</th></tr></thead>
+<tbody>
+<tr><td>768 × 1664 全图</td><td>1,248</td><td>136.50 MiB</td></tr>
+<tr><td>384 × 832 缩略图</td><td>312</td><td>34.13 MiB</td></tr>
+<tr><td>缩略图加 384 × 256 局部</td><td>408</td><td>44.63 MiB</td></tr>
+</tbody></table></div>
+<p>这只是单序列语言模型侧的容量演算，不含文字、特殊标记、模型权重、视觉工作区和内存碎片。多看一块局部图，理论上只增加 10.5 MiB 的 KV；如果裁掉了“可以吗”，就可能省下内存却损失整题。找裁剪区域和二次调用的时间也要算。</p>
+<p><a href="https://arxiv.org/abs/2612.08556">GUI-Geass</a> 对 OSWorld-Verified 和 WebArena-Verified 采用低清全局图加高清局部图，报告平均 Token 减少 40%、任务成本减少 39%、成功率下降 1.1 个百分点。它验证了按需观察的可行性，<strong>不是手机节电 39% 的证据</strong>。</p>
+<h3>加一个很小的决策器</h3>
+<p>先冻结负责读屏和操作的主模型，只训练一个决定“下一步花多少计算”的小模型，下文称为路由器。它只能看决策前已有的信息，例如缩略图、候选项的分数差、刚才是否点错、相同前缀是否还在缓存里、设备是否降频。不能先跑完高清模型再假装自己省掉了它。</p>
+<figure><img src="img/dispatch-51-hardware-aware-mobile-agents/fig-2.svg" alt="手机上选择计算路径，训练端用真机测量修正选择" loading="lazy"><figcaption><span class="fnum">图 2</span>快慢两条路，最后接受同一套验收。 <span class="chip c-inf">本站图</span></figcaption></figure>
+<div class="readout"><h5>读图</h5><p>手机上每一步决定看什么、算多少。训练端离线学习选择策略，周期性用真机抽测修正成本。发送消息、修改记录等操作还必须经过独立的权限与确认检查，模型不能自行降低要求。</p></div>
+<p>做一个可以算清楚的简化实验。假设直接读高清图需要 900 毫秒；先读缩略图需要 250 毫秒，若看不清，补看局部并重新判断再花 1,100 毫秒。两种方案均能正确完成同一步，其他开销相同。这些数字是示例，未在手机上实测。</p>
+<p><strong>按需观察的平均耗时 = 250 + 1,100 × 补看比例。</strong> 补看率为 20% 时只需 470 毫秒，到了 80% 就要 1,130 毫秒，反而不如直接读高清图。分界点约为 59.1%。如果一类页面上小字密集，路由器应该学会直接读高清图；若设备发热后两条路径降速不同，分界点也会移动。</p>
+
+<h2 id="s3"><span class="hnum">03</span>用强化学习教它什么时候多算一步</h2>
+<p>一条训练轨迹里有两类选择：路由器先选要看的信息，操作模型再决定点击什么。两者有时隔了好几步才看出对错。例如第二步漏掉“确认”，到第五步保存时才暴露错误。若只奖励第二步速度，路由器很快就会学会永远看最便宜的图。</p>
+<h3>怎样在训练集群上模拟手机的代价？</h3>
+<ol>
+<li><strong>先在真机上标定。</strong> 固定模型版本和应用，按输入尺寸、上下文长度、输出长度、缓存命中和温度区间分别测量。每个配置保存多次测得的延迟与能耗。没有可靠功耗仪时只优化时间，不把 Token 数换算成焦耳。</li>
+<li><strong>在受控环境中分叉。</strong> 从同一份日历和群聊初始数据开始，给同题的多条轨迹独立可写的环境。让一条直接看高清图，一条先看缩略图，另一条尝试补看。操作后必须得到真实的下一屏，不能把固定录像当作交互环境。</li>
+<li><strong>用最终业务状态判分。</strong> 时间正确、目标日程唯一、其他记录没变且没有发送通知才算成功。程序崩溃或设备掉线单独归因。题目若确实缺少信息，正确追问可算成功；信息充分时一直追问则不算。</li>
+<li><strong>先学做对，再比较代价。</strong> 用成功演示训练初始策略，再用同题组内的相对反馈更新路由器。部署候选必须先满足成功率和误操作约束，达标后才按每成功一题的总耗能选优。分子要计入所有失败和重试，零成功时该方案直接不合格。</li>
+</ol>
+<p>以 <a href="https://github.com/verl-project/verl">verl</a> 为例，可以把环境换成可重置的移动应用，沿用题组采样和独立判分。<a href="https://github.com/Purewhiter/mobilegym/tree/main/mobilegym-rl">MobileGym</a> 有浏览器模拟应用、状态判分和组相对策略更新的参考实现。手机不需要参加每一次参数更新。留一部分机型和页面不参与标定，用于检查模拟器究竟有没有把快慢次序排反。</p>
+<h3>一组四条轨迹，训练器究竟奖励谁？</h3>
+<p>假设四条轨迹跑完同一道题，预算是每条 20 焦耳。用一条教学用的奖励规则：成功得 1 分，再扣 0.2 × 实际能耗占预算的比例，最多扣 0.2 分；失败得 0 分。授权边界由执行器强制实施。以下是手算，不是手机跑分。</p>
+<div class="tbl"><table><thead><tr><th>轨迹</th><th>结果</th><th>能耗</th><th>奖励</th></tr></thead>
+<tbody>
+<tr><td>A 全程高清</td><td>15:30，成功</td><td>18 J</td><td>0.82</td></tr>
+<tr><td>B 只看缩略图</td><td>错填 16:00</td><td>4 J</td><td>0</td></tr>
+<tr><td>C 只放大争议消息</td><td>15:30，成功</td><td>8 J</td><td>0.92</td></tr>
+<tr><td>D 遇到数字全复查</td><td>15:30，成功</td><td>14 J</td><td>0.86</td></tr>
+</tbody></table></div>
+<p>用<a href="https://arxiv.org/html/2402.14740v1#S2.SS3">留一基线 RLOO</a> 计算，C 的相对优势为 0.92 − (0.82 + 0 + 0.86) / 3 = <strong>+0.36</strong>。最省电的 B 反而是 <strong>−0.87</strong> 左右。A、D 仍是正值，说明正确但昂贵的方案还值得学，只是 C 得到更强的鼓励。若四条都错，这个奖励给不出区分信号，应先补演示或降低任务难度。</p>
+<p>训练时还要问：<strong>是谁做出了这个动作？</strong> 路由器采样了“放大”，操作模型选了“B”，执行器把 B 展开成坐标。若只训练路由器，就记录它在合法选项上的真实采样概率和版本。坐标、工具返回、确定性规则不能补造为模型采样。手机量化模型与训练模型也不能互相冒充行为策略。</p>
+
+<h2 id="s4"><span class="hnum">04</span>持续学习与 RSI：下一轮继承了什么？</h2>
+<p>用户说“我说的是最后确认的时间，不是最后一个时间”。同一句纠正可以保存到四个地方。<strong>先查下一轮读取了什么，再判断是谁学会了。</strong></p>
+<div class="tbl"><table><thead><tr><th>下一轮继承的东西</th><th>这次改期可以留下什么</th><th>怎样验证</th></tr></thead>
+<tbody>
+<tr><td>会话状态</td><td>这场会议已确认 15:30</td><td>清空当前对话，任务事实不应污染下一场会议</td></tr>
+<tr><td>本地记忆</td><td>用户默认用工作日历</td><td>撤销偏好后，检查行为是否随之恢复</td></tr>
+<tr><td>操作技能</td><td>区分已确认、待讨论和撤销，保存后回读</td><td>同一模型开关技能，在新群聊上配对测试</td></tr>
+<tr><td>模型参数</td><td>学会识别不同措辞下的时间变更</td><td>关闭记忆和技能，换应用、换表达，比较更新前后的权重</td></tr>
+</tbody></table></div>
+<p>持续学习关注新经验能否长期保留、旧能力有没有退化。递归自我改进（RSI）还要再问一层：<strong>这一代留下的改进，是否让下一代更会发现、生成和验证后续改进？</strong> 自动记下一条偏好，或微调一次模型，都不能独自回答这个问题。</p>
+<div class="vs"><div class="base"><h5>保留一条经验</h5><p>记住 15:30，能把这场会改对。明天遇到同名会议，这个值就该失效。</p></div><div class="real"><h5>改进学习方法</h5><p>学会给每条时间提取规则生成一道撤销反例。下一次生成新规则时，也能更早发现漏洞。</p></div></div>
+<h3>先让 Agent 修改操作流程</h3>
+<p><a href="https://arxiv.org/html/2612.18323v1">ColorGUI §2.3 和表 4</a> 提供了一个接近落地的例子。系统先识别可能失败的任务，归纳意图，根据应用功能和已有操作经验生成一份标准操作流程（SOP）。它把同一任务分别用旧方法和新流程重跑，再决定是否把新流程写入知识库。下次检索还要检查应用版本是否兼容。</p>
+<p>在自动判为失败的 206 个任务上，作者重新执行并人工验收：原方法成功 84 题，加入 SOP 后成功 94 题，<strong>40.78% → 45.63%，净增 10 题</strong>。原方法重跑仍能做对 84 题，正说明自动判定会出错，执行也有波动。不能把 94 题都记成修复，更不能从这组特选题推断所有用户都能多做对 4.85 个百分点。</p>
+<figure><img src="img/dispatch-51-hardware-aware-mobile-agents/fig-3.svg" alt="从错误的改期规则到通过反例检验的新技能" loading="lazy"><figcaption><span class="fnum">图 3</span>改进者不能给自己发通行证。 <span class="chip c-inf">本站图</span></figcaption></figure>
+<div class="readout"><h5>读图</h5><p>本站设计的三道回归题。取最后一个时间能解第一题，却会被第二题的提议误导；只找“确认”又会漏掉第三题的撤销。每次只改一条规则，同一批案例重跑，直到新问题和旧问题都过关。</p></div>
+<p>这里最值得借鉴的是 <a href="https://arxiv.org/abs/2612.11567">Armil</a> 的验证边界：提出改动的模型可以补充反例，但不能删除既有约束。应用到手机上，技能只能在隔离副本里试跑。通过后按应用版本发布；权限、用户确认和外部判分仍由独立组件控制。出现错误写入就停用并回滚技能，已产生的真实副作用不能指望靠回滚模型消除。</p>
+<h3>哪些经验值得写进权重？</h3>
+<p>“工作日历优先”随时可能被用户撤销，留在本地记忆通常更合适。“16:00 可以吗”与“那就定 16:00”在不同应用里反复被混淆，才值得比较参数更新。先固定模型做检索，再试小分类头，最后考虑局部 LoRA。用用户明确认可的纠正作训练样本，按时间切分验证集，不把沉默当作正反馈。</p>
+<p>即便冻结主干，训练早期插入的适配器时，仍需通过后面的冻结层传播输入梯度。<a href="https://arxiv.org/abs/2610.06325">iPhone 17 Pro 上的 3B 个性化实验</a> 观察到持续训练吞吐约降到初始的一半；<a href="https://arxiv.org/abs/2610.24816">手机 NPU 的一阶 LoRA 研究</a> 把冻结权重相关矩阵运算放上 NPU，CPU 保留适配器和优化器。它们验证了局部训练的可行性，不是手机上完整在线强化学习的结果。</p>
+
+<h2 id="s5"><span class="hnum">05</span>三个平台，先各做一个有答案的实验</h2>
+<div class="tbl"><table><thead><tr><th>平台</th><th>第一个问题</th><th>怎么做对照</th></tr></thead>
+<tbody>
+<tr><td>Android</td><td>同样的控件信息，候选选择能省多少生成时间？</td><td><a href="https://github.com/google-research/android_world">AndroidWorld</a> 负责重置与判分，手机做决策。锁定模型、观察和精度，只换动作表示，检查正确动作有没有被候选生成器漏掉。</td></tr>
+<tr><td>iOS</td><td>结构化接口能替代几次读屏？</td><td>在 <a href="https://iosworld.io/">iOSWorld</a> 中把纯视觉、视觉加 XML 和工具调用分开测。模拟器负责应用，iPhone 单测本机推理；用 <a href="https://developer.apple.com/documentation/appintents">App Intents</a> 验证自有应用里的授权动作。</td></tr>
+<tr><td>HarmonyOS</td><td>视觉和语言部分都放 NPU，是否一定更快？</td><td>参考 <a href="https://github.com/IPADS-SAI/Mobiinfer-HarmonyOS">Mobiinfer-HarmonyOS</a>，比较麒麟设备的 CPU 基线、视觉 NPU 加语言 CPU、可用时的全 NPU 路径。分别记录编图、常驻内存、搬运和热稳态耗时。</td></tr>
+</tbody></table></div>
+<p>鸿蒙项目的说明里有个典型陷阱：CPU 视觉处理约 8 秒，NPU 约 0.66 秒。后者只统计加载后六段视觉图的执行，不含前后处理、外部拷贝和编译，<strong>不能直接除出十二倍整机加速</strong>。如果两个部署包连量化位宽都不同，只能称为两套方案对照。</p>
+<p>自动化测试与产品权限也要分开。模拟器能读到控件树，不代表第三方应用可以任意操作其他应用。面向用户的版本应优先采用平台允许的接口和用户明确授权的动作；例如 <a href="https://support.google.com/googleplay/android-developer/answer/10964491?hl=en">Google Play 的无障碍服务政策</a> 对自主执行有明确限制。测试中使用合成消息与可还原日历，不把个人原始截图默认上传训练。</p>
+
+<h2 id="s6"><span class="hnum">06</span>下一步：用两代实验区分省电和自我改进</h2>
+<p><strong>第一轮只验证路由器。</strong> 冻结模型、记忆和技能，用相同的任务和初始状态，比较全程高清、固定规则与学习策略。先选单应用、跨应用取值、冲突追问、失败恢复四类，每类 3 个模板，每模板 5 个初始状态，每个状态重复 3 次，即每方案 180 局。这只是排障集，不能把 180 局当成 180 个独立任务。</p>
+<p>先看每类成功率、误写和超时，特别标出原来成功而现在失败的题。再看每成功一题的焦耳数、整题 P95 延迟和内存峰值。冷启动与连续运行 20 分钟后的数据分开，交替运行各组，控制亮度、供电和温度。把定位裁剪区、运行路由器、回查和重试都计入成本。</p>
+<p><strong>第二轮专门验证递归性。</strong> 从同一模型做两个副本。甲只能按原来的办法生成新技能；乙还能继承第一轮验证过的错误分类和反例生成方法。给双方同样多的试跑次数和总算力，要求为陌生的“改签车票提醒”任务提出改进，再交给没有参与生成的评测集盲验。</p>
+<p>若乙只在会议题上少犯错，说明它记住了一个流程。若乙在陌生任务上也能用更少试跑找到有效修复，还能在下一批新任务复现，同时不破坏旧能力，才有更强的证据表明它改进了自己的学习方法。别忘了把生成和验收新技能的电量摊回使用次数：若开发一条技能耗费 600 焦耳，每次只省 3 焦耳，至少使用 200 次才能回本。这个例子也是演算。</p>
+<p class="delta"><strong>我会先投哪一项？</strong> 先让手机学会识别“再看一眼会改变决定”的时刻，再让它从判断失误里生成下一轮的测试题。前者决定一次任务要花多少电，后者决定同一个错误还会让多少位用户付出代价。</p>
+</main>
+<footer>2026 年 12 月 16 日更新。论文数据按各自实验口径引用，未经本站独立复现。三张图解、案例、成本假设和训练方案由本站设计，非真机跑分。</footer>
+</div>
+<script>
+(function(){const root=document.documentElement;document.getElementById('theme-toggle').addEventListener('click',function(){const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}});})();
+</script>
+</body>
+</html>

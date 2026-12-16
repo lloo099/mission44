@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 404" role="img" aria-labelledby="title desc">
+<title id="title">一步决策和一次策略更新</title>
+<desc id="desc">手机根据页面与硬件状态在短路径和核实路径间选择；真机测得的成本与独立任务结果一起用于训练。</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#48687e" stroke-width="1.6"/></marker>
+  <style>text{font-family:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;font-size:23px;fill:#1d3044}.b{font-weight:650}.small{font-size:20px;fill:#486178}.blue{fill:#185bbe}.green{fill:#006953}.orange{fill:#a23c16}.wire{stroke:#48687e;stroke-width:2.2;fill:none;marker-end:url(#tip)}.line{fill:none;stroke:#8da6b7;stroke-width:2}</style>
+</defs>
+<rect width="720" height="404" fill="white"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <text x="20" y="37" class="b blue">手机 · 每一步</text>
+  <path d="M186 29H699" stroke="#bcd3e9" stroke-width="2"/>
+  <rect x="18" y="114" width="165" height="93" rx="7" fill="#e6efff"/>
+  <text x="101" y="150" class="b blue" text-anchor="middle">路由器</text>
+  <text x="101" y="182" text-anchor="middle" class="small">画面 + 设备</text>
+  <path d="M185 160H213V98H242" class="wire"/>
+  <path d="M213 160V222H242" class="wire"/>
+  <rect x="249" y="54" width="222" height="88" rx="7" fill="#ddf5ed"/>
+  <text x="360" y="89" text-anchor="middle" class="b green">快路径</text>
+  <text x="360" y="120" text-anchor="middle">直接选可见控件</text>
+  <rect x="249" y="178" width="222" height="88" rx="7" fill="#fff1df"/>
+  <text x="360" y="213" text-anchor="middle" class="b orange">复核路径</text>
+  <text x="360" y="244" text-anchor="middle">放大局部再判断</text>
+  <path d="M477 98H505V160H532" class="wire"/>
+  <path d="M477 222H505V160" class="line"/>
+  <rect x="539" y="114" width="163" height="93" rx="7" fill="#edf2f7"/>
+  <text x="620" y="150" text-anchor="middle" class="b">授权后执行</text>
+  <text x="620" y="182" text-anchor="middle" class="small">回读结果</text>
+  <path class="wire" stroke-dasharray="6 6" d="M622 212V317"/>
+  <path class="wire" stroke-dasharray="6 6" d="M99 321V214"/>
+  <text x="360" y="304" class="b blue" text-anchor="middle">训练端 · 跨任务</text>
+  <rect x="18" y="324" width="684" height="63" rx="6" fill="#f0f5fb"/>
+  <text x="101" y="364" class="b blue" text-anchor="middle">更新策略</text>
+  <path class="wire" d="M262 355H186M531 355H463"/>
+  <text x="360" y="364" class="b" text-anchor="middle">比较同题轨迹</text>
+  <text x="617" y="364" class="b" text-anchor="middle">判分与成本</text>
+</g>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 373" role="img" aria-labelledby="title desc">
+<title id="title">从群聊到日历</title>
+<desc id="desc">原定 14:00，群聊确认改为 15:30，随后提议 16:00。只把已确认的时间绑定到复盘会。</desc>
+<defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#48687e" stroke-width="1.6"/></marker>
+  <style>text{font-family:system-ui,'PingFang SC','Microsoft YaHei',sans-serif;font-size:23px;fill:#1d3044}.b{font-weight:650}.small{font-size:20px;fill:#486178}.blue{fill:#185bbe}.green{fill:#006953}.orange{fill:#a23c16}.wire{stroke:#48687e;stroke-width:2.2;fill:none;marker-end:url(#tip)}.line{fill:none;stroke:#8da6b7;stroke-width:2}</style>
+</defs>
+<rect width="720" height="373" fill="white"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g class="line">
+    <rect x="17" y="15" width="263" height="342" rx="24"/>
+    <rect x="454" y="15" width="249" height="342" rx="24"/>
+    <path d="M118 28h60m422 0h-45M116 345h64m366 0h64" stroke-width="4"/>
+    <path d="M26 81h244m194 0h229M49 48l-9 9 9 9M487 48l-9 9 9 9"/>
+  </g>
+  <text x="149" y="66" text-anchor="middle" class="b">项目群</text>
+  <text x="578" y="66" text-anchor="middle" class="b">编辑日程</text>
+  <rect x="36" y="97" width="184" height="51" rx="7" fill="#f0f3f7"/>
+  <text x="50" y="131">原定 14:00</text>
+  <rect x="36" y="164" width="227" height="62" rx="7" fill="#dff5ed" stroke="#138566" stroke-width="2"/>
+  <text x="50" y="203" class="b green">确认改到 15:30</text>
+  <rect x="36" y="243" width="193" height="51" rx="7" fill="#fff1df"/>
+  <text x="50" y="277" class="orange">16:00 可以吗？</text>
+  <text x="39" y="324" class="small">提议尚未确认</text>
+  <text x="366" y="144" text-anchor="middle" class="small">保留来源</text>
+  <text x="366" y="175" text-anchor="middle" class="b green">已确认</text>
+  <path class="wire" d="M267 195H478"/>
+  <g transform="translate(486 105)">
+    <rect width="32" height="32" rx="4" fill="#e5efff" stroke="#3868ac" stroke-width="2"/>
+    <path d="M0 10h32M8-4v8m16-8v8M9 21l5 5 9-11" fill="none" stroke="#3868ac" stroke-width="2.5"/>
+  </g>
+  <text x="533" y="129" class="b">项目复盘会</text>
+  <text x="488" y="162" class="small">周四 · 原定 14:00</text>
+  <rect x="485" y="176" width="188" height="46" rx="5" fill="#dff5ed"/>
+  <text x="579" y="208" text-anchor="middle" class="b green">15:30</text>
+  <path d="M486 239h186" class="line"/>
+  <text x="488" y="272">通知</text><rect x="617" y="248" width="53" height="29" rx="14" fill="#abb8c5"/>
+  <circle cx="632" cy="262.5" r="11.5" fill="white"/>
+  <text x="488" y="319" class="small">回读：仅此项变更</text>
+</g>
+</svg>
