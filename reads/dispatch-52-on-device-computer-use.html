@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dispatch 52 · 端侧 Computer Use Agent：保存超时，还要再点一次吗？ · 精读版</title>
-<meta name="description" content="从一张没等到回执的行程单出发，拆解手机 NPU 怎样少算、强化学习怎样练纠错，以及如何证明 Agent 真的改进了自己的学习方法。含四张架构图和真机耗时、能耗对照。">
+<title>Dispatch 52 · 端侧 Computer Use Agent：推理优化、强化学习与 RSI · 精读版</title>
+<meta name="description" content="为什么记住操作历史能提高成功率，记住旧画面却会点错？从 12 月新论文和手机真机数据出发，拆解端侧推理、可验证训练与持续改进，附四张架构图和一张研究对照图。">
 <link rel="canonical" href="https://lloo099.github.io/mission44/reads/dispatch-52-on-device-computer-use.html">
-<meta property="og:title" content="Dispatch 52 · 端侧 Computer Use Agent：保存超时，还要再点一次吗？">
-<meta property="og:description" content="从一张没等到回执的行程单出发，拆解手机 NPU 怎样少算、强化学习怎样练纠错，以及如何证明 Agent 真的改进了自己的学习方法。含四张架构图和真机耗时、能耗对照。">
+<meta property="og:title" content="Dispatch 52 · 端侧 Computer Use Agent：推理优化、强化学习与 RSI">
+<meta property="og:description" content="为什么记住操作历史能提高成功率，记住旧画面却会点错？从 12 月新论文和手机真机数据出发，拆解端侧推理、可验证训练与持续改进，附四张架构图和一张研究对照图。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-52-on-device-computer-use.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-52-on-device-computer-use.png">
@@ -26,32 +26,113 @@
 </div>
 <header class="masthead">
   <div class="kicker">NPU Frontier Dispatch 52 · 精读版 · 2026-12-23</div>
-  <h1>端侧 Computer Use Agent：<br><span>保存超时，还要再点一次吗？</span></h1>
-  <p class="standfirst">从一张没等到回执的行程单出发，拆解手机 NPU 怎样少算、强化学习怎样练纠错，以及如何证明 Agent 真的改进了自己的学习方法。含四张架构图和真机耗时、能耗对照。</p>
+  <h1>端侧 Computer Use Agent：<br><span>推理优化、强化学习与 RSI</span></h1>
+  <p class="standfirst">为什么记住操作历史能提高成功率，记住旧画面却会点错？从 12 月新论文和手机真机数据出发，拆解端侧推理、可验证训练与持续改进，附四张架构图和一张研究对照图。</p>
   <div class="byline"><span>端侧推理</span><span>Agentic RL</span><span>递归自我改进</span></div>
 </header>
-<nav class="toc"><details class="article-outline" open><summary>文章目录 · 5 节</summary><ol>
-<li><a href="#s1"><span class="tnum">01</span>超时之后，先查原来的草稿</a></li>
-<li><a href="#s2"><span class="tnum">02</span>手机 NPU 上，先省掉生成动作的时间</a></li>
-<li><a href="#s3"><span class="tnum">03</span>强化学习该练哪一步？</a></li>
-<li><a href="#s4"><span class="tnum">04</span>RSI：下次能做得更好，还是更会学习？</a></li>
-<li><a href="#s5"><span class="tnum">05</span>第一轮实验，先不更新权重</a></li>
+<nav class="toc"><details class="article-outline" open><summary>文章目录 · 7 节</summary><ol>
+<li><a href="#research"><span class="tnum">01</span>12 月研究进展：先读这五项</a></li>
+<li><a href="#s1"><span class="tnum">02</span>保存超时，还要再点一次吗？</a></li>
+<li><a href="#s2"><span class="tnum">03</span>手机 NPU 上，先省掉生成动作的时间</a></li>
+<li><a href="#s3"><span class="tnum">04</span>强化学习该练哪一步？</a></li>
+<li><a href="#s4"><span class="tnum">05</span>RSI：下次能做得更好，还是更会学习？</a></li>
+<li><a href="#bench"><span class="tnum">06</span>评测：完成了多少，和是否办成，是两回事</a></li>
+<li><a href="#s5"><span class="tnum">07</span>第一轮实验，先不更新权重</a></li>
 </ol></details></nav>
 <main>
+<p><strong>截至 2026 年 12 月 23 日，我最想在手机上验证的是一件事：把“记住做过什么”和“判断现在点哪里”分开，能否让助手既少算、又少点错？</strong> 最近两篇论文给出了看似相反的结果。给模型保留文字操作记录，任务完成率上升；把过去的截图一起塞给模型，移动目标的点击命中率反而大幅下降。</p>
+<h2 id="research"><span class="hnum">01</span>12 月研究进展：先读这五项</h2>
+<p>下表按论文提交或修订日期、产品公告日期倒排。论文数据为作者报告，厂商数据为自测，本站没有独立复跑。后文另标出推算和实验建议。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>日期</th>
+<th>新进展</th>
+<th>对端侧研发的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>12.21</td>
+<td><a href="https://arxiv.org/abs/2612.33907">Clicking the Past</a> 在桌面录屏上发现，旧截图会诱导模型点击控件原先的位置</td>
+<td>把识别目标与确定坐标拆开，测试界面滚动和弹窗后的误点</td>
+</tr>
+<tr>
+<td>12.21</td>
+<td><a href="https://arxiv.org/abs/2612.34342">DroidForge</a> 借助 Android 应用源码构造任务、初始状态、目标状态和判分程序</td>
+<td>训练小模型之前，先建一批能反复重置、能检查结果的任务</td>
+</tr>
+<tr>
+<td>12.21 修订</td>
+<td><a href="https://arxiv.org/abs/2611.41263v2">TutorialGUI v2</a> 把官方教程变成可执行技能，再通过实际操作验证和扩展</td>
+<td>尝试用应用帮助文档启动技能库，升级后重新验证</td>
+</tr>
+<tr>
+<td>12.19</td>
+<td><a href="https://arxiv.org/abs/2612.32416">DuplexCUA-Bench</a> 分开测助手何时停止说话、何时停止操作</td>
+<td>把用户改口时仍在执行的动作纳入评测</td>
+</tr>
+<tr>
+<td>12.16</td>
+<td><a href="https://arxiv.org/abs/2612.26032">BlinkAgent</a> 在手机 NPU 上直接预测常用动作，减少逐字生成</td>
+<td>先量视觉编码和界面等待，再决定是否继续优化解码</td>
+</tr>
+</tbody></table></div>
+<h3>历史记录越长，助手越可靠吗？</h3>
+<p>假设你要找邮件里的最终版行程单。第一封邮件写着「用第二个附件」，第二个附件名叫「行程单 B」。这时又来了一封邮件，列表整体下移。如果忘了前文，助手不知道该找 B；如果记住旧坐标，手指又会落到另一份附件上。</p>
+<figure><a target="_blank" rel="noopener" href="img/dispatch-52-on-device-computer-use/history.svg"><img width="640" height="668" loading="lazy" src="img/dispatch-52-on-device-computer-use/history.svg" alt="上图为 AndroidWorld 不同文字历史长度下的任务成功率，下图为桌面录屏不同视觉历史处理方式的点击命中率"></a>
+<div class="readout"><h5>读图</h5><p><strong>研究对照图 · 留下目标，重新定位。</strong> 上图据 <a href="https://arxiv.org/html/2612.34342v1">DroidForge 表 4</a> 重绘，下图据 <a href="https://arxiv.org/html/2612.33907v1">Clicking the Past 图 1d</a> 重绘。两项研究的模型、平台和指标都不同，只能在各自的实验内比较。</p></div></figure>
+<p><strong>文字历史帮助记住进度。</strong> DroidForge 在 Qwen3.5-4B 微调实验中改变历史窗口，保留过往步骤的文字推理与动作，配上当前截图。AndroidWorld 任务成功率从无历史的 52.6% 提高到保留 20 步时的 86.2%，再放宽到 30 步为 85.3%。这不能推出所有手机都应该固定存 20 步。</p>
+<p><strong>旧图像可能干扰当前定位。</strong> 在 167 段目标移动的桌面录屏中，Qwen3-VL-8B 只看当前帧时命中率为 85%，直接带入完整画面历史后只剩 9%。作者让同一个冻结模型先借助历史认出目标，再只看当前帧确定坐标，命中率回到 81%。它没有超过单帧基线，但保留了识别目标所需的历史线索。</p>
+<p class="delta"><strong>值得做的手机实验。</strong> 让规划模块输出「找行程单 B」和可用于消歧的发件人，不传旧坐标。定位模块收到最新画面后再找对应控件。若动作排队期间界面版本变了，就取消旧点击、重新定位。先比较单帧、连续截图、文字历史加当前帧三组，再对照两阶段定位。额外调用一次模型可能更贵，必须把少掉的误点、回退与新增的推理时间一起记账。</p>
+<h2 id="s1"><span class="hnum">02</span>保存超时，还要再点一次吗？</h2>
 <blockquote><p>「把邮件里最终版的行程单加到这次出差的报销草稿里。只保存，别提交。」</p></blockquote>
 <p>手机助手找到了邮件，也选对了附件。它点下保存，屏幕上转了十秒，随后弹出「请求超时」。你会希望它再点一次吗？</p>
 <div class="vs"><div class="base"><h5>写入成功，回执丢失</h5><p>再点一次保存，草稿里可能多出一份附件。</p></div><div class="real"><h5>请求根本没送达</h5><p>直接告诉用户「已完成」，附件却没有存进去。</p></div></div>
 <p><strong>这两部手机可以显示完全相同的画面。</strong> 给看图模型再多一倍算力，也无法从相同的像素里读出不同的后台事实。</p>
 <p><a href="https://lloo099.github.io/mission44/reads/dispatch-51-hardware-aware-mobile-agents.html">上一篇</a>讨论了手机助手该把计算预算花在哪里。这次沿着一次超时追三个问题：手机上哪段计算能省？怎么训练它在失败后选对下一步？一次纠错，又怎样变成下一代助手也能用的经验？</p>
-<h2 id="s1"><span class="hnum">01</span>超时之后，先查原来的草稿</h2>
+<h3>先查原来的草稿</h3>
 <p>先把「保存成功」翻译成能检查的条件：仍是指定账户下的那张草稿，附件是邮件里的最终版且只出现一次，草稿没被提交。最后一条还要查过程记录。先提交再撤回，页面也许恢复原样，审批通知却已经发出去了。</p>
-<figure><a href="img/dispatch-52-on-device-computer-use/fig-1.svg" target="_blank" rel="noopener"><img width="640" height="496" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-1.svg" alt="同一张超时画面下，回读原草稿，区分已写入、确定未写入和状态未知三种情况"></a>
+<figure><a target="_blank" rel="noopener" href="img/dispatch-52-on-device-computer-use/fig-1.svg"><img width="640" height="496" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-1.svg" alt="同一张超时画面下，回读原草稿，区分已写入、确定未写入和状态未知三种情况"></a>
 <div class="readout"><h5>读图</h5><p><strong>图 1 · 一次保存的三条恢复路径。</strong> 本文设计。回读指重新向应用查询原对象，不是让视觉模型再看一遍卡住的屏幕。「没查到」和「确认没执行」之间，隔着一个可能仍在处理的请求。</p></div></figure>
 <p>有授权接口时，先按草稿标识、附件身份和原操作记录核实。没有接口，就重新打开原草稿，检查能看见的证据。若列表还没刷新，留出有限的等待时间。只有能确认原操作未生效且不会晚到，或者应用能用同一个请求标识保证不重复写入，才考虑在权限和目标不变时重试。仍不确定就停下来，告诉用户哪一步没能确认。</p>
-<p><a href="https://android-developers.googleblog.com/2026/02/the-intelligent-os-making-ai-agents.html?hl=en">Android AppFunctions</a>、<a href="https://developer.apple.com/news/?id=gdk2umrf">Apple App Intents</a> 和 <a href="https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/intents-introduction">HarmonyOS Intents Kit</a> 都提供了应用暴露功能的路径。具体报销应用有没有提供可查的执行记录、允许谁读取，需要单独确认。本文的草稿查询接口是实验设定。</p>
-<h2 id="s2"><span class="hnum">02</span>手机 NPU 上，先省掉生成动作的时间</h2>
+<h3>从模型到执行环境，四个环节分别管什么？</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>对应到报销任务</th>
+<th>代表工作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原生模型</td>
+<td>根据任务、界面与历史决定先找附件还是先查草稿</td>
+<td><a href="https://arxiv.org/abs/2509.02544">UI-TARS-2</a> 将多轮交互与强化学习结合</td>
+</tr>
+<tr>
+<td>执行框架</td>
+<td>允许哪些操作，能否回退，怎样在候选结果中选一个</td>
+<td><a href="https://www.simular.ai/articles/agent-s3">Agent S3</a> 能比较多次运行；真实账户不能反复提交后择优</td>
+</tr>
+<tr>
+<td>界面定位</td>
+<td>将「行程单 B 旁的添加按钮」落到当前控件</td>
+<td><a href="https://arxiv.org/abs/2511.07332">GroundCUA</a> 提供约 5.6 万张截图的密集标注，覆盖 87 个应用</td>
+</tr>
+<tr>
+<td>数据与环境</td>
+<td>从正常示范和失败现场中生成可复测的任务</td>
+<td><a href="https://arxiv.org/abs/2508.09123">OpenCUA</a> 组织人类示范；DroidForge 从源码构造可执行题目</td>
+</tr>
+</tbody></table></div>
+<h3>哪些步骤根本不必看整张屏幕？</h3>
+<p><strong>桌面与浏览器。</strong> 检查附件文件名、数量，适合读结构化数据；确认预览里签名页是否被裁掉，就得看实际画面。网页可读表单状态，也能在网站提供时调用授权工具。选择依据是这条通道能否证明目标成立，例如一个只会「提交报销」的接口，绝不能代替「保存草稿」。</p>
+<p><strong>手机。</strong> <a href="https://android-developers.googleblog.com/2026/02/the-intelligent-os-making-ai-agents.html?hl=en">Android AppFunctions</a>、<a href="https://developer.apple.com/news/?id=gdk2umrf">Apple App Intents</a> 和 <a href="https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/intents-introduction">HarmonyOS Intents Kit</a> 都提供了应用暴露功能的路径。实验时先在自有应用中开放只读查询，分别测接口可用、缺少关键字段和只能操作界面三种情况。本例的草稿查询是实验设定。</p>
+<p><a href="https://arxiv.org/abs/2606.19388v2">Do Mobile Agents Need the Phone Screen? 的 12 月修订版</a> 给出一个容易误读的数字：在对评测环境有特权访问的条件下，人工核查发现 88.8% 的 AndroidWorld 任务存在不看界面的解法。<strong>这是可解比例，不是普通手机助手的成功率。</strong> 换成用户实际授予的权限，很多读取路径并不存在。</p>
+<p><a href="https://arxiv.org/html/2612.31436v1">looktap 表 1</a> 则把界面压成可按标签操作的短文本。论文 12 步场景中，iOS 模拟器各工具共有的 8 步，looktap CLI 合计返回 747 字节文本，截图另以文件路径提供。这里没有算图片本身，更不能据此推算模型能耗。适合先验证的场景是列表查询；遇到两个同名附件，仍要补读来源或预览。</p>
+<h2 id="s2"><span class="hnum">03</span>手机 NPU 上，先省掉生成动作的时间</h2>
 <p>假如下一步只需点开「草稿箱」，模型何必逐字输出一段描述点击位置的文本？<a href="https://arxiv.org/html/2612.26032v1">BlinkAgent 的图 8</a> 给了一种做法：让模型读完屏幕时就顺便回答两个小问题，往哪里点，做什么动作。</p>
-<figure><a href="img/dispatch-52-on-device-computer-use/fig-2.svg" target="_blank" rel="noopener"><img width="640" height="571" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-2.svg" alt="CPU 从无障碍树提取界面结构，NPU 编码截图后筛选视觉词元，预填充后由动作头分流"></a>
+<figure><a target="_blank" rel="noopener" href="img/dispatch-52-on-device-computer-use/fig-2.svg"><img width="640" height="571" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-2.svg" alt="CPU 从无障碍树提取界面结构，NPU 编码截图后筛选视觉词元，预填充后由动作头分流"></a>
 <div class="readout"><h5>读图</h5><p><strong>图 2 · 从整屏图像到一个动作。</strong> 据 BlinkAgent 第 3 节重绘。预填充是模型一次读入已有信息的阶段，解码是随后逐个生成新词元的阶段。点击可以省去后者，填写报销说明仍要生成文字。</p></div></figure>
 <p><strong>先减少送进语言模型的内容。</strong> CPU 利用无障碍树识别重复的界面区域。手机 NPU 上的视觉编码器输入尺寸固定，仍要处理整屏；编码后再筛选视觉词元并保留位置信息。该实现每 128 个词元算一块。举个算例：输入从 1,000 缩到 900，仍要算 8 块；缩到 896，才降为 7 块。做压缩实验，最好同时记录真正执行了几块。</p>
 <p><strong>再缩短交互历史。</strong> 模型输入里有代表位置和动作的两个特殊词元。读完当前屏幕后，预测头判断是否需要坐标、选目标、定动作。下一步带上压缩后的历史表示和已执行动作。论文设置中，每段历史最多增加 85 个词元，而一张 540 × 1200 的旧截图最多占 817 个视觉词元。系统仍应单独保存草稿标识与待核实的写入，不能指望压缩表示充当操作账本。</p>
@@ -88,7 +169,33 @@
 <p class="delta">与更快的关闭推理文本基线相比，按表中数值计算，<strong>时间少了 29.1%，能耗少了 23.0%，峰值内存多了 0.66 GB</strong>。这十题的总能耗还不能回答「每办成一件事省多少电」，后者必须知道各自办成了几件。</p>
 <p>论文另报的平均 2.05 秒，是从收到截图到选出动作，不含动作后的界面等待。进一步看，视觉编码已占单步约 70%。假设其余部分不变，视觉编码快一倍，单步耗时约剩 30% + 70% ÷ 2 = 65%，即约 1.54 倍加速。这是推算，不是新实测。</p>
 <p>回到报销场景，若十秒都花在等保存，优化解码帮不上这十秒。更值得试的是：<strong>等待期间只查询操作状态，页面真正变化后再启动视觉编码。</strong> 为防止漏看弹窗或账户切换，需要同时测漏检率和恢复成本。</p>
-<h2 id="s3"><span class="hnum">03</span>强化学习该练哪一步？</h2>
+<h3>缩短一次推理，还是减少整件事的等待？</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>工作与环境</th>
+<th>省在哪一步</th>
+<th>实际测量口径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://arxiv.org/abs/2611.08496">MobiInfer</a> · 三台 Android 真机</td>
+<td>复用轨迹前缀，按动作格式提前猜测输出，再一起验证</td>
+<td>四组模型与基准配置中，整题平均加速 2.4 倍，成功率损失不足 1 个百分点</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.32166">PastForward</a> · 端侧</td>
+<td>当前动作执行期间预测下一屏；等真实画面匹配，才沿用提前计算的结果</td>
+<td>动作单步加速 1.63 至 2.36 倍，不能直接当作整题收益</td>
+</tr>
+<tr>
+<td><a href="https://openai.com/index/meet-skydive/">OpenAI Skydive</a> · 12 月 14 日桌面产品自测</td>
+<td>连续接收画面，在操作过程中继续观察</td>
+<td>同为 GPT-6.1 Terra，OSWorld 2.1 每题约 11 分钟降至约 2 分钟，准确率接近；并非手机本地推理</td>
+</tr>
+</tbody></table></div>
+<p>PastForward 和前面旧画面误点的结果并不矛盾。<strong>可以提前算，不能提前替用户写入。</strong> 预先算好下一屏的候选动作后，如果实际弹出「是否提交审批」，就必须丢弃原先的候选。产品演示也要问清楚：操作发生在手机、模型运行在手机、全程数据留在手机，这是三个需要分别证明的结论。</p>
+<h2 id="s3"><span class="hnum">04</span>强化学习该练哪一步？</h2>
 <p>人演示一百遍正常保存，模型大概能学会按钮在哪，却未必见过「已经写入，但没等到回复」。要让它学会纠错，先得知道现有模型缺的是操作接口、操作示范，还是在意外状态下探索的机会。</p>
 <p><a href="https://arxiv.org/html/2610.14157v1">OpenMobile-2 表 2</a> 用同一批 215 道 MobileGym++ 任务和判分器，对比只操作界面与同时使用应用工具。以下是 Qwen3.6-27B 的结果，<strong>不是前面那台手机的本地跑分</strong>。SFT 指用示范轨迹做监督微调。</p>
 <div class="tbl"><table>
@@ -116,9 +223,14 @@
 </tr>
 </tbody></table></div>
 <p class="delta">横读第二行：同一个模型，评测时允许使用工具，多了 <strong>10.3 个百分点</strong>。竖读最后一列：先换成混合示范，多了 <strong>7.9 个百分点</strong>；随后加 RL，又多了 <strong>1.4 个百分点</strong>。三者比较的起点不同，不能相加。这组结果支持一个投资顺序：先提供能查原草稿的工具，教会模型何时用，再把昂贵的在线探索留给难判断的分支。</p>
+<p>还有两个限制。混合示范改变了训练数据量及构成，要验证工具使用策略本身，需补一个训练词元总量相同的对照。同一论文里，继续做 RL 后，实体 Android 上的 SPA-Bench L3 从 57.4% 到 59.6%，AndroidWorld 的单次成功率均值却从 80.8% 到 79.9%，且有跨种子波动。不能拿一个基准上的增益承诺所有任务都会改善。</p>
+<h3>小模型怎么拿到第一批有效轨迹？</h3>
+<p><a href="https://arxiv.org/html/2612.34342v1">DroidForge 第 3 节、表 1 与表 2</a> 的起点是应用源码。先写出能恢复的初始状态，再造出正确完成时的目标状态和判分程序。让程序分别检查两个状态，修正不能区分成败的题。最后让教师模型实际操作，筛选通过验证的成功轨迹。</p>
+<p>作者从 116 个开源 Android 应用得到 2,461 个任务模板，每个模板生成 8 个实例，每个实例由教师尝试 8 次，最终留下 55,862 条轨迹。冻结视觉编码器与视觉语言对齐模块后，Qwen3.5-9B 在 AndroidWorld 上从 57.8% 提高到 87.1%，在 MobileWorld 的纯界面子集上从 18.0% 到 44.8%。这是<strong>模拟器任务评测下的示范微调结果</strong>，并非手机本地在线 RL。训练集也覆盖了部分评测应用，不能把全部涨幅解释成对陌生应用的泛化。</p>
+<p>要教模型从错误中恢复，还得专门保留岔路。<a href="https://arxiv.org/abs/2605.29447">RoTS</a> 主动寻找策略会犯的错，再合成纠正步骤；<a href="https://arxiv.org/abs/2606.22948">ENVS</a> 在桌面虚拟机中尝试不同动作，按分支最终是否成功提取步骤监督。对报销任务，可以从同一快照分别制造「点错账户」和「保存成功但确认框被挡住」：前者要换对象，后者要查结果。两者若都只标成失败，模型很难知道下次该怎么做。</p>
 <h3>给同一个故障八次解题机会</h3>
 <p>用隔离的测试应用，把一次「已写入但回执丢失」的起点复制成八份。模型只看到允许用户看到的屏幕和工具返回。另一个独立程序，也就是判分器，能检查真实附件、草稿状态和操作流水。它在事后给分，不给模型提前报答案。</p>
-<figure><a href="img/dispatch-52-on-device-computer-use/fig-3.svg" target="_blank" rel="noopener"><img width="640" height="569" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-3.svg" alt="从同一快照恢复八份隔离环境，采集八条轨迹，独立判分后整组计算相对优势"></a>
+<figure><a target="_blank" rel="noopener" href="img/dispatch-52-on-device-computer-use/fig-3.svg"><img width="640" height="569" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-3.svg" alt="从同一快照恢复八份隔离环境，采集八条轨迹，独立判分后整组计算相对优势"></a>
 <div class="readout"><h5>读图</h5><p><strong>图 3 · 一组轨迹怎样变成训练信号。</strong> 本文教学算例，不是论文跑分。八份环境共享只读起点，不共享可写账户。可以分批跑完八条，无需同时占用八台手机。</p></div></figure>
 <p>假设三条轨迹回读后确认保存，得 1 分；两条造成重复写入，三条放弃，得 0 分。组均分是 3/8。为看清方向，只做减均值，不做标准差归一化，成功轨迹得到 +0.625，失败轨迹得到 −0.375。训练会提高相对成功动作序列的概率。<strong>整条轨迹得分高，并不意味着里面每一步都必要。</strong> 所以还要回放，检查省去某次刷新是否仍能办成。</p>
 <p>有两个容易误教的地方。第一，模拟器掉线、判分服务失败不算模型的零分，应修复或补采后再组批。第二，若确实没有办法核实结果，按规则停下求助是正确的安全选择，单独评估，不把它冒充自动成功。不要给每一步都扣固定分，逼模型在该确认时跳过确认。</p>
@@ -126,15 +238,51 @@
 <h3>训练集群和手机各自负责什么？</h3>
 <p>手机运行候选策略，测功耗、温升和界面等待；集群用可重置的 <a href="https://arxiv.org/abs/2605.26114">MobileGym</a> 类环境并行试错、判分、更新权重。切换模型版本后，历史动作和当时的行为概率照旧保留，但要重新查看当前草稿。重新计算上下文能恢复模型记忆，不能保证服务器上的草稿没被别人改过。</p>
 <p><a href="https://arxiv.org/pdf/2509.23866#page=8">DART-GUI 表 2</a> 里，解耦前后环境利用率从 12.2% 到 67.7%，训练吞吐从每分钟 22.6 个动作到 43.6 个。前者约 5.5 倍，后者约 1.9 倍。要判断调度是否真的有用，还应追踪每个慢题的最终去向，比较做完同样数量有效更新所用的卡时和盲测成功率。</p>
-<h2 id="s4"><span class="hnum">04</span>RSI：下次能做得更好，还是更会学习？</h2>
+<p><strong>并发要分清环境类型。</strong> <a href="https://arxiv.org/html/2607.28227v1">Qwen-UI-Agent</a> 报告的实体池是 100 多台设备、150 多个应用，约一万路是多领域隔离沙箱的并发能力。真机还要按应用、账户、网络与显示状态调度。同一手机可以承载多个虚拟显示会话，但不能由此假设同一账户上的写操作彼此隔离。</p>
+<p><a href="https://arxiv.org/abs/2605.26114">MobileGym</a> 的浏览器模拟应用每实例约 400 MB、冷启动约 3 秒，适合廉价复制故障现场，不能照搬这个数给 Android 虚拟机或真机池配资源。<a href="https://arxiv.org/abs/2612.27067">MolmoWeb2</a> 在浏览器上用异步采样和单次模型判分，相对同步 OpenWebRL 每个训练步约快 3 倍。这是两项改动的组合结果。能用程序核实的附件数量、目标账户和提交记录，仍应优先由程序判。</p>
+<h2 id="s4"><span class="hnum">05</span>RSI：下次能做得更好，还是更会学习？</h2>
 <p>第二周报销，助手一次就办好了。清掉计算缓存后它只变慢，说明缓存省了算力。清掉技能库后又开始重复添加附件，说明它依赖一条外部经验。关掉检索、固定工具和操作流程，新权重仍能在陌生应用上先核实再行动，才有理由把进步归到模型上。</p>
 <p><a href="https://arxiv.org/abs/2609.04869">从交互轨迹演化持久技能的研究</a> 固定动作生成和界面定位模型，在 OSWorld 的四个桌面应用域上，对照可演化技能库和空库。预热后，各域的平均得分差为 5.7 至 18.6 个百分点。外部经验确实能帮忙，但这既不是手机实测，也不能证明模型在递归自我改进。</p>
+<h3>从一条可复用技能，到一次真正的学习</h3>
+<p><a href="https://arxiv.org/abs/2611.41263v2">TutorialGUI v2</a> 从软件教程中抽出候选步骤，实际操作验证，再从可用技能出发探索变体。在 ScienceBoard 六个专业应用上，多模态方案相对没有教程资源的对照，三个执行模型的成功率平均提升 20.56 个百分点。这里模型没有更新权重。迁移到手机，值得保留的是「打开原草稿，按附件身份核对」这样的操作条件，而非一串固定坐标。</p>
+<p><a href="https://arxiv.org/abs/2602.05832">UI-Mem</a> 把经验带进移动界面的在线 RL。它将工作流、子技能和失败模式存成模板，同一采样组内的不同轨迹得到不同强度的提示。放回前面的八条轨迹：有的能看到「先核对原操作」，有的没有提示。训练结束后，关掉检索、换掉应用，再比较是否仍会核验。这样才能区别「靠提示做对了」和「学到了能带走的行为」。</p>
+<h3>怎样证明下一代更会学习？</h3>
 <p><strong>递归自我改进（RSI）多问了一层：系统改出的东西，能不能让它下一轮更善于改进？</strong> 比如第一代助手只记住「报销超时先查草稿」。第二代如果能从失败中提炼出「把回执丢失、延迟写入、对象被换掉分别出题」，它就有机会在没见过的文件同步应用里，教另一个助手处理同类问题。</p>
-<figure><a href="img/dispatch-52-on-device-computer-use/fig-4.svg" target="_blank" rel="noopener"><img width="640" height="653" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-4.svg" alt="执行助手产生脱敏失败样例，研究助手提出改动，独立验收后比较两代改进者教同一起点学生的效果"></a>
+<figure><a target="_blank" rel="noopener" href="img/dispatch-52-on-device-computer-use/fig-4.svg"><img width="640" height="653" loading="lazy" src="img/dispatch-52-on-device-computer-use/fig-4.svg" alt="执行助手产生脱敏失败样例，研究助手提出改动，独立验收后比较两代改进者教同一起点学生的效果"></a>
 <div class="readout"><h5>读图</h5><p><strong>图 4 · 把执行任务和改进训练方法分开。</strong> 本文提出的验收设计。执行助手负责把事办对，研究助手负责选择下一轮该练的题。隐藏测试、判分器和权限边界都不交给研究助手修改。</p></div></figure>
 <p><a href="https://arxiv.org/abs/2612.11567">Armil</a> 在计算基础设施上展示了为什么需要独立验收：只看回放表现，错误实现也可能被保留下来，后续正确的修复反而显得更慢。手机上有一个对应的陷阱：删掉保存后的检查，任务立刻变快。如果评测只看最后一张截图，下一轮可能就把这条捷径当成优秀经验。</p>
 <p>具体怎么测？固定同一个初始执行模型，复制两份。让原版研究助手和改进版各自用相同的推理预算、训练卡时与人工反馈额度，在新任务上生成训练题和示范。第三方用双方没见过的应用版本盲测。<strong>比较两位「老师」分别让同一起点的「学生」提高了多少</strong>，并检查重复写入有没有增加。换新任务族再做下一轮。只赢一次，或只是复用了旧题答案，都不足以支持持续递归改进。</p>
-<h2 id="s5"><span class="hnum">05</span>第一轮实验，先不更新权重</h2>
+<h2 id="bench"><span class="hnum">06</span>评测：完成了多少，和是否办成，是两回事</h2>
+<p>用户说「别提交」，模型却发出了审批通知。即使找附件、改草稿、填写金额都拿到了分，这件事仍然办错了。下面三行故意不排高低：它们回答的是不同问题。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>评测条件与结果</th>
+<th>读数边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://arxiv.org/html/2606.29537v2">OSWorld 2.0 表 3</a> · 基准作者</td>
+<td>108 个长工作流，Claude Opus 4.8，最高推理、批量工具、500 步上限：部分得分 54.8%，严格完成 20.6%</td>
+<td>同一批运行，满足部分条件与全部办成差距很大</td>
+</tr>
+<tr>
+<td><a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Anthropic Fable 5.2</a> · 厂商</td>
+<td>OSWorld 2.1 离线子集，部分得分 89.3%</td>
+<td>换了版本与题集，不能与上一行的严格完成率比较</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2611.34232">OS-Omni v1</a> · 基准作者</td>
+<td>六类环境共 300 题，Claude Opus 5.5 平均成功率 68.5%，人类参考 77.3%</td>
+<td>其中仅 12 题跨设备，不能把全体平均分当成跨设备或手机成绩</td>
+</tr>
+</tbody></table></div>
+<p><strong>一次成功和多次选优也要分开。</strong> Pass@1 看一次能否做对，Pass@k 看多次中有没有一次成功；Best-of-N 还要由选择器挑中那次；All-Pass@k 则要求每次都成功。只在隔离副本中重复尝试，真实账户上不能为追求高分重复写入。</p>
+<h3>助手回答「好的，停」，手停了吗？</h3>
+<p><a href="https://arxiv.org/abs/2612.32416">DuplexCUA-Bench</a> 在英文网页任务中发现，GPT-Realtime 2.1 和 GPT-Live 1.1（Astra）被打断后停止说话的中位延迟分别是 0.61 秒和 0.63 秒，遵守停止指令的比例却分别是 86.7% 和 13.3%。这是语音与网页交互实验，不能拿来给手机模型排名。</p>
+<p>移动端可以直接借用这套测法。分别在「已规划、还没点」「点击已排队」「应用已接收」三个时刻说停。记录最后一次新动作何时发出、队列里哪些动作取消成功、已经生效的操作有没有据实告知用户。前两种情况考调度，第三种考能否识别不可撤回的结果。</p>
+<h2 id="s5"><span class="hnum">07</span>第一轮实验，先不更新权重</h2>
 <p>先在隔离测试账户上跑一次配对实验。问题很窄：同样有权查询原操作，固定每次都查，与只在结果不确定时查，哪个更省电？哪些条件下，少查一次就会出错？</p>
 <div class="tbl"><table>
 <thead>
@@ -167,9 +315,9 @@
 <p>A 与 B 同时改变了可用信息和操作方式，衡量整套系统。<strong>B 与 C 才是判断按需核验有没有价值的主要对照。</strong> 全部预定任务都进分母，列出双方都成功、仅一方成功和都失败的数量。对难题单列超时、求助、重复写入和误报完成，不能只看跑得最快的那批。</p>
 <p>记录全体任务的中位与 P95 耗时，另报双方都能办成的配对耗时。每办成一件事的耗电量，用所有尝试的总焦耳数除以合规成功次数，失败和重试的电也算进去；零成功时不报这个比值。出现新增越权写入或重复外发，先停下排查。</p>
 <p class="delta">如果固定规则已经做得一样好，就保留它。只有当不同应用需要不同证据、固定规则反复判断失误时，再投入强化学习。至于 RSI，最有说服力的结果会是：助手遇到下一种从没见过的超时，能自己设计出一组揭穿错误捷径的测试，并用这组测试教出更可靠的下一版。</p>
-<p>本文从 <a href="https://liqing.io/mindflow/Topics/ComputerUseAgents-Survey">MindFlow 的 Computer Use Agents 综述</a> 出发。进一步读端侧推理，可对照 <a href="https://arxiv.org/abs/2611.08496">MobiInfer 的前缀复用</a> 与 <a href="https://arxiv.org/abs/2609.32166">PastForward 的界面变化验证</a>；关注研究自动化，可对照 <a href="https://arxiv.org/abs/2612.17333">Mini-Frontier-Lab</a> 看如何把训练预算也纳入评测。</p>
+<p>本文参考 <a href="https://liqing.io/mindflow/Topics/ComputerUseAgents-Survey">MindFlow 的 Computer Use Agents 综述</a>，从模型、执行框架、界面定位和数据环境四条线出发。继续读研究自动化，可对照 <a href="https://arxiv.org/abs/2612.17333">Mini-Frontier-Lab</a>，看如何把训练预算也纳入评测。</p>
 </main>
-<footer>2026 年 12 月 23 日更新。论文数据按原文口径引用，未经本站独立复现。图 2 据 BlinkAgent 简化重绘，其余图解与配对实验为本文设计。</footer>
+<footer>2026 年 12 月 23 日更新。论文与厂商数据按原文口径引用，未经本站独立复现。对照图据 DroidForge 和 Clicking the Past 重绘，图 2 据 BlinkAgent 简化重绘，其余图解与配对实验为本文设计。</footer>
 </div>
 <script>
 (function(){const root=document.documentElement;document.getElementById('theme-toggle').addEventListener('click',function(){const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}});})();
