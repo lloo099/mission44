@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 571" width="640" height="571" role="img" aria-labelledby="title desc" font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title id="title">一次读屏，怎样直接选出动作？</title>
+  <desc id="desc">按照 BlinkAgent 的架构简化重绘。筛选发生在视觉编码之后；位置和动作预测头可省去部分文本生成。</desc>
+  <defs>
+    <marker id="end" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#496171"/></marker>
+  </defs>
+  <rect width="640" height="571" fill="#fff"/>
+  <rect x="23" y="20" width="51" height="38" rx="7" fill="#152e40" stroke="none" stroke-width="1.8"/>
+  <text x="49" y="47" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">02</text>
+  <text x="91" y="48" font-size="28" font-weight="700" fill="#152e40" text-anchor="start">一次读屏，怎样直接选出动作？</text>
+  <rect x="24" y="83" width="282" height="93" rx="7" fill="#f0f4f6" stroke="none" stroke-width="1.8"/>
+  <text x="165" y="119" font-size="24" font-weight="680" fill="#152e40" text-anchor="middle">CPU · 无障碍树</text>
+  <text x="165" y="153" font-size="22" font-weight="500" fill="#496171" text-anchor="middle">标出重复区域</text>
+  <rect x="334" y="83" width="282" height="93" rx="7" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+  <text x="475" y="119" font-size="24" font-weight="680" fill="#2456a2" text-anchor="middle">NPU · 整屏编码</text>
+  <text x="475" y="153" font-size="22" font-weight="500" fill="#496171" text-anchor="middle">仍计算所有图像块</text>
+  <path d="M165 176V193H270V212" fill="none" stroke="#496171" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#end)"/>
+  <path d="M475 176V193H370V212" fill="none" stroke="#496171" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#end)"/>
+  <rect x="70" y="216" width="500" height="59" rx="7" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+  <text x="320" y="254" font-size="25" font-weight="670" fill="#2456a2" text-anchor="middle">筛选视觉词元，保留原位置</text>
+  <path d="M320 275V313" fill="none" stroke="#496171" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#end)"/>
+  <rect x="24" y="318" width="196" height="100" rx="7" fill="#f0f4f6" stroke="none" stroke-width="1.8"/>
+  <text x="122" y="357" font-size="24" font-weight="660" fill="#152e40" text-anchor="middle">历史摘要</text>
+  <text x="122" y="392" font-size="21" font-weight="500" fill="#496171" text-anchor="middle">与已执行动作</text>
+  <path d="M222 368H255" fill="none" stroke="#496171" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#end)"/>
+  <rect x="259" y="318" width="357" height="100" rx="7" fill="#152e40" stroke="none" stroke-width="1.8"/>
+  <text x="437" y="357" font-size="26" font-weight="680" fill="#fff" text-anchor="middle">语言模型预填充</text>
+  <text x="437" y="392" font-size="21" font-weight="500" fill="#fff" text-anchor="middle">位置头与动作头联合决策</text>
+  <path d="M437 418V440H165V464" fill="none" stroke="#496171" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#end)"/>
+  <path d="M437 440H475V464" fill="none" stroke="#496171" stroke-width="2.3" stroke-linejoin="round" marker-end="url(#end)"/>
+  <rect x="24" y="468" width="282" height="82" rx="7" fill="#e0f4ed" stroke="none" stroke-width="1.8"/>
+  <text x="165" y="501" font-size="24" font-weight="700" fill="#076959" text-anchor="middle">点击、滚动</text>
+  <text x="165" y="534" font-size="22" font-weight="500" fill="#076959" text-anchor="middle">直接输出动作</text>
+  <rect x="334" y="468" width="282" height="82" rx="7" fill="#eaf1ff" stroke="none" stroke-width="1.8"/>
+  <text x="475" y="501" font-size="24" font-weight="700" fill="#2456a2" text-anchor="middle">输入文字</text>
+  <text x="475" y="534" font-size="22" font-weight="500" fill="#2456a2" text-anchor="middle">继续解码文本</text>
+</svg>
