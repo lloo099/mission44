@@ -12,11 +12,16 @@
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-47-910b-async-rl.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-47-910b-async-rl.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="read.css">
+<link rel="icon" href="../assets/frontier/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="../css/site.css?v=20261223-m44.2">
+  <script defer src="../js/frontier.js?v=20261223-m44.2"></script>
+<link rel="stylesheet" href="read.css?v=20261223-m44.2">
 </head>
-<body><div class="wrap">
-<div class="readbar"><a class="brand" href="../index.html">RL on NPU · Research Dashboard</a><a href="../index.html#blog/dispatch-47-910b-async-rl">看板内阅读原文</a><a href="../docs/blog/dispatch-47-910b-async-rl.md">Markdown 源</a><span class="spacer"></span><button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button></div>
+<body data-page="reader">
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+<div class="reading-page">
+<div class="readbar"><a class="brand" href="../research.html#blog">← 研究通讯</a><a href="../index.html#blog/dispatch-47-910b-async-rl">原文版</a><a href="../docs/blog/dispatch-47-910b-async-rl.md">Markdown 源</a><span class="spacer"></span></div>
 <header class="masthead"><div class="kicker">NPU Frontier Dispatch 47 · 精读版 · 2026-11-12</div><h1>910B 异步 RL：吞吐、策略滞后与训推一致性</h1><p class="standfirst">基于 verl 的 910B 公开案例与 vLLM-Ascend 官方文档，连接设备调度、训练质量和权重生命周期。所有案例均来自公开来源，本站未运行 NPU 实验。</p><div class="byline"><span>承接 D33 / D46</span><span>本站图 3 张</span><span><span class="chip c-vr">作者报告</span> <span class="chip c-inf">本站判断</span></span></div></header>
 <nav class="toc"><ol><li><a href="#s0">00 全景</a></li><li><a href="#s1">01 910B 案例</a></li><li><a href="#s2">02 训推一致性</a></li><li><a href="#s3">03 新研究</a></li><li><a href="#s4">04 实验记录</a></li></ol></nav>
 <main>
@@ -37,5 +42,5 @@
 <h2 id="s4"><span class="hnum">04</span>最小实验记录</h2><p>先固定模型、数据和评测，运行同步基线，再单独改变异步配置。记录芯片与卡数、固件及软件版本、模型数据修订、种子、并行策略、长度分布、训练步数、显存、时间线、有效吞吐、reward 和任务成功率；保留原始日志、失败运行及成本。没有真实数据时，不应将模拟曲线标作实验。</p>
 <div class="note flag"><span class="ntitle">未能核实</span><p>verl 指南未提供完整运行配置；各软件能力和支持矩阵随版本变化。本站未独立复现所引实验，也没有新增 910B 实验曲线。</p></div>
 </main><footer>来源：<a href="https://verl-project.github.io/posts/2026-10-23-async-rl-training-tuning/">verl 调优指南</a>、<a href="https://docs.vllm.ai/projects/ascend/en/latest/user_guide/feature_guide/rl.html">vLLM-Ascend RL 文档</a>、<a href="https://arxiv.org/abs/2610.01896">GMC-GRPO</a>、<a href="https://arxiv.org/abs/2611.12799">Agentic-OPD</a>。公开来源截至 2026-11-12。</footer></div>
-<script>(function(){var b=document.getElementById('theme-toggle');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);var next=dark?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('theme',next);}catch(e){}});})();</script>
+
 </body></html>

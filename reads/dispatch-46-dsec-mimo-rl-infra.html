@@ -12,20 +12,23 @@
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-46-dsec-mimo-rl-infra.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-46-dsec-mimo-rl-infra.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310141c'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%236aa6ff'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="read.css">
+<link rel="icon" href="../assets/frontier/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="../css/site.css?v=20261223-m44.2">
+  <script defer src="../js/frontier.js?v=20261223-m44.2"></script>
+<link rel="stylesheet" href="read.css?v=20261223-m44.2">
 </head>
-<body>
+<body data-page="reader">
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
 
-<div class="wrap">
+
+<div class="reading-page">
 
 <div class="readbar">
-  <a class="brand" href="../index.html">RL on NPU · Research Dashboard</a>
-  <a href="../index.html#blog/dispatch-46-dsec-mimo-rl-infra">看板内阅读原文</a>
+  <a class="brand" href="../research.html#blog">← 研究通讯</a>
+  <a href="../index.html#blog/dispatch-46-dsec-mimo-rl-infra">原文版</a>
   <a href="../docs/blog/dispatch-46-dsec-mimo-rl-infra.md">Markdown 源</a>
   <span class="spacer"></span>
-  <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
 </div>
 
 <header class="masthead">
@@ -619,8 +622,6 @@
   <p><strong>来源与声明</strong>：本页底稿为站长提供的《DSec 与 MiMo-V2.6｜Agentic RL 系统原理与工程实施》工程版（2026-10-22），本站做了核验、结构重写与图片处理。一手来源：Huang et al.，<em>DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale</em>，<a href="https://arxiv.org/abs/2609.22978">arXiv:2609.22978v1</a>（DeepSeek-AI / Tsinghua University，2026-09-19）；LLM-Core Xiaomi，<em>MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement</em>，技术报告（2026-09-21），<a href="https://mimo.xiaomi.com/mimo-v2-6">官方发布页</a>、<a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL">MiMo-V2.6-Pro-RL 模型页</a>。实施参考：<a href="https://verl.readthedocs.io/en/latest/advance/agent_loop.html">verl · Agent Loop</a>、<a href="https://verl.readthedocs.io/en/latest/advance/v1_async_trainer.html">verl · V1 Async Trainer</a>、<a href="https://uni-agent.readthedocs.io/en/latest/concepts/gateway-and-trajectories.html">Uni-Agent · Gateway and Trajectories</a>、<a href="https://uni-agent.readthedocs.io/en/latest/concepts/sandbox.html">Uni-Agent · Sandbox</a>、<a href="https://uni-agent.readthedocs.io/en/latest/quickstart/npu-training.html">Uni-Agent · Run Training on NPU</a>、<a href="https://docs.ray.io/en/master/core/actors/async-api.html">Ray · Async Actors</a>、<a href="https://github.com/XiaomiMiMo/mimoagent">XiaomiMiMo · mimoagent</a>、<a href="https://docs.vllm.ai/en/stable/training/weight_transfer/">vLLM · Weight Transfer</a>。站内关联：D03（昇腾 950）、D27（低比特训练）、D29（DeepSeek Harness）、D33（verl）、D36（沙箱执行层）、D43 / D44（自进化）。<strong>性能数字均为两篇论文在各自任务、模型、硬件与统计口径下的报告值；工程内容是设计建议，不是两家已公开的生产实现；两篇论文的机制均未在昇腾上验证。</strong></p>
 </footer>
 </div>
-<script>
-(function(){var b=document.getElementById('theme-toggle');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);var next=dark?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('theme',next);}catch(e){}});})();
-</script>
+
 </body>
 </html>

@@ -5,7 +5,7 @@
 ## 文件与资源
 
 - 页面:`reads/<post-id>.html`(post-id 即 `data/blog.json` 中的 `id`)
-- 样式:仅引用 `read.css`(`<link rel="stylesheet" href="read.css">`),**不得内联 `<style>`**,不得引入外部字体或脚本
+- 样式:沿用全站 `../css/site.css`、`../js/frontier.js` 和精读页 `read.css`(`<link rel="stylesheet" href="read.css?v=20261223-m44.2">`),**不得内联 `<style>`**,不得引入外部字体或脚本
 - 图片目录:`reads/img/<post-id>/`
   - `fig-<n>.svg`:由 `scripts/render-mermaid-svgs.mjs` 从原文第 n 个 mermaid 图预渲染而来(已生成,直接引用),称为**本站图**
   - `orig-<n>.png|jpg`:从原始来源抓取的**原图**(论文/仓库/官方博客配图)。网络代理只放行 `raw.githubusercontent.com`,因此原图只能来自原文引用的 GitHub 仓库 README(`curl -sS -o reads/img/<id>/orig-1.png https://raw.githubusercontent.com/<owner>/<repo>/main/<path>`);arXiv/HF/厂商站点均不可达。抓不到原图时用本站图,不要留空
@@ -26,19 +26,22 @@
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/<post-id>.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/<post-id>.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310141c'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%236aa6ff'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="read.css">
+<link rel="icon" href="../assets/frontier/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="../css/site.css?v=20261223-m44.2">
+  <script defer src="../js/frontier.js?v=20261223-m44.2"></script>
+<link rel="stylesheet" href="read.css?v=20261223-m44.2">
 </head>
-<body>
-<div class="wrap">
+<body data-page="reader">
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+
+<div class="reading-page">
 
 <div class="readbar">
-  <a class="brand" href="../index.html">RL on NPU · Research Dashboard</a>
-  <a href="../index.html#blog/<post-id>">看板内阅读原文</a>
+  <a class="brand" href="../research.html#blog">← 研究通讯</a>
+  <a href="../index.html#blog/<post-id>">原文版</a>
   <a href="../docs/blog/<file>.md">Markdown 源</a>
   <span class="spacer"></span>
-  <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
 </div>
 
 <header class="masthead">
@@ -59,9 +62,7 @@
 
 <footer>来源与声明…</footer>
 </div>
-<script>
-(function(){var b=document.getElementById('theme-toggle');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);var next=dark?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('theme',next);}catch(e){}});})();
-</script>
+
 </body>
 </html>
 ```

@@ -4,8 +4,14 @@
   const $$ = sel => Array.from(document.querySelectorAll(sel));
   const page = document.body.dataset.page;
   const home = page === 'home';
-  const base = home ? '' : 'index.html';
+  const reader=page==='reader', research=page==='research';
+  const root=reader?'../':'';
+  const base=home?'':root+'index.html';
+  const topSection=home?'home':research?'research':reader?'reader':'lab';
+  const currentSection=id=>topSection===id?'aria-current="page"':'';
   const paths = {
+    sun:'M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
+    moon:'M20.8 13.2A9 9 0 0 1 10.8 3.2a9 9 0 1 0 10 10Z',
     arrow:'M4 12h16m-7-7 7 7-7 7',
     back:'M20 12H4m7 7-7-7 7-7',
     out:'M5 19 19 5M6 5h13v13',
@@ -33,18 +39,48 @@
     ['ideas','研究选题'],['timeline','研究时间线'],['blog','研究通讯与知识地图']
   ].map(([id,title])=>({id:`cat-${id}`,title,href:`research.html#${id}`,field:'研究库'}));
 
-  $('.bar').insertAdjacentHTML('beforeend',`
+  $('.site-bar').insertAdjacentHTML('beforeend',`
     <nav id="main-nav" aria-label="主导航">
-      <a href="index.html" ${home?'aria-current="page"':''}>首页</a>
-      <a href="${base}#labs" ${home?'':'aria-current="page"'}>互动实验室</a>
-      <a href="${base}#dispatches">研究通讯</a>
-      <a href="research.html#overview">研究库 ${icon('out')}</a>
+      <a href="${root}index.html" ${currentSection("home")}>首页</a>
+      <a href="${base}#labs" ${currentSection("lab")}>互动实验室</a>
+      <a href="${base}#dispatches" ${currentSection("reader")}>研究通讯</a>
+      <a href="${root}research.html#overview" ${currentSection("research")}>研究库 ${icon('out')}</a>
     </nav>
     <div class="tools">
-      <button id="find" aria-label="搜索专题与文章" title="搜索 (/)">${icon('find')}<kbd>/</kbd></button>
+      <button id="find" aria-label="搜索专题与文章" title="搜索专题与文章">${icon('find')}${research?'':'<kbd>/</kbd>'}</button>
       <button id="saved" aria-label="我的收藏">${icon('save')}<span>我的收藏</span></button>
       <button id="nav-toggle" aria-label="展开导航" aria-expanded="false" aria-controls="main-nav">${icon('menu')}</button>
     </div>`);
+  const theme=$('#theme-toggle');
+  if(theme){
+    $('.tools').prepend(theme);
+    const paintTheme=()=>{
+      const dark=document.documentElement.dataset.theme!=='light';
+      theme.innerHTML=icon(dark?'sun':'moon');
+      theme.title=dark?'切换到浅色':'切换到深色';
+      theme.setAttribute('aria-label',theme.title);
+    };
+    theme.onclick=()=>{
+      const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+      document.documentElement.dataset.theme=next;
+      try{localStorage.setItem('theme',next)}catch{/* This page still updates. */}
+      paintTheme();
+      document.dispatchEvent(new Event('mission-theme'));
+    };
+    const syncTheme=()=>{
+      try{
+        const stored=localStorage.getItem('theme');
+        if((stored==='light'||stored==='dark')&&document.documentElement.dataset.theme!==stored){
+          document.documentElement.dataset.theme=stored;
+          paintTheme();
+          document.dispatchEvent(new Event('mission-theme'));
+        }
+      }catch{/* Storage is optional. */}
+    };
+    window.addEventListener('pageshow',syncTheme);
+    window.addEventListener('storage',syncTheme);
+    paintTheme();
+  }
   for (const el of $$('[data-icon]')) el.outerHTML = icon(el.dataset.icon);
   const toggleMenu = open => {
     $('#main-nav').classList.toggle('show',open);
@@ -64,6 +100,17 @@
     const values = JSON.parse(localStorage.getItem(storeKey));
     if(Array.isArray(values)) saved = new Set(values.filter(id=>typeof id==='string'));
   } catch { /* This window can still use in-memory bookmarks. */ }
+  function refreshSaved(){
+    try{
+      const stored=JSON.parse(localStorage.getItem(storeKey)||'[]');
+      if(!Array.isArray(stored))return;
+      saved=new Set(stored.filter(id=>typeof id==='string'));
+      for (const b of document.querySelectorAll('[data-save]')) b.setAttribute('aria-pressed',String(saved.has(b.dataset.save)));
+      renderDialog();
+    }catch{/* Keep the in-memory list. */}
+  }
+  window.addEventListener('pageshow',e=>{ if(e.persisted) refreshSaved(); });
+  window.addEventListener('storage',e=>{ if(e.key===storeKey)refreshSaved(); });
   const mark = item => `<button type="button" class="bookmark" data-save="${escape(item.id)}" aria-pressed="${saved.has(item.id)}" aria-label="收藏 ${escape(item.title)}" title="收藏或取消收藏">${icon('save')}</button>`;
   document.body.insertAdjacentHTML('beforeend',`
     <dialog class="finder" aria-labelledby="finder-heading">
@@ -76,7 +123,7 @@
   const dialog = $('.finder');
   const input = $('.query input');
   let posts = [], waiting=true, partial=false, mode, toastTimer;
-  const dialogRow = item => `<div class="result"><a href="${escape(item.href)}"><small>${escape(item.field)}</small><span>${escape(item.title)}</span></a>${mark(item)}</div>`;
+  const dialogRow = item => `<div class="result"><a href="${root}${escape(item.href)}"><small>${escape(item.field)}</small><span>${escape(item.title)}</span></a>${mark(item)}</div>`;
   function renderDialog() {
     if (!dialog.open) return;
     const all = [...labs, ...posts, ...sections];
@@ -120,7 +167,7 @@
       toggleMenu(false);
       if(dialog.open && !e.isComposing){ e.preventDefault(); dialog.close(); }
     }
-    if(e.key==='/' && !dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.matches('input,textarea,[contenteditable]')){
+    if(!research && e.key==='/' && !dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.matches('input,textarea,[contenteditable]')){
       e.preventDefault(); openDialog('find');
     }
   });
@@ -148,7 +195,7 @@
 
   async function loadPosts() {
     try {
-      const res = await fetch('data/blog.json',{signal:AbortSignal.timeout(8000)});
+      const res = await fetch(root+'data/blog.json',{signal:AbortSignal.timeout(8000)});
       if(!res.ok) throw Error('Catalog unavailable');
       partial=false;
       const catalog = await res.json();
@@ -164,6 +211,36 @@
         `<p>暂时未载入通讯目录。<a href="research.html#blog">查看研究通讯 →</a></p>`;
     }
     renderDialog();
+  }
+  if(reader){
+    const id=location.pathname.split('/').pop().replace(/\.html$/,'');
+    const tocLinks=Array.from(document.querySelectorAll('nav.toc a[href^="#"]'));
+    const headings=tocLinks.map(a=>document.getElementById(a.hash.slice(1)));
+    const toc=document.querySelector('nav.toc');
+    if(toc && !toc.querySelector('details')){
+      const details=document.createElement('details');
+      details.open=true;
+      details.className='article-outline';
+      const summary=document.createElement('summary');
+      summary.textContent='文章目录';
+      details.append(summary,...toc.childNodes);
+      toc.append(details);
+    }
+    const outline=document.querySelector('nav.toc .article-outline');
+    if(outline && matchMedia('(max-width:1079px)').matches) outline.open=false;
+    let ticking=false;
+    const highlight=()=>{
+      ticking=false;
+      let active=-1;
+      headings.forEach((heading,i)=>{if(heading && heading.getBoundingClientRect().top<=window.innerHeight*.34) active=i;});
+      tocLinks.forEach((link,i)=>{
+        if(i===active) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(highlight);}}, {passive:true});
+    highlight();
+    $('.readbar').insertAdjacentHTML('beforeend',mark({id,title:$('h1').textContent}));
   }
   if (!home) {
     const current=labs.find(item=>item.id===page);

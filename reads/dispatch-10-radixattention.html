@@ -12,20 +12,23 @@
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-10-radixattention.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-10-radixattention.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310141c'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%236aa6ff'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="read.css">
+<link rel="icon" href="../assets/frontier/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="../css/site.css?v=20261223-m44.2">
+  <script defer src="../js/frontier.js?v=20261223-m44.2"></script>
+<link rel="stylesheet" href="read.css?v=20261223-m44.2">
 </head>
-<body>
+<body data-page="reader">
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
 
-<div class="wrap">
+
+<div class="reading-page">
 
 <div class="readbar">
-  <a class="brand" href="../index.html">RL on NPU · Research Dashboard</a>
-  <a href="../index.html#blog/dispatch-10-radixattention">看板内阅读原文</a>
+  <a class="brand" href="../research.html#blog">← 研究通讯</a>
+  <a href="../index.html#blog/dispatch-10-radixattention">原文版</a>
   <a href="../docs/blog/dispatch-10-radixattention.md">Markdown 源</a>
   <span class="spacer"></span>
-  <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
 </div>
 
 <header class="masthead">
@@ -366,8 +369,6 @@ FP8 量化   位宽：bf16 → fp8，字节减半   <span class="cmt">// 作用�
 </footer>
 
 </div>
-<script>
-(function(){var b=document.getElementById('theme-toggle');if(!b)return;b.addEventListener('click',function(){var r=document.documentElement;var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);var next=dark?'light':'dark';r.setAttribute('data-theme',next);try{localStorage.setItem('theme',next);}catch(e){}});})();
-</script>
+
 </body>
 </html>

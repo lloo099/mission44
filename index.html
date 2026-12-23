@@ -24,11 +24,13 @@
     addEventListener("hashchange", routeResearch);
   </script>
   <link rel="icon" href="assets/frontier/mark.svg">
-  <link rel="stylesheet" href="css/frontier.css">
-  <script defer src="js/frontier.js"></script>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="css/site.css?v=20261223-m44.2">
+  <script defer src="js/frontier.js?v=20261223-m44.2"></script>
+  <link rel="stylesheet" href="css/frontier.css?v=20261223-m44.2">
 </head>
 <body data-page="home">
-  <header class="mast"><div class="wrap bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a></div></header>
+  <header class="mast"><div class="wrap site-bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
   <main id="content">
     <section class="cover" aria-roledescription="轮播" aria-label="封面专题">
       <picture id="cover-image">

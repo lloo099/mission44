@@ -12,22 +12,26 @@
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-51-hardware-aware-mobile-agents.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-51-hardware-aware-mobile-agents.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="read.css">
+<link rel="icon" href="../assets/frontier/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="../css/site.css?v=20261223-m44.2">
+  <script defer src="../js/frontier.js?v=20261223-m44.2"></script>
+<link rel="stylesheet" href="read.css?v=20261223-m44.2">
 <link rel="stylesheet" href="../css/dispatch-51.css">
 <script type="module">
   import { mountDiagrams } from "../js/dispatch-51.mjs";
   mountDiagrams(document.querySelector("main"));
 </script>
 </head>
-<body class="mobile-agents">
-<div class="wrap">
+<body data-page="reader" class="mobile-agents">
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+
+<div class="reading-page">
 <div class="readbar">
-  <a class="brand" href="../index.html">RL on NPU · Research Dashboard</a>
-  <a href="../index.html#blog/dispatch-51-hardware-aware-mobile-agents">看板内阅读原文</a>
+  <a class="brand" href="../research.html#blog">← 研究通讯</a>
+  <a href="../index.html#blog/dispatch-51-hardware-aware-mobile-agents">原文版</a>
   <a href="../docs/blog/dispatch-51-hardware-aware-mobile-agents.md">Markdown 源</a>
   <span class="spacer"></span>
-  <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
 </div>
 <header class="masthead">
   <div class="kicker">NPU Frontier Dispatch 51 · 精读版 · 2026-12-16</div>
@@ -157,8 +161,6 @@ narrowOutline.addEventListener('change', setOutline);
 </main>
 <footer>2026 年 12 月 16 日更新。论文数据按各自实验口径引用，未经本站独立复现。三张图解、案例、成本假设和训练方案由本站设计，非真机跑分。</footer>
 </div>
-<script>
-(function(){const root=document.documentElement;document.getElementById('theme-toggle').addEventListener('click',function(){const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}});})();
-</script>
+
 </body>
 </html>

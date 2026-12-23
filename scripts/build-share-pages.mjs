@@ -49,29 +49,29 @@ const plainText = (md) => String(md || "")
   .trim();
 
 /* ---------- og card template ---------- */
+const mark = fs.readFileSync(path.join(ROOT, "assets/frontier/mark.svg"), "base64");
 function ogHtml(post) {
-  const title = esc(post.title);
+  const title = esc(post.title.replace(/^Dispatch \d+ · /, ""));
+  const series = esc(post.title.match(/^Dispatch \d+/)?.[0] || "技术综述");
   const date = esc(post.date || "");
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { width:1200px; height:630px; background:#0b0f17; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:#fff; position:relative; overflow:hidden;
-    background-image:repeating-linear-gradient(0deg, rgba(106,166,255,.07) 0 1px, transparent 1px 48px),
-                     repeating-linear-gradient(90deg, rgba(106,166,255,.07) 0 1px, transparent 1px 48px); }
-  .brand { position:absolute; top:44px; left:56px; font-size:30px; font-weight:600; }
-  .brand .logo { color:#6aa6ff; margin-right:12px; }
-  .date { position:absolute; top:52px; right:56px; font-size:20px; color:#5b6b85; letter-spacing:.06em; }
-  .title { position:absolute; left:56px; right:120px; top:180px; font-size:52px; font-weight:700; line-height:1.28;
-    display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-  .series { position:absolute; left:56px; bottom:96px; font-size:22px; color:#8ea3c7; }
-  .url { position:absolute; left:56px; bottom:44px; font-size:17px; color:#5b6b85; }
-  .deco { position:absolute; right:-40px; bottom:-60px; font-size:300px; color:rgba(106,166,255,.10); }
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+    *{box-sizing:border-box;margin:0}
+    body{background:#0c0d0f;color:#f6f6f8;padding:56px 68px;width:1200px;height:630px;display:flex;flex-direction:column;font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+    header,footer,.brand,.series{display:flex;align-items:center}
+    header,footer{justify-content:space-between}
+    .brand{font-size:33px;font-weight:750;letter-spacing:1.6px}
+    .brand img{margin-right:13px;width:60px}
+    .brand span{color:#ff803e;margin-left:4px;letter-spacing:.2px}
+    time,footer{font-size:23px;color:#b7b9be;letter-spacing:.5px}
+    section{margin-block:auto}
+    .series{color:#ff884c;gap:16px;font-size:25px;letter-spacing:1px;font-weight:600}
+    .series:before{content:"";width:54px;height:3px;background:currentColor}
+    h1{font-size:56px;line-height:1.32;letter-spacing:-1.2px;overflow-wrap:anywhere;margin-top:25px;text-wrap:balance}
+    footer{border-top:1px solid #393a3e;padding-top:24px;font-size:20px}
   </style></head><body>
-    <div class="brand"><span class="logo">◈</span>RL on NPU</div>
-    <div class="date">${date}</div>
-    <div class="title">${title}</div>
-    <div class="series">NPU Frontier Dispatch — 深度解析 · 图解 · 对比</div>
-    <div class="url">lloo099.github.io/mission44</div>
-    <div class="deco">◈</div>
+  <header><div class="brand"><img alt="" src="data:image/svg+xml;base64,${mark}">MISSION<span>44</span></div><time>${date}</time></header>
+  <section><div class="series">${series}</div><h1>${title}</h1></section>
+  <footer><span>前沿科学 &nbsp; / &nbsp; 研究通讯</span><span>lloo099.github.io/mission44</span></footer>
   </body></html>`;
 }
 
@@ -81,14 +81,14 @@ function snapshotHtml(post) {
   const title = esc(post.title);
   const desc = esc(plainText(post.subtitle).slice(0, 280));
   const og = `${BASE}/assets/og/${id}.png`;
-  const spa = `${BASE}/#blog/${encodeURIComponent(id)}`;
+  const spa = `${BASE}/research.html#blog/${encodeURIComponent(id)}`;
   const self = `${BASE}/p/${id}.html`;
   return `<!DOCTYPE html>
 <html lang="zh">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} · NPU Frontier Dispatch</title>
+  <title>${title} · Mission 44 研究通讯</title>
   <meta name="description" content="${desc}" />
   <link rel="canonical" href="${self}" />
   <meta property="og:type" content="article" />
@@ -100,13 +100,14 @@ function snapshotHtml(post) {
   <meta name="twitter:image" content="${og}" />
   <script>location.replace(${JSON.stringify(spa)});</script>
   <meta http-equiv="refresh" content="0; url=${spa}" />
-  <style>body{font-family:system-ui,sans-serif;background:#0b0f17;color:#dfe7f5;max-width:720px;margin:80px auto;padding:0 20px;line-height:1.7}a{color:#6aa6ff}</style>
+  <link rel="stylesheet" href="../css/site.css">
+  <style>body{max-width:760px;margin:64px auto;padding:0 22px;line-height:1.8}h1{line-height:1.3}a{color:var(--accent)}</style>
 </head>
 <body>
   <h1>${title}</h1>
   <p><em>${esc(post.date || "")} · NPU Frontier Dispatch · ${(post.tags || []).map(esc).join(" / ")}</em></p>
   <p>${desc}</p>
-  <p><a href="${spa}">→ 阅读全文(RL-on-NPU Research Dashboard)</a></p>
+  <p><a href="${spa}">阅读全文 · Mission 44 研究库 →</a></p>
 </body>
 </html>`;
 }
@@ -140,6 +141,11 @@ for (const post of posts) {
   if (FORCE || missing || changed) {
     if (page) {
       await page.setContent(html, { waitUntil: "load" });
+      const clipped = await page.evaluate(() => {
+        const heading = document.querySelector("h1").getBoundingClientRect();
+        return heading.right > 1200 || heading.bottom > document.querySelector("footer").getBoundingClientRect().top;
+      });
+      if (clipped) throw new Error("Share title too large: " + post.id);
       await page.screenshot({ path: pngPath });
       manifest[post.id] = key;
       rendered++;

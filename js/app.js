@@ -137,24 +137,9 @@ function wireShareButtons() {
   });
 }
 
-/* ---------- light/dark theme toggle (default: light) ---------- */
+/* Site-wide appearance control, with diagram rendering owned by the library. */
 function wireTheme() {
-  const btn = document.getElementById("theme-toggle");
-  const root = document.documentElement;
-  const apply = (t) => {
-    if (t === "dark") root.setAttribute("data-theme", "dark");
-    else root.removeAttribute("data-theme");
-    if (btn) { btn.textContent = t === "dark" ? "☀️" : "🌙"; btn.title = t === "dark" ? "切换到浅色" : "切换到深色"; }
-    window.__reRenderMermaid && window.__reRenderMermaid(); // theme-aware diagrams (no-op when none rendered)
-  };
-  let cur;
-  try { cur = localStorage.getItem("theme") || "light"; } catch (e) { cur = "light"; }
-  apply(cur);
-  if (btn) btn.addEventListener("click", () => {
-    cur = cur === "dark" ? "light" : "dark";
-    try { localStorage.setItem("theme", cur); } catch (e) {}
-    apply(cur);
-  });
+  document.addEventListener("mission-theme", () => window.__reRenderMermaid?.());
 }
 
 /* render any .mermaid diagrams inside a scope once mermaid.js is ready (it loads async).
@@ -242,7 +227,7 @@ async function wireBlog() {
   if (overviewCount) {
     const dispatches = posts.filter((p) => /^dispatch-\d+/.test(p.id || "")).length;
     const surveys = posts.length - dispatches;
-    overviewCount.textContent = `${dispatches} dispatches and ${surveys} ${surveys === 1 ? "survey" : "surveys"}`;
+    overviewCount.textContent = ` ${dispatches} 篇专题和 ${surveys} 篇综述`;
   }
   function blogMatches(p) {
     return !searchTerm || (p.title + " " + (p.subtitle || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(searchTerm);
@@ -268,7 +253,7 @@ async function wireBlog() {
     return m ? "D" + m[1] : "综述";
   };
   const newest = new Set(posts.slice(0, 3).map((p) => p.id)); // highlight the 3 latest posts
-  mapEl.innerHTML = '<summary>🗺️ 知识地图 — ' + posts.length + ' 篇的主题脉络与阅读路径</summary>'
+  mapEl.innerHTML = '<summary>知识地图 · ' + posts.length + ' 篇文章的主题与阅读路径</summary>'
     + '<div class="blog-map-diagram"><div class="mermaid"></div></div>'
     + '<div class="blog-map-chips">' + MAP_CLUSTERS.map(([name, ids]) =>
       '<div class="map-cluster"><span class="map-cluster-name">' + escapeHtml(name) + "</span>"
@@ -310,7 +295,7 @@ async function wireBlog() {
       <p>${escapeHtml(clampText(plainText(p.subtitle), 110))}</p>
       <div class="blog-card-foot">
         <div class="blog-card-tags">${(p.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
-        ${p.read ? `<a class="blog-card-read" href="${escapeAttr(p.read)}" title="独立精读页:逐节拆解与图解">📖 精读版 →</a>` : ""}
+        ${p.read ? `<a class="blog-card-read" href="${escapeAttr(p.read)}" title="独立精读页:逐节拆解与图解">精读版 →</a>` : ""}
       </div>
     </article>`).join("");
   }
@@ -340,13 +325,13 @@ async function wireBlog() {
         + (newer ? '<a class="prev" href="#blog/' + escapeAttr(newer.id) + '"><span class="pn-label">← 更新一篇</span><span class="pn-title">' + escapeHtml(newer.title) + "</span></a>" : "<span></span>")
         + (older ? '<a class="next" href="#blog/' + escapeAttr(older.id) + '"><span class="pn-label">更早一篇 →</span><span class="pn-title">' + escapeHtml(older.title) + "</span></a>" : "<span></span>")
         + "</div>";
-      const readLink = p.read ? '<a class="read-link" href="' + escapeAttr(p.read) + '" title="独立长文精读页:逐点拆解、对照与原图解析">📖 精读版</a>' : "";
-      post.innerHTML = '<div class="blog-topline"><a class="blog-back" href="#blog">← 所有 Dispatch</a>'
-        + '<span class="topline-right">' + readLink + '<button class="share-btn" data-share="' + escapeAttr(p.id) + '" title="复制分享链接(带专属预览卡)">🔗 分享</button>'
+      const readLink = p.read ? '<a class="read-link" href="' + escapeAttr(p.read) + '" title="独立长文精读页:逐点拆解、对照与原图解析">精读版</a>' : "";
+      post.innerHTML = '<div class="blog-topline"><a class="blog-back" href="#blog">← 研究通讯</a>'
+        + '<span class="topline-right">' + readLink + '<button class="share-btn" data-share="' + escapeAttr(p.id) + '" title="复制分享链接(带专属预览卡)">分享</button>'
         + '<span class="read-time">约 ' + mins + " 分钟读完</span></span></div>"
         + `<div class="prose blog-prose">${renderMarkdown(md)}</div>`
         + postNav
-        + `<a class="blog-back foot" href="#blog">← 所有 Dispatch</a>`;
+        + `<a class="blog-back foot" href="#blog">← 研究通讯</a>`;
       buildBlogLayout(post);
       if (id === "dispatch-50-agent-rsi" || id === "dispatch-51-hardware-aware-mobile-agents") {
         const prose = post.querySelector(".blog-prose");
@@ -647,14 +632,14 @@ function renderMarkdown(md) {
 function buildStats() {
   const grid = document.getElementById("stat-grid");
   const stats = [
-    { key: "rl", lbl: "RL papers & frameworks" },
-    { key: "ascend", lbl: "Ascend / NPU entries" },
-    { key: "modeling", lbl: "Modeling advances" },
-    { key: "agentic", lbl: "Agentic RL entries" },
-    { key: "ideas", lbl: "Project ideas" },
+    { key: "rl", lbl: "强化学习论文与框架" },
+    { key: "ascend", lbl: "昇腾与 NPU" },
+    { key: "modeling", lbl: "模型架构" },
+    { key: "agentic", lbl: "智能体研究" },
+    { key: "ideas", lbl: "研究选题" },
   ];
   grid.innerHTML = stats
-    .map((s) => `<div class="stat"><div class="num">${dataStatus[s.key] === "ready" ? store[s.key].length : "..."}</div><div class="lbl">${s.lbl}${dataStatus[s.key] === "error" ? " · 加载失败" : ""}</div></div>`)
+    .map((s) => `<a href="#${s.key}" class="stat"><div class="num">${dataStatus[s.key] === "ready" ? store[s.key].length : "..."}</div><div class="lbl">${s.lbl}${dataStatus[s.key] === "error" ? " · 加载失败" : ""}</div></a>`)
     .join("");
 }
 
@@ -692,20 +677,20 @@ function buildLedger() {
   const analysis = cnt((e) => e.analysis);
 
   const rows = [
-    { lbl: "Primary sources", c: prim, d: n, hint: `${n - prim} 来自媒体/二手`,
+    { lbl: "一手来源", c: prim, d: n, hint: `${n - prim} 来自媒体/二手`,
       tip: "信源来自一手/官方渠道(arXiv · HuggingFace · GitHub · 官方文档/厂商页)的占比。越高 = 越可溯源。" },
-    { lbl: "Confidence labelled", c: labelled, d: n, hint: `确证 ${confirmedN} · 二手 ${secN} · 自报 ${selfN}`,
+    { lbl: "可信度已标注", c: labelled, d: n, hint: `确证 ${confirmedN} · 二手 ${secN} · 自报 ${selfN}`,
       tip: "已标注信源可信度(确证 confirmed / 二手 secondary / 自报 self-reported)的条目占比。" },
-    { lbl: "Ascend readiness", c: mAsc, d: md, hint: `就绪 ${aReady} · 部分 ${aPartial} · 无 ${aNone} · 共 ${models.length} 张模型卡`,
+    { lbl: "昇腾适配已标注", c: mAsc, d: md, hint: `就绪 ${aReady} · 部分 ${aPartial} · 无 ${aNone} · 共 ${models.length} 张模型卡`,
       tip: "在『模型卡』里已给出昇腾就绪度判断(就绪/部分/无)的占比。只对模型类条目计——算法/框架论文不适用。" },
-    { lbl: "Deep analysis", c: analysis, d: n, hint: `${analysis}/${n} 带 ▸ 深析`,
+    { lbl: "深入分析", c: analysis, d: n, hint: `附技术解读`,
       tip: "带 ▸ 深度分析段落(创新 / 性能 / 对昇腾意义)的条目占比,而非仅一句话摘要。" },
   ];
   const bar = (p) => `<span class="ledger-bar"><span style="width:${p}%"></span></span>`;
   el.innerHTML = `
     <div class="ledger-head">
-      <h3>Data Quality Ledger</h3>
-      <span class="dim">${all.length} curated entries (RL · Ascend · Modeling) · 悬停看含义</span>
+      <h3>数据质量</h3>
+      <span class="dim">${all.length} 条资料 · 强化学习、昇腾与模型架构</span>
     </div>
     <div class="ledger-grid">
       ${rows.map((r) => {
@@ -754,28 +739,56 @@ function uniqueTags(key) {
   return [...tags].sort();
 }
 
-function buildFilterbars() {
-  document.querySelectorAll("[data-filterbar]").forEach((bar) => {
-    const key = bar.dataset.filterbar;
-    const tags = uniqueTags(key);
-    bar.innerHTML =
-      `<span class="chip ${activeFilters[key].size === 0 ? "active" : ""}" data-tag="__all">All</span>` +
-      tags.map((t) => `<span class="chip" data-tag="${escapeAttr(t)}">${escapeHtml(t)}</span>`).join("");
-    bar.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const tag = chip.dataset.tag;
-        if (tag === "__all") {
-          activeFilters[key].clear();
-        } else {
-          activeFilters[key].has(tag) ? activeFilters[key].delete(tag) : activeFilters[key].add(tag);
-        }
-        bar.querySelectorAll(".chip").forEach((c) => {
-          if (c.dataset.tag === "__all") c.classList.toggle("active", activeFilters[key].size === 0);
-          else c.classList.toggle("active", activeFilters[key].has(c.dataset.tag));
-        });
-        renderPanel(key);
+function buildFilterbars(){
+  document.querySelectorAll('[data-filterbar]').forEach(bar=>{
+    const key=bar.dataset.filterbar;
+    const selected=activeFilters[key];
+    const counts=new Map();
+    for(const item of store[key]||[]){
+      for(const tag of new Set([item.category,...(item.tags||[])])){
+        if(tag) counts.set(tag,(counts.get(tag)||0)+1);
+      }
+    }
+    const tags=uniqueTags(key).sort((a,b)=>(counts.get(b)||0)-(counts.get(a)||0));
+    const pinned=new Set(tags.slice(0,7));
+    const open=bar.dataset.open==='true';
+    const chip=(tag,label,active)=>`<button type="button" class="chip${active?' active':''}" data-tag="${escapeAttr(tag)}" aria-pressed="${active}">${escapeHtml(label)}</button>`;
+    bar.innerHTML=chip('__all','全部',!selected.size)+tags.map(tag=>chip(tag,tag,selected.has(tag))).join('')+
+      (tags.length>pinned.size?'<button type="button" class="tag-expander"></button>':'');
+    const extra=bar.querySelector('.tag-expander');
+    function refresh(expanded){
+      bar.dataset.open=String(expanded);
+      let hidden=0;
+      bar.querySelectorAll('[data-tag]').forEach(el=>{
+        const tag=el.dataset.tag;
+        const active=tag==='__all'?!selected.size:selected.has(tag);
+        el.classList.toggle('active',active);
+        el.setAttribute('aria-pressed',String(active));
+        el.hidden=!expanded&&tag!=='__all'&&!active&&!pinned.has(tag);
+        if(el.hidden) hidden++;
       });
-    });
+      if(extra){
+        extra.hidden=!expanded&&!hidden;
+        extra.setAttribute('aria-expanded',String(expanded));
+        extra.textContent=expanded?'收起标签 ↑':`更多标签 +${hidden}`;
+      }
+    }
+    refresh(open);
+    bar.onclick=e=>{
+      if(e.target===extra){
+        refresh(bar.dataset.open!=='true');
+        if(bar.getBoundingClientRect().top<0) bar.scrollIntoView({block:'start'});
+        return;
+      }
+      const tag=e.target.closest('[data-tag]')?.dataset.tag;
+      if(!tag) return;
+      if(tag==='__all') selected.clear();
+      else if(selected.has(tag)) selected.delete(tag);
+      else selected.add(tag);
+      refresh(bar.dataset.open==='true');
+      renderPanel(key);
+      updateTabCounts();
+    };
   });
 }
 
@@ -812,10 +825,10 @@ function renderPanel(key) {
   if (key === "ideas") return renderIdeas();
   const items = (store[key] || []).filter((e) => matchesFilter(key, e));
   if (items.length === 0) {
-    container.innerHTML = `<div class="empty">No entries match. ${store[key] && store[key].length ? "Adjust filters/search." : "Data not loaded yet."}</div>`;
+    container.innerHTML = `<div class="empty">${store[key] && store[key].length ? "未找到匹配项，试试更换关键词或筛选条件。" : "尚未加载数据。"}</div>`;
     return;
   }
-  const count = `<div class="result-count">${items.length} of ${store[key].length} shown${searchTerm ? ` · “${escapeHtml(searchTerm)}”` : ""}</div>`;
+  const count = `<div class="result-count">显示 ${items.length} / ${store[key].length} 条${searchTerm ? ` · “${escapeHtml(searchTerm)}”` : ""}</div>`;
   if (key === "live") {
     container.innerHTML = count + items.map((e) => cardHTML(e, key)).join("");
     return;
@@ -866,10 +879,10 @@ function cardHTML(e, key) {
     ${e.summary ? `<p class="summary">${hl(e.summary)}</p>` : ""}
     <div class="tags">${tags}</div>
     <div class="card-actions">
-      ${e.url ? `<a class="link" href="${escapeAttr(e.url)}" target="_blank" rel="noopener">Open source ↗</a>` : "<span></span>"}
+      ${e.url ? `<a class="link" href="${escapeAttr(e.url)}" target="_blank" rel="noopener">查看来源 ↗</a>` : "<span></span>"}
       <span class="card-act-right">
-        ${analyzed ? `<span class="saved-badge" title="Analysis available">★ analyzed</span>` : ""}
-        <button class="analyze-btn" data-entry="${escapeAttr(slim)}">${analyzed ? "✨ Analysis" : "✨ Analyze"}</button>
+        ${analyzed ? `<span class="saved-badge" title="Analysis available">已分析</span>` : ""}
+        <button class="analyze-btn" data-entry="${escapeAttr(slim)}">${analyzed ? "查看分析" : "分析"}</button>
       </span>
     </div>
   </article>`;
@@ -947,7 +960,7 @@ function ideaHTML(e) {
 
 /* ---------- tabs / search ---------- */
 function activateTab(name, push) {
-  const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+  const tab = [...document.querySelectorAll(".tab")].find(t=>t.dataset.tab===name);
   const panel = document.getElementById(name);
   if (!tab || !panel) return;
   document.querySelectorAll(".tab").forEach((t) => {
@@ -962,11 +975,15 @@ function activateTab(name, push) {
     p.classList.toggle("active", on);
     if (on) p.removeAttribute("hidden"); else p.setAttribute("hidden", "");
   });
-  if (push && location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+  if (push && location.hash.slice(1) !== name) {
+    if(name==="blog") location.hash=name;
+    else history.replaceState(null, "", "#" + name);
+    window.scrollTo({top:0,behavior:"instant"});
+  }
 }
 
 function wireTabs() {
-  const tabs = [...document.querySelectorAll(".tab")];
+  const tabs = [...document.querySelectorAll(".tab:not([hidden])")];
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => activateTab(tab.dataset.tab, true));
   });
@@ -992,12 +1009,13 @@ function wireTabs() {
     if (location.hash === "#blog/dispatch-48-november-brief") history.replaceState(null, "", "#timeline");
     const name = location.hash.slice(1).split("/")[0];
     if (name && document.getElementById(name)) activateTab(name, false);
+    else if (!name) activateTab("overview", false);
   };
   window.addEventListener("hashchange", fromHash);
   fromHash();
   // number keys 1..9 jump to tabs (when not typing in a field)
   document.addEventListener("keydown", (e) => {
-    if (!/^[1-9]$/.test(e.key)) return;
+    if (!/^[1-9]$/.test(e.key) || document.querySelector("dialog[open]")) return;
     const el = document.activeElement;
     if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
     if (tabs[+e.key - 1]) tabs[+e.key - 1].click();
@@ -1064,7 +1082,7 @@ function wireSearch() {
     updateTabCounts();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement !== box) { e.preventDefault(); box.focus(); }
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input,textarea,[contenteditable],dialog,.analyst-panel")) { e.preventDefault(); box.focus(); }
     if (e.key === "Escape" && document.activeElement === box && box.value) {
       box.value = ""; searchTerm = "";
       ["rl", "ascend", "modeling", "agentic", "ideas", "live"].forEach(renderPanel);
@@ -1495,13 +1513,9 @@ function svgLineChart(series, title) {
 
 /* ---------- utils ---------- */
 function setLastUpdated() {
-  let stamp = null;
-  for (const k of ["rl", "ascend", "modeling"]) {
-    const p = store[k + "_meta"];
-    if (p && p.updated) stamp = p.updated;
-  }
+  const latest = Object.values(storeUpdated).filter(Boolean).sort().at(-1);
   document.getElementById("last-updated").textContent =
-    "Curated content snapshot · refresh Live Papers for the newest arXiv entries.";
+    latest ? "最近更新 · " + latest : "Mission 44 · 研究库";
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

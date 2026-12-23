@@ -38,6 +38,19 @@ test('weather sample fraction includes the threshold and is monotone',()=>{
   for(let t=5;t<50;t++)assert(math.exceedance(t).hits>=math.exceedance(t+1).hits);
 });
 
+test('all articles share the site header, navigation and one theme control',()=>{
+  const articles=JSON.parse(read('data/blog.json')).posts.filter(p=>p.read);
+  for (const path of ['index.html','research.html','m87.html','sandboxes.html','weather.html',...articles.map(p=>p.read)]){
+    const html=read(path);
+    const prefix=path.startsWith('reads/')?'../':'';
+    assert(html.includes('href="'+prefix+'css/site.css'),path);
+    assert(html.includes('src="'+prefix+'js/frontier.js'),path);
+    assert(html.includes('class="wrap site-bar"'),path);
+    assert.equal(html.match(/id="theme-toggle"/g)?.length,1,path);
+    assert(!html.includes('fonts.googleapis.com'),path);
+  }
+});
+
 test('public dashboard links still resolve and lab sources exist',()=>{
   const route=read('index.html').split('<script>')[1].split('</script>')[0];
   const sections=[...read('research.html').matchAll(/data-tab="([^"]+)"/g)].map(m=>m[1]);

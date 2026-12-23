@@ -23,7 +23,7 @@ for (const f of files) {
 
   if (!ids.has(id)) err("file name is not a post id in data/blog.json");
   if (!/^<!DOCTYPE html>/i.test(html.trim())) err("missing <!DOCTYPE html>");
-  if (!/<link rel="stylesheet" href="read.css">/.test(html)) err("must link read.css");
+  if (!/<link rel="stylesheet" href="read\.css(?:\?v=[\w.-]+)?">/.test(html)) err("must link read.css");
   if (/<style[\s>]/i.test(html)) err("inline <style> not allowed");
   if (/\{\{[A-Za-z_0-9]+\}\}/.test(html)) err("template placeholder left in page");
   if (/<(img|script|link)[^>]+(src|href)="https?:\/\/(?!lloo099\.github\.io)/i.test(html)) err("external resource (img/script/link) not allowed");
@@ -40,7 +40,8 @@ for (const f of files) {
   for (const t of tocids) if (!h2ids.includes(t)) err(`toc links to missing section #${t}`);
   for (const h of h2ids) if (!tocids.includes(h)) warn(`section #${h} not in toc`);
 
-  const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+  const imgs = [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]).filter(src=>src !== "../assets/frontier/mark.svg");
+  if (!html.includes('../assets/frontier/mark.svg') || !html.includes('../js/frontier.js') || !html.includes('../css/site.css')) err("missing shared site header assets");
   if (imgs.length < 3) warn(`only ${imgs.length} figure(s) (guideline: at least 3)`);
   for (const src of imgs) {
     if (!src.startsWith(`img/${id}/`)) err(`image outside img/${id}/: ${src}`);

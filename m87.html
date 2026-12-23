@@ -11,14 +11,16 @@
   <meta property="og:image" content="https://lloo099.github.io/mission44/assets/frontier/bh.webp">
   <meta name="theme-color" content="#0c0d0f">
   <link rel="icon" href="assets/frontier/mark.svg">
-  <link rel="stylesheet" href="css/frontier.css">
-  <link rel="stylesheet" href="css/labs.css">
-  <script defer src="js/frontier.js"></script>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="css/site.css?v=20261223-m44.2">
+  <script defer src="js/frontier.js?v=20261223-m44.2"></script>
+  <link rel="stylesheet" href="css/frontier.css?v=20261223-m44.2">
+  <link rel="stylesheet" href="css/labs.css?v=20261223-m44.2">
   <script defer src="js/experiments.js"></script>
   <script defer src="js/labs.js"></script>
 </head>
 <body data-page="m87">
-  <header class="mast"><div class="wrap bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a></div></header>
+  <header class="mast"><div class="wrap site-bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
   <main class="lab wrap">
     <div class="lab-nav"><a href="index.html#labs"><i data-icon="back"></i> 互动实验室</a></div>
     <div class="lead">

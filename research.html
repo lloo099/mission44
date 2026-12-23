@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RL-on-NPU Research Dashboard · Ascend &amp; LLMs</title>
+  <title>研究库 · Mission 44 前沿科学</title>
   <meta name="description" content="A live research dashboard tracking RL training for LLMs, the Ascend/NPU ecosystem, LLM modeling advances, and concrete project ideas." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310141c'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%236aa6ff'%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
-  <meta property="og:title" content="RL-on-NPU Research Dashboard" />
+  <link rel="icon" href="assets/frontier/mark.svg">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="css/site.css?v=20261223-m44.2">
+  <script defer src="js/frontier.js?v=20261223-m44.2"></script>
+  <meta property="og:title" content="研究库 · Mission 44 前沿科学" />
   <meta property="og:description" content="RL for LLMs × Huawei Ascend/NPU × LLM modeling — papers, frameworks, hardware, 2026 model comparisons, and an interactive Da Vinci NPU architecture demo." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://lloo099.github.io/mission44/research.html" />
-  <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og.png" />
+  <meta property="og:image" content="https://lloo099.github.io/mission44/assets/frontier/chip.webp" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://lloo099.github.io/mission44/assets/og.png" />
+  <meta name="twitter:image" content="https://lloo099.github.io/mission44/assets/frontier/chip.webp" />
   <script>
-    try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}
     window.__dashboardLoadError = function (error) {
       var status = document.getElementById('data-load-status');
       var message = document.getElementById('data-load-message');
@@ -32,54 +34,38 @@
       if (!window.mermaid) return false;
       var dark = document.documentElement.getAttribute("data-theme") === "dark";
       window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict",
-        theme: dark ? "dark" : "neutral", fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" });
+        theme: dark ? "dark" : "neutral", fontFamily: "Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" });
       return true;
     };
     window.addEventListener("DOMContentLoaded", function () { window.__initMermaid(); });
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- fonts load async (media swap trick): if the CDN is slow/blocked (e.g. mainland China),
-       the page renders immediately with system fonts instead of stalling -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700&display=swap"
-    media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700&display=swap" /></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=20261211-sandbox" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-m44.2">
   <script defer src="js/vendor/mermaid.min.js?v=20260907e"
     onload="window.__initMermaid && window.__initMermaid(); document.dispatchEvent(new CustomEvent('mermaid-ready'));"
     onerror="window.__mermaidFailed = true; document.dispatchEvent(new CustomEvent('mermaid-failed'));"></script>
 </head>
-<body>
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <header class="topbar">
-    <div class="brand">
-      <a href="./index.html" class="ghost-btn" style="white-space: nowrap" aria-label="返回 Mission 44 前沿科学首页">← Mission 44</a>
-      <div>
-        <h1>RL&nbsp;on&nbsp;NPU <span class="dim">/ Research Dashboard</span></h1>
-        <p class="tagline">Reinforcement learning for LLMs on Ascend-class accelerators — papers, frameworks, hardware, and project ideas.</p>
-      </div>
+<body data-page="research">
+  <header class="mast"><div class="wrap site-bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+  <div class="research-top">
+    <div class="research-row">
+      <h1>研究库 <span>RL on NPU</span></h1>
+      <label class="research-search"><i data-icon="find"></i><input id="search" type="search" placeholder="筛选论文、模型、文章与选题" aria-label="搜索研究库"><kbd>/</kbd></label>
     </div>
-    <div class="topbar-actions">
-      <input id="search" type="search" placeholder="Search papers, frameworks, ideas…  (press /)" aria-label="Search" />
-      <button id="theme-toggle" class="ghost-btn" aria-label="切换深/浅色主题" title="切换深/浅色主题">🌙</button>
-      <a class="ghost-btn" href="https://github.com/lloo099/mission44" target="_blank" rel="noopener">Repo ↗</a>
-    </div>
-  </header>
-
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard sections">
-    <button class="tab active" data-tab="overview" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" tabindex="0">Overview</button>
-    <button class="tab" data-tab="rl" role="tab" id="tab-rl" aria-controls="rl" aria-selected="false" tabindex="-1">RL for LLMs</button>
-    <button class="tab" data-tab="agentic" role="tab" id="tab-agentic" aria-controls="agentic" aria-selected="false" tabindex="-1">Agentic RL</button>
-    <button class="tab" data-tab="ascend" role="tab" id="tab-ascend" aria-controls="ascend" aria-selected="false" tabindex="-1">Ascend / NPU</button>
-    <button class="tab" data-tab="modeling" role="tab" id="tab-modeling" aria-controls="modeling" aria-selected="false" tabindex="-1">LLM Modeling</button>
-    <button class="tab" data-tab="live" role="tab" id="tab-live" aria-controls="live" aria-selected="false" tabindex="-1">Live Papers</button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="研究库栏目">
+    <button class="tab active" data-tab="overview" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" tabindex="0">总览</button>
+    <button class="tab" data-tab="rl" role="tab" id="tab-rl" aria-controls="rl" aria-selected="false" tabindex="-1">强化学习</button>
+    <button class="tab" data-tab="agentic" role="tab" id="tab-agentic" aria-controls="agentic" aria-selected="false" tabindex="-1">智能体</button>
+    <button class="tab" data-tab="ascend" role="tab" id="tab-ascend" aria-controls="ascend" aria-selected="false" tabindex="-1">昇腾 NPU</button>
+    <button class="tab" data-tab="modeling" role="tab" id="tab-modeling" aria-controls="modeling" aria-selected="false" tabindex="-1">模型架构</button>
+    <button class="tab" data-tab="live" role="tab" id="tab-live" aria-controls="live" aria-selected="false" tabindex="-1">论文追踪</button>
     <!-- Training Curves tab hidden while data/curves.json has no real runs; direct link #training still works -->
-    <button class="tab" data-tab="training" role="tab" id="tab-training" aria-controls="training" aria-selected="false" tabindex="-1" hidden>Training Curves</button>
-    <button class="tab" data-tab="arch" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" tabindex="-1">NPU 架构</button>
+    <button class="tab" data-tab="training" role="tab" id="tab-training" aria-controls="training" aria-selected="false" tabindex="-1" hidden>训练曲线</button>
+    <button class="tab" data-tab="arch" role="tab" id="tab-arch" aria-controls="arch" aria-selected="false" tabindex="-1">架构演示</button>
     <button class="tab" data-tab="timeline" role="tab" id="tab-timeline" aria-controls="timeline" aria-selected="false" tabindex="-1">时间线</button>
-    <button class="tab" data-tab="blog" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" tabindex="-1">Blog</button>
-    <button class="tab" data-tab="ideas" role="tab" id="tab-ideas" aria-controls="ideas" aria-selected="false" tabindex="-1">Project Ideas</button>
+    <button class="tab" data-tab="blog" role="tab" id="tab-blog" aria-controls="blog" aria-selected="false" tabindex="-1">研究通讯</button>
+    <button class="tab" data-tab="ideas" role="tab" id="tab-ideas" aria-controls="ideas" aria-selected="false" tabindex="-1">研究选题</button>
   </nav>
+  </div>
 
   <main id="main">
     <aside id="data-load-status" class="data-load-status" aria-label="数据加载状态">
@@ -91,35 +77,21 @@
     <!-- Overview -->
     <section class="panel active" id="overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
       <div class="hero">
-        <h2>Where reinforcement learning meets domestic AI silicon</h2>
-        <p>
-          This dashboard tracks four converging fronts: (1) <strong>RL post-training</strong> for reasoning
-          and agentic LLMs (GRPO, RLVR, agent harnesses and evaluation methodology), (2) the maturing
-          <strong>Huawei Ascend / NPU</strong> software–hardware stack, (3) <strong>LLM modeling</strong> advances
-          — attention routes, native multimodality, low-bit training — that matter on memory-constrained
-          accelerators, and (4) the <strong>open-model ecosystem</strong> from fully-open (OLMo) to weights-only.
-          <span id="overview-dispatch-count">The Dispatch series and survey</span> connect the dots; start from the 知识地图 in the Blog tab.
-        </p>
+        <div class="feature-label">研究专题</div>
+        <h2>在昇腾上训练大模型</h2>
+        <p>从强化学习算法到芯片架构，追踪一次训练中算力和时间都花在了哪里。</p>
+        <div class="feature-actions"><a href="#arch">探索 NPU 架构 <i data-icon="arrow"></i></a><a href="#ideas">查看研究选题 <i data-icon="out"></i></a></div>
       </div>
       <div class="stat-grid" id="stat-grid"><!-- filled by JS --></div>
       <section class="ledger" id="data-ledger" aria-label="Data quality ledger"><!-- filled by JS --></section>
       <div class="overview-cols">
         <div class="ov-card">
-          <h3>How to use this</h3>
-          <ol>
-            <li>Skim each domain tab to map the landscape; the Blog tab's 知识地图 shows how all dispatches connect.</li>
-            <li>Use tag filters + search to find adjacent work.</li>
-            <li>Open <strong>Project Ideas</strong> for synthesized, feasibility-rated directions.</li>
-            <li>Refresh <strong>Live Papers</strong> with the included script to stay current.</li>
-          </ol>
+          <h3>从哪里开始</h3>
+          <p><a href="#blog">研究通讯</a> 收录了<span id="overview-dispatch-count">专题文章与综述</span>。从知识地图找到感兴趣的技术，再到 <a href="#live">论文追踪</a> 查看近期工作。</p>
         </div>
         <div class="ov-card">
-          <h3>The core thesis</h3>
-          <p>
-            RL post-training is now the dominant lever for frontier capability, but almost all tooling assumes CUDA.
-            Ascend NPUs offer abundant, increasingly available compute with a maturing stack (CANN, MindSpeed,
-            vLLM-Ascend). The open opportunity is making efficient RL training <em>actually work and scale</em> on NPUs.
-          </p>
+          <h3>怎样挑选课题</h3>
+          <p>查看 <a href="#ascend">昇腾适配情况</a>，对照 <a href="#ideas">研究选题</a> 的创新性、难度和预期影响，找到能验证设想的最小实验。</p>
         </div>
       </div>
       <div class="compare-wrap" id="compare-wrap"><p role="status">模型对比数据加载中...</p></div>
@@ -128,8 +100,8 @@
     <!-- Domain panels: populated from data/*.json -->
     <section class="panel" id="rl" role="tabpanel" aria-labelledby="tab-rl" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>RL for LLMs</h2>
-        <p class="panel-sub">Post-training algorithms, reasoning models, and training frameworks.</p>
+        <h2>大模型强化学习</h2>
+        <p class="panel-sub">从推理模型和后训练算法，到实际运行它们的训练框架。</p>
         <div class="filterbar" data-filterbar="rl"></div>
       </div>
       <div class="cards" data-cards="rl"></div>
@@ -138,7 +110,7 @@
     <!-- Agentic RL: industry + academic frontier tracking -->
     <section class="panel" id="agentic" role="tabpanel" aria-labelledby="tab-agentic" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>Agentic RL · 前沿追踪</h2>
+        <h2>智能体强化学习</h2>
         <p class="panel-sub">跟踪智能体训练、环境与评测的近期进展。入门可读 <a class="link" href="#blog/dispatch-08-agentic-rl">Dispatch 08</a>。</p>
       </div>
       <details id="agentic-trends" class="agentic-trends"></details>
@@ -148,8 +120,8 @@
 
     <section class="panel" id="ascend" role="tabpanel" aria-labelledby="tab-ascend" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>Ascend / NPU Ecosystem</h2>
-        <p class="panel-sub">Hardware, CANN software stack, training &amp; inference frameworks, RL-on-Ascend status.</p>
+        <h2>昇腾与 NPU 生态</h2>
+        <p class="panel-sub">关注芯片、CANN 软件栈、训练和推理框架在昇腾上的适配进展。</p>
         <div class="filterbar" data-filterbar="ascend"></div>
       </div>
       <div class="cards" data-cards="ascend"></div>
@@ -157,8 +129,8 @@
 
     <section class="panel" id="modeling" role="tabpanel" aria-labelledby="tab-modeling" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>LLM Modeling &amp; Architecture</h2>
-        <p class="panel-sub">MoE, attention, long context, and low-precision training that matter on NPUs.</p>
+        <h2>大模型架构</h2>
+        <p class="panel-sub">面向 NPU 的混合专家、注意力机制、长上下文与低精度训练。</p>
         <div class="filterbar" data-filterbar="modeling"></div>
       </div>
       <div class="cards" data-cards="modeling"></div>
@@ -167,16 +139,12 @@
     <!-- Live papers -->
     <section class="panel" id="live" role="tabpanel" aria-labelledby="tab-live" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>Live Papers</h2>
-        <p class="panel-sub">
-          Curated highlights + latest arXiv hits for RL + LLM + NPU queries. Loaded from <code>data/feed.json</code>,
-          which a daily GitHub Action keeps fresh. <strong>Reload latest data</strong> pulls the newest committed feed;
-          <strong>Run refresh on GitHub</strong> triggers a fresh fetch now.
-        </p>
+        <h2>论文追踪</h2>
+        <p class="panel-sub">编辑精选与 arXiv 论文，关注强化学习、大模型和 NPU。可重新载入站内数据，或直接查询 arXiv。</p>
         <div class="live-controls">
-          <button id="live-reload" class="ghost-btn">↻ Reload latest data</button>
-          <a id="live-dispatch" class="ghost-btn" href="https://github.com/lloo099/mission44/actions/workflows/refresh-feed.yml" target="_blank" rel="noopener">⟳ Run refresh on GitHub ↗</a>
-          <button id="live-refresh" class="ghost-btn">Try direct arXiv</button>
+          <button id="live-reload" class="ghost-btn">重新载入</button>
+          <a id="live-dispatch" class="ghost-btn" href="https://github.com/lloo099/mission44/actions/workflows/refresh-feed.yml" target="_blank" rel="noopener">在 GitHub 刷新 ↗ ↗</a>
+          <button id="live-refresh" class="ghost-btn">查询 arXiv</button>
           <span id="live-status" class="dim"></span>
         </div>
       </div>
@@ -299,8 +267,8 @@
     <!-- Blog / Dispatch (rendered markdown) -->
     <section class="panel" id="blog" role="tabpanel" aria-labelledby="tab-blog" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>NPU Frontier Dispatch</h2>
-        <p class="panel-sub">每隔一段时间的横向总结:把新出的模型/论文放进统一对比,只问一件事——它对"在昇腾 NPU 上做高效 RL"意味着什么。研究博客式排版,灵感来自 <a class="link" href="https://unipat.ai/blog" target="_blank" rel="noopener">unipat.ai/blog</a>。</p>
+        <h2>研究通讯</h2>
+        <p class="panel-sub">从知识地图找到相关专题，或打开精读版查看图解、实验与论文证据。</p>
       </div>
       <div id="blog-index" class="blog-index"><div class="empty">Loading…</div></div>
       <article id="blog-post" class="blog-post" hidden></article>
@@ -309,8 +277,8 @@
     <!-- Ideas -->
     <section class="panel" id="ideas" role="tabpanel" aria-labelledby="tab-ideas" tabindex="0" hidden>
       <div class="panel-head">
-        <h2>Project Ideas</h2>
-        <p class="panel-sub">Synthesized directions for RL-on-NPU work, rated by impact, difficulty, and novelty.</p>
+        <h2>研究选题</h2>
+        <p class="panel-sub">在 NPU 上开展强化学习研究，从预期影响、实现难度和创新性三个维度比较选题。</p>
         <div class="filterbar" data-filterbar="ideas"></div>
       </div>
       <div class="ideas-grid" data-cards="ideas"></div>
@@ -319,11 +287,10 @@
 
   <footer class="footer">
     <span id="last-updated" class="dim"></span>
-    <span class="dim">Built as a research aid · data is hand-curated + script-refreshable · verify primary sources before citing.</span>
+    <span class="dim">引用时请核对原始资料。 &nbsp; <a href="https://github.com/lloo099/mission44" target="_blank" rel="noopener">GitHub ↗</a></span>
   </footer>
 
-  <script async src="js/app.js?v=20261223-d52" onerror="window.__dashboardLoadError()"></script>
-  <script async src="js/bg.js?v=20260907e"></script>
+  <script async src="js/app.js?v=20261223-m44.2" onerror="window.__dashboardLoadError()"></script>
   <script async src="js/analyst.js?v=20260907e"></script>
   <script async src="js/arch-demo.js?v=20260907e" onload="window.wireArch && window.wireArch()"></script>
 </body>

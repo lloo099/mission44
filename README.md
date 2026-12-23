@@ -10,6 +10,8 @@
 
 运行 `node --test scripts/test-*.mjs` 可检查实验计算、旧链接和研究库功能。
 
+导航与配色由 `css/site.css` 和 `js/frontier.js` 统一管理，深浅色偏好随浏览器保存。`css/styles.css` 管理研究库，`reads/read.css` 管理独立精读页。
+
 ## RL-on-NPU Research Dashboard
 
 
@@ -21,7 +23,7 @@ four fast-moving fronts, so you can pick a concrete project to work on:
 3. **LLM modeling advances** — MoE, attention routes (sparse / linear / hybrid), native multimodality, long context, low-bit training.
 4. **The open-model ecosystem** — from fully-open (OLMo model flow) to weights-only releases, with provenance discipline throughout.
 
-Content: **40 in-depth dispatches + an architecture survey** (Blog tab, connected by an
+Content: **51 in-depth dispatches + an architecture survey** (Blog tab, connected by an
 interactive 知识地图 / knowledge map), **250+ curated data cards** across four domain tabs,
 a synthesized **Project Ideas** section with impact / difficulty / novelty ratings, a **Live
 Papers** feed pulled daily from arXiv, and per-post **share snapshot pages** (`p/<id>.html`)

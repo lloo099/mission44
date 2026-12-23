@@ -12,21 +12,25 @@
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-50-agent-rsi.html">
 <meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-50-agent-rsi.png">
 <meta name="twitter:card" content="summary_large_image">
-<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="read.css">
+<link rel="icon" href="../assets/frontier/mark.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <link rel="stylesheet" href="../css/site.css?v=20261223-m44.2">
+  <script defer src="../js/frontier.js?v=20261223-m44.2"></script>
+<link rel="stylesheet" href="read.css?v=20261223-m44.2">
 <script type="module">
   import { mountDiagrams } from "../js/dispatch-50.mjs";
   mountDiagrams(document.querySelector("main"));
 </script>
 </head>
-<body>
-<div class="wrap">
+<body data-page="reader">
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+
+<div class="reading-page">
 <div class="readbar">
-  <a class="brand" href="../index.html">RL on NPU · Research Dashboard</a>
-  <a href="../index.html#blog/dispatch-50-agent-rsi">看板内阅读原文</a>
+  <a class="brand" href="../research.html#blog">← 研究通讯</a>
+  <a href="../index.html#blog/dispatch-50-agent-rsi">原文版</a>
   <a href="../docs/blog/dispatch-50-agent-rsi.md">Markdown 源</a>
   <span class="spacer"></span>
-  <button id="theme-toggle" type="button" aria-label="切换深浅色主题">切换深浅色</button>
 </div>
 <header class="masthead">
   <div class="kicker">NPU Frontier Dispatch 50 · 精读版 · 2026-12-14 · 12 月 15 日更新</div>
@@ -191,8 +195,6 @@ narrowOutline.addEventListener('change', setOutline);
 </main>
 <footer>公开资料核对至 2026 年 12 月 15 日。交互图为本站算例和技术展望。厂商披露未经本站独立复现；图 2 数据据 DeepSeek-V3.2 表 5 重绘；图 1 为机制示意，图 3 为假设案例。Armil 与 Mini-Frontier-Lab 原图仅裁去图外页面内容并转为 PNG，分别依原图下方标注的 CC BY 4.0 和 CC BY-SA 4.0 许可转载。</footer>
 </div>
-<script>
-(function(){const root=document.documentElement;document.getElementById('theme-toggle').addEventListener('click',function(){const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme);}catch(e){}});})();
-</script>
+
 </body>
 </html>
