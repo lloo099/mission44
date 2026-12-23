@@ -1,355 +1,364 @@
-/* Interactive Ascend Da Vinci AI-Core architecture animation — vanilla JS + SVG.
-   Two views: "AI Core" (animated matmul datapath) and "Chip / Supernode".
-   Exposes window.wireArch(); called from app.js init(). */
-(function () {
-  const NS = "http://www.w3.org/2000/svg";
-  const REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-  /* ---------- AI Core diagram (the animated one) ---------- */
-  const node = (id, x, y, w, h, lines, cls) =>
-    `<g class="arch-node ${cls || ""}" id="n-${id}">
-       <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/>
-       ${lines.map((t, i) => `<text x="${x + w / 2}" y="${y + h / 2 + (i - (lines.length - 1) / 2) * 15 + 4}" text-anchor="middle">${t}</text>`).join("")}
-     </g>`;
-
-  const edge = (id, d, cls) => `<path class="arch-edge ${cls || ""}" id="${id}" d="${d}" marker-end="url(#arch-arrow)"/>`;
-  const elabel = (x, y, t) => `<text class="arch-elabel" x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
-
-  const CORE_SVG = `
-  <svg id="arch-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ascend Da Vinci AI Core datapath">
-    <defs>
-      <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
-      </marker>
-    </defs>
-
-    <!-- core boundary -->
-    <rect class="arch-core" x="150" y="42" width="830" height="528" rx="16"/>
-    <text class="arch-core-label" x="165" y="64">AI Core · Da Vinci</text>
-    <text class="arch-offchip" x="69" y="185" text-anchor="middle">片外 / off-chip</text>
-
-    <!-- edges (drawn first, under nodes) -->
-    ${edge("e-hbm-l1", "M114,300 L188,305")}
-    ${edge("e-l1-l0a", "M312,288 L393,236")}
-    ${edge("e-l1-l0b", "M312,330 L393,366")}
-    ${edge("e-l0a-cube", "M492,236 L558,278")}
-    ${edge("e-l0b-cube", "M492,366 L558,344")}
-    ${edge("e-cube-l0c", "M712,310 L773,305")}
-    ${edge("e-l0c-ub", "M828,362 C 828,420 760,432 718,436")}
-    ${edge("e-ub-vec", "M727,476 L773,476")}
-    ${edge("e-ub-hbm", "M548,512 C 330,566 175,540 114,402")}
-    ${edge("e-ctrl-mte2", "M455,120 C 300,165 180,205 150,292", "arch-ctrl")}
-    ${edge("e-ctrl-cube", "M560,120 C 625,165 636,205 636,233", "arch-ctrl")}
-    ${edge("e-ctrl-vec", "M600,120 C 825,150 832,300 832,433", "arch-ctrl")}
-
-    <!-- edge labels -->
-    ${elabel(150, 285, "MTE2")}
-    ${elabel(360, 300, "MTE1")}
-    ${elabel(300, 470, "MTE3 写回")}
-
-    <!-- nodes -->
-    ${node("hbm", 24, 200, 90, 200, ["HBM", "全局内存"], "mem off")}
-    ${node("scalar", 405, 72, 210, 48, ["Scalar 单元", "控制 / 微 CPU"], "ctrl")}
-    ${node("l1", 188, 250, 124, 110, ["L1 Buffer", "片上缓存"], "mem")}
-    ${node("l0a", 393, 206, 99, 60, ["L0A", "左矩阵"], "mem")}
-    ${node("l0b", 393, 336, 99, 60, ["L0B", "右矩阵"], "mem")}
-    ${node("cube", 558, 235, 154, 150, ["Cube 矩阵单元", "16×16×16 MAC", "4096 FP16 / 拍"], "compute")}
-    ${node("l0c", 773, 250, 112, 110, ["L0C", "累加器"], "mem")}
-    ${node("ub", 545, 436, 182, 80, ["Unified Buffer", "(UB)"], "mem")}
-    ${node("vector", 773, 436, 112, 80, ["Vector 单元", "逐元素"], "compute")}
-
-    <g id="arch-packets"></g>
-  </svg>`;
-
-  /* ---------- Chip / supernode diagram (ambient) ---------- */
-  function chipSVG() {
-    let cores = "";
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
-      const x = 120 + c * 70, y = 110 + r * 70;
-      cores += `<rect class="chip-core" x="${x}" y="${y}" width="52" height="52" rx="6" style="animation-delay:${(r * 6 + c) * 0.12}s"/>`;
+/* Independent of the dashboard feeds. Load the diagrams and catalogue only on the architecture tab. */
+(() => {
+  const $=s=>document.querySelector(s);
+  const app=$('#arch'),body=$('#arch-body'),atlas=$('#chip-atlas');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const icons={
+    prev:'<path d="M6 5v14M19 5 9 12l10 7z"/>',next:'<path d="M18 5v14M5 5l10 7-10 7z"/>',
+    play:'<path fill="currentColor" d="M6 4v16l13-8Z"/>',pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+    full:'<path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/>',
+    close:'<path d="M5 5l14 14M19 5 5 19"/>',out:'<path d="M6 18 18 6M7 6h11v11"/>',
+    down:'<path d="m5 9 7 7 7-7"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/>',
+    link:'<path d="m9 15 6-6M8 10l-3 3a4.2 4.2 0 0 0 6 6l3-3M16 14l3-3a4.2 4.2 0 0 0-6-6l-3 3"/>'
+  };
+  const icon=key=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[key]}</svg>`;
+  const escape=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+  const pad=n=>String(n).padStart(2,'0');
+  const external=(label,url)=>`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ${icon('out')}</a>`;
+  const route=hash=>history.replaceState(null,'','#arch/'+hash);
+  const readyTop=()=>window.scrollTo({top:0,behavior:'instant'});
+  let diagrams,profiles,view,selected='a2',lastCore='a2',index=0,playing=!reduced.matches;
+  let speed=1,elapsed=0,frame,last=0,inView=false,started=false;
+  const current=()=>profiles[selected];
+  const steps=()=>current().steps;
+  const scrollAtlas=()=>atlas.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+  const sourceButton=(label,id)=>`<button class="to-record" data-record="${id}">${label} ↓</button>`;
+  function syncPlayer(){
+    cancelAnimationFrame(frame);last=0;
+    const run=playing && view!=='rl' && !app.hidden && inView && !document.hidden;
+    body.classList.toggle('in-play',run);
+    const play=$('#arch-play');
+    if(play){
+      play.innerHTML=icon(playing?'pause':'play');
+      play.title=playing?'暂停':'播放';
+      play.setAttribute('aria-label',play.title);
     }
-    return `
-    <svg id="arch-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ascend chip and supernode">
-      <rect class="arch-core" x="80" y="70" width="470" height="330" rx="16"/>
-      <text class="arch-core-label" x="96" y="94">Ascend 910B/C · 多个 Da Vinci AI Core</text>
-      ${cores}
-      <text class="arch-offchip" x="315" y="430" text-anchor="middle">数十个 AI Core 并行 · 片上网络(NoC)互联</text>
-
-      <rect class="chip-hbm" x="600" y="90" width="120" height="120" rx="10"/>
-      <text class="chip-lbl" x="660" y="155" text-anchor="middle">HBM 栈</text>
-      <path class="arch-edge active" d="M550,150 L598,150" marker-end="url(#arch-arrow2)"/>
-      <text class="arch-elabel" x="575" y="140" text-anchor="middle">HBM I/O</text>
-
-      <rect class="chip-node" x="600" y="260" width="300" height="120" rx="12"/>
-      <text class="chip-lbl" x="750" y="300" text-anchor="middle">HCCS / 光互联</text>
-      <text class="chip-lbl small" x="750" y="324" text-anchor="middle">芯片↔芯片 集合通信 (≈NCCL)</text>
-      <text class="chip-lbl small" x="750" y="348" text-anchor="middle">CloudMatrix 384:384×910C 全互联超节点</text>
-
-      <circle class="hccs-ring" cx="750" cy="320" r="0"/>
-      <defs><marker id="arch-arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
-    </svg>
-    <p class="arch-chip-note">单芯片把多个 Da Vinci AI Core 用片上网络连起来共享 HBM;多芯片再用 <strong>HCCS / 光互联</strong> 做集合通信(全归约等)。Huawei 的打法是用 <strong>CloudMatrix 384</strong> 这种全互联超节点,以"规模"补"单芯片效率",对标 NVIDIA NVL72。</p>`;
+    if(run)frame=requestAnimationFrame(tick);
   }
-
-  /* ---------- stages (AI Core view) ---------- */
-  const STAGES = [
-    { t: "1 · 调度 (Scalar)", active: ["scalar"], edges: ["e-ctrl-mte2", "e-ctrl-cube", "e-ctrl-vec"],
-      zh: "Scalar 单元像一个微型 CPU:解析指令,向 MTE / Cube / Vector 各自的队列派发任务。各单元异步并行执行,靠事件同步——这是 NPU 高吞吐的基础。" },
-    { t: "2 · 搬入 (MTE2)", active: ["hbm", "l1"], edges: ["e-hbm-l1"],
-      zh: "MTE2 把权重和激活从片外 HBM 搬到片上 L1 Buffer。片上带宽远高于 HBM,先缓存、再复用,是省带宽的关键。910B 单卡 64GB HBM 是 RL 的硬约束。" },
-    { t: "3 · 喂入矩阵 (MTE1)", active: ["l1", "l0a", "l0b"], edges: ["e-l1-l0a", "e-l1-l0b"],
-      zh: "MTE1 从 L1 把左矩阵装入 L0A、右矩阵装入 L0B(含 Img2Col 等重排),作为 Cube 的两路输入。" },
-    { t: "4 · 矩阵乘 (Cube)", active: ["l0a", "l0b", "cube", "l0c"], edges: ["e-l0a-cube", "e-l0b-cube", "e-cube-l0c"],
-      zh: "Cube 单元每拍完成一个 16×16×16 的 FP16 矩阵乘累加(4096 MAC/拍;INT8 翻倍到 8192),结果累加进 L0C。LLM 里绝大多数算力都花在这里。" },
-    { t: "5 · 转出到 UB", active: ["l0c", "ub"], edges: ["e-l0c-ub"],
-      zh: "矩阵结果从累加器 L0C 转入 Unified Buffer(UB),交给向量流水线做后处理。" },
-    { t: "6 · 向量后处理 (Vector)", active: ["ub", "vector"], edges: ["e-ub-vec"],
-      zh: "Vector 单元在 UB 上做逐元素运算:bias、激活(GELU/SwiGLU)、LayerNorm/RMSNorm、量化等。RL 里那条 logits→log-prob→loss 链也主要落在这。" },
-    { t: "7 · 写回 (MTE3)", active: ["ub", "hbm"], edges: ["e-ub-hbm"],
-      zh: "MTE3 把 UB 里的最终结果写回 HBM。一个算子完成,流水线继续下一块——成千上万次这样的循环拼成一次前向/反向。" },
-  ];
-  const STAGE_MS = 2800;
-
-  let svg, view = "core", idx = 0, playing = false, speed = 1;
-  let raf = null, lastTs = 0, stageElapsed = 0, packets = [];
-  let rlTimer = null, rlPhase = 0, rlOffload = true;
-
-  /* ---------- RL memory-contention view ---------- */
-  const RL_PHASES = [
-    {
-      key: "rollout", title: "阶段 1 · Rollout(生成样本)",
-      narr: "推理引擎(vLLM-Ascend)用当前策略生成大量样本,KV cache + 权重占住显存。",
-      cuda: { w: 22, r: 60, t: 0 }, ascend: { w: 22, r: 60, t: 12 },
-      cudaSt: "rollout 独占显存(train 占用已释放)。", cudaOk: true,
-      ascSt: "rollout 与 train 都常驻同一份 64GB HBM。", ascOk: true,
-    },
-    {
-      key: "train", title: "阶段 2 · Train(更新策略)",
-      narr: "用刚生成的样本做 GRPO 更新:需要优化器状态 + 梯度 + 激活,显存需求更大。",
-      cuda: { w: 22, r: 0, t: 70 }, ascend: { w: 22, r: 46, t: 36 },
-      cudaSt: "✅ sleep-mode 让 rollout 引擎休眠、释放显存给 train 复用 → 高利用率、几乎无气泡。", cudaOk: true,
-      ascSt: "⚠ 无 sleep-mode:KV cache 无法释放 → 只能缩小 batch + offload 到 host(慢),产生空泡、吞吐下降。", ascOk: false,
-    },
-  ];
-
-  function rlColHTML(id, title, okBadge) {
-    return `<div class="rl-col" id="rl-${id}">
-      <div class="rl-coltitle">${title}</div>
-      <div class="mem-track" id="rl-${id}-track">
-        <div class="cap-line"><span>64GB 上限</span></div>
-        <div class="oom" id="rl-${id}-oom">⚠ 争用 / OOM 风险</div>
-        <div class="seg r" id="rl-${id}-r"><span>R</span></div>
-        <div class="seg t" id="rl-${id}-t"><span>T</span></div>
-        <div class="seg w" id="rl-${id}-w"><span>W</span></div>
+  function tick(now){
+    if(last)elapsed+=(now-last)*speed;
+    last=now;
+    if(elapsed>=6500)showStep(index+1);
+    body.style.setProperty('--elapsed',elapsed/6500);
+    frame=requestAnimationFrame(tick);
+  }
+  // A small exact dot product connects the data path to a numerical result.
+  let cell=1;
+  function showProduct(){
+    const root=$('#dot-product');
+    if(!root)return;
+    const a=[1,2,-1,3],b=[2,1,1,-2],x=cell%2,y=Math.floor(cell/2);
+    const product=a.map((_,i)=>a[i-i%2]*b[i%2]+a[i-i%2+1]*b[i%2+2]);
+    const activated=(selected==='a2'||selected==='atlas')&&index>=5;
+    const array=(values,highlight,buttons=false)=>`<div class="tiny-matrix">${values.map((v,i)=>{
+      const val=buttons&&activated?Math.max(0,v):v;
+      const cls=highlight(i)?'chosen':'';
+      return buttons?`<button data-cell="${i}" class="${cls}" aria-pressed="${!!cls}" aria-label="输出第 ${1+Math.floor(i/2)} 行第 ${1+i%2} 列，${val}">${val}</button>`:`<span class="${cls}">${val}</span>`;
+    }).join('')}</div>`;
+    const num=v=>v<0?'('+v+')':v;
+    root.innerHTML=`<div class="mini-formula">
+      ${array(a,i=>Math.floor(i/2)===y)} × ${array(b,i=>i%2===x)} ${activated?'→':'='} ${array(product,i=>i===cell,true)}
+      </div><div class="mini-eq">${activated?`ReLU(${product[cell]}) = ${Math.max(0,product[cell])}`:
+      `${a[y*2]} × ${num(b[x])} + ${num(a[y*2+1])} × ${num(b[x+2])} = ${product[cell]}`}</div>`;
+  }
+  function showStep(n,manual=false){
+    index=(n+steps().length)%steps().length;
+    elapsed=0;
+    body.style.setProperty('--elapsed',0);
+    const s=steps()[index];
+    const lines=s.parts.slice(1).map((b,i)=>s.parts[i]+'-'+b);
+    for(const el of body.querySelectorAll('[data-part]'))el.classList.toggle('lit',s.parts.includes(+el.dataset.part));
+    for(const el of body.querySelectorAll('[data-line]'))el.classList.toggle('lit',lines.includes(el.dataset.line));
+    for(const el of body.querySelectorAll('[data-step]')){
+      el.setAttribute('aria-current',+el.dataset.step===index?'step':'false');
+      el.classList.toggle('done',+el.dataset.step<index);
+    }
+    $('#arch-narr').innerHTML=`<div class="step-no">STEP ${pad(index+1)} <span>/ ${pad(steps().length)}</span></div>
+      <h3>${s.title}</h3><div class="data-route">${s.route}</div><p>${s.body}</p>`;
+    showProduct();
+    if(manual){playing=false;syncPlayer();route(selected+'/'+(index+1));}
+  }
+  function choosePart(el){
+    const part=+el.dataset.part;
+    const found=part===0?0:steps().findIndex(s=>s.parts.slice(1).includes(part));
+    showStep(found>=0?found:steps().findIndex(s=>s.parts.includes(part)),true);
+  }
+  function render(mode,which=lastCore,n=0){
+    view=mode;
+    for(const b of app.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
+    if(view==='rl'){syncPlayer();renderMemory();return;}
+    selected=view==='chip'?'cloud':which;
+    if(view==='core')lastCore=selected;
+    const p=current(),isCore=view==='core';
+    const picker=`<label class="core-choice"><select id="core-select" aria-label="选择演示架构">
+      ${Object.entries(profiles).filter(([k])=>k!=='cloud').map(([k,v])=>`<option value="${k}" ${k===selected?'selected':''}>${v.name} · ${v.tag}</option>`).join('')}
+      </select>${icon('down')}</label>`;
+    body.innerHTML=`<div class="sim-main">
+      <div class="sim-visual">
+        <div class="visual-tools">${isCore?picker:'<strong>CloudMatrix384 · MoE 推理</strong>'}
+          <button id="expand-chip" class="sim-tool" aria-label="放大演示" title="放大演示">${icon('full')}</button>
+        </div>
+        <div class="die-frame">${isCore?diagrams.coreDiagram(p.names):diagrams.networkDiagram()}</div>
+        <div class="sim-caption"><span><i></i>${isCore?'计算数据流':'逻辑通信路径'}</span><span>${isCore?'逻辑示意图':'资源分组示意'} · 点击部件查看步骤</span></div>
       </div>
-      <div class="rl-status" id="rl-${id}-st"></div>
+      <div class="sim-side">
+        <div id="arch-narr" aria-live="off"></div>
+        ${isCore?`<details class="dot-box" ${matchMedia('(min-width:1120px) and (min-height:850px)').matches?'open':''}><summary>矩阵算例 · 选择输出格</summary><div id="dot-product"></div></details>`:''}
+        <div class="sim-links">${sourceButton('架构解析',p.chip)}${external(p.source,p.url)}</div>
+      </div>
+    </div>
+    <div class="sim-controls">
+      <div class="sim-transport">
+        <button id="arch-prev" aria-label="上一步" title="上一步">${icon('prev')}</button>
+        <button id="arch-play"></button>
+        <button id="arch-next" aria-label="下一步" title="下一步">${icon('next')}</button>
+      </div>
+      <div class="sim-track" aria-label="切换步骤">${steps().map((s,i)=>`<button data-step="${i}" aria-label="第 ${i+1} 步，${s.title}"><i></i><span>${s.label}</span></button>`).join('')}</div>
+      <label class="sim-rate"><select id="arch-speed" aria-label="播放速度">${[.5,.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${v}×</option>`).join('')}</select>${icon('down')}</label>
     </div>`;
+    showStep(n);
+    syncPlayer();
   }
-
-  // Ascend column behaviour depends on the offload toggle
-  function ascendState(phaseKey) {
-    if (phaseKey === "rollout")
-      return { h: { w: 22, r: 60, t: 12 }, ok: true,
-        st: "rollout 与 train 都常驻同一份 64GB HBM。" };
-    if (rlOffload)
-      return { h: { w: 22, r: 8, t: 56 }, ok: false,
-        st: "↔ Offload 开:把 KV cache/权重 搬到 host(DRAM),HBM 放得下了 — 但 PCIe 搬运慢,时间线空泡变长。用时间换显存。" };
-    return { h: { w: 22, r: 46, t: 36 }, ok: false,
-      st: "⚠ Offload 关:rollout + train 超过 64GB → OOM,训练放不下,必须缩小 batch 才能跑。" };
+  function expand(on){
+    body.classList.toggle('enlarged',on);
+    document.body.classList.toggle('chip-open',on);
+    for(const el of document.querySelectorAll('body > header,body > .research-top,body > footer,.lab-title,#chip-atlas'))el.inert=on;
+    const btn=$('#expand-chip');
+    if(btn){btn.innerHTML=icon(on?'close':'full');btn.title=on?'退出放大':'放大演示';btn.setAttribute('aria-label',btn.title);btn.focus({preventScroll:true});}
+    if(on)body.scrollTop=0;
   }
-
-  function rlTimelineAscend() {
-    if (rlOffload)
-      return `<span class="rl-tllab">Ascend</span><span class="blk roll">Rollout</span>` +
-        `<span class="blk bubble" style="flex:5">offload 空泡(慢)</span><span class="blk tr sm">Train</span>` +
-        `<span class="rl-tlnote warn">能跑,但更慢</span>`;
-    return `<span class="rl-tllab">Ascend</span><span class="blk roll">Rollout</span>` +
-      `<span class="blk oomblk" style="flex:6">✗ OOM · 放不下</span>` +
-      `<span class="rl-tlnote warn">训练受阻</span>`;
-  }
-
-  function renderRL(container) {
-    stopLoop(); packets = []; clearRL();
-    container.querySelector("#arch-stage").innerHTML = `
-      <div class="rl-wrap">
-        <div class="rl-toolbar">
-          <label class="rl-toggle"><input type="checkbox" id="rl-offload" ${rlOffload ? "checked" : ""}> Offload 到 host(用时间换显存)</label>
-        </div>
-        <div class="rl-phase" id="rl-phase"></div>
-        <div class="rl-cols">
-          ${rlColHTML("cuda", "CUDA + vLLM sleep-mode")}
-          ${rlColHTML("ascend", "Ascend(无 sleep-mode)")}
-        </div>
-        <div class="rl-legend">W = 权重 · R = rollout(KV cache + 权重) · T = train(优化器 + 梯度 + 激活)</div>
-        <div class="rl-tl">
-          <div class="rl-tlrow"><span class="rl-tllab">CUDA</span><span class="blk roll">Rollout</span><span class="blk tr">Train</span><span class="rl-tlnote">背靠背 · 高吞吐</span></div>
-          <div class="rl-tlrow" id="rl-tl-ascend">${rlTimelineAscend()}</div>
-        </div>
-      </div>`;
-    container.querySelector("#rl-offload").addEventListener("change", (e) => {
-      rlOffload = e.target.checked;
-      const row = container.querySelector("#rl-tl-ascend");
-      if (row) row.innerHTML = rlTimelineAscend();
-      applyRL(container);
-    });
-    rlPhase = REDUCE ? 1 : 0;   // reduced-motion: show the contention (train) phase, no cycling
-    applyRL(container);
-    if (!REDUCE) rlTimer = setInterval(() => { rlPhase = (rlPhase + 1) % RL_PHASES.length; applyRL(container); }, 2800);
-  }
-
-  function applyRL(container) {
-    const p = RL_PHASES[rlPhase];
-    const set = (scn, h) => {
-      ["w", "t", "r"].forEach((k) => { const el = container.querySelector(`#rl-${scn}-${k}`); if (el) el.style.height = h[k] + "%"; });
-      const total = h.w + h.t + h.r;
-      const track = container.querySelector(`#rl-${scn}-track`);
-      const oom = container.querySelector(`#rl-${scn}-oom`);
-      if (track) track.classList.toggle("over", total > 96);
-      if (oom) oom.style.opacity = total > 96 ? "1" : "0";
-    };
-    const asc = ascendState(p.key);
-    set("cuda", p.cuda); set("ascend", asc.h);
-    const ph = container.querySelector("#rl-phase");
-    if (ph) ph.innerHTML = `<span class="arch-step">${p.title}</span> ${p.narr}`;
-    const cst = container.querySelector("#rl-cuda-st");
-    const ast = container.querySelector("#rl-ascend-st");
-    if (cst) { cst.textContent = p.cudaSt; cst.className = "rl-status " + (p.cudaOk ? "ok" : "warn"); }
-    if (ast) { ast.textContent = asc.st; ast.className = "rl-status " + (asc.ok ? "ok" : "warn"); }
-  }
-
-  function clearRL() { if (rlTimer) { clearInterval(rlTimer); rlTimer = null; } }
-
-  function el(id) { return svg && svg.querySelector(id); }
-
-  function setStage(i) {
-    idx = (i + STAGES.length) % STAGES.length;
-    stageElapsed = 0;
-    const s = STAGES[idx];
-    svg.querySelectorAll(".arch-node").forEach((n) => n.classList.remove("active"));
-    svg.querySelectorAll(".arch-edge").forEach((e) => e.classList.remove("active"));
-    s.active.forEach((id) => { const n = el("#n-" + id); if (n) n.classList.add("active"); });
-    // build packets for active edges
-    packets = [];
-    const pl = el("#arch-packets"); pl.innerHTML = "";
-    s.edges.forEach((eid) => {
-      const path = el("#" + eid); if (!path) return;
-      path.classList.add("active");
-      const len = path.getTotalLength();
-      const isCtrl = path.classList.contains("arch-ctrl");
-      const n = isCtrl ? 2 : 3;
-      for (let k = 0; k < n; k++) {
-        const c = document.createElementNS(NS, "circle");
-        c.setAttribute("r", isCtrl ? 3 : 5);
-        c.setAttribute("class", "arch-packet" + (isCtrl ? " ctrl" : ""));
-        pl.appendChild(c);
-        packets.push({ c, path, len, off: (k / n) * len });
-      }
-    });
-    const nb = document.getElementById("arch-narr");
-    if (nb) nb.innerHTML = `<span class="arch-step">${s.t}</span> ${s.zh}`;
-    const dots = document.getElementById("arch-dots");
-    if (dots) [...dots.children].forEach((d, j) => d.classList.toggle("on", j === idx));
-  }
-
-  function frame(ts) {
-    if (!lastTs) lastTs = ts;
-    const dt = ts - lastTs; lastTs = ts;
-    const v = 150 * speed; // px/s
-    packets.forEach((p) => {
-      if (!p.len) { p.len = p.path.getTotalLength(); } // recompute once visible
-      if (!p.len) return;
-      if (!REDUCE) p.off = (p.off + (dt / 1000) * v) % p.len; // freeze motion if reduced-motion
-      const pt = p.path.getPointAtLength(p.off);
-      p.c.setAttribute("cx", pt.x); p.c.setAttribute("cy", pt.y);
-    });
-    if (playing) {
-      stageElapsed += dt;
-      if (stageElapsed >= STAGE_MS / speed) setStage(idx + 1);
+  function handleAction(e){
+    const part=e.target.closest('[data-part]');
+    if(part){choosePart(part);return;}
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.view){
+      if(view===b.dataset.view)return;
+      render(b.dataset.view);route(view==='rl'?'rl':selected);
     }
-    raf = requestAnimationFrame(frame);
+    if(b.dataset.step!==undefined)showStep(+b.dataset.step,true);
+    if(b.dataset.cell!==undefined){
+      cell=+b.dataset.cell;
+      playing=false;syncPlayer();showProduct();
+      $('[data-cell="'+cell+'"]').focus({preventScroll:true});
+    }
+    if(b.dataset.record){
+      if(body.classList.contains('enlarged'))expand(false);
+      setPair(b.dataset.record,undefined,true);
+    }
+    switch(b.id){
+      case 'arch-play':playing=!playing;syncPlayer();route(selected+(playing?'':'/'+(index+1)));break;
+      case 'arch-next':showStep(index+1,true);break;
+      case 'arch-prev':showStep(index-1,true);break;
+      case 'expand-chip':expand(!body.classList.contains('enlarged'));break;
+      case 'atlas-jump':scrollAtlas();break;
+      case 'mem-reset':renderMemory();break;
+    }
+  }
+  function handleKey(e){
+    const part=e.target.closest('[data-part]');
+    if(part && (e.key==='Enter'||e.key===' ')){e.preventDefault();choosePart(part);}
+    if(e.key==='Escape' && body.classList.contains('enlarged'))expand(false);
+    if((e.key==='ArrowRight'||e.key==='ArrowLeft') && view!=='rl' && !e.target.closest('select')){
+      e.preventDefault();showStep(index+(e.key==='ArrowRight'?1:-1),true);
+    }
+  }
+  function changeControl(e){
+    if(e.target.id==='core-select'){
+      const bothAscend=['a2','atlas'].includes(selected)&&['a2','atlas'].includes(e.target.value);
+      const n=bothAscend?index:0;
+      render('core',e.target.value,n);route(selected+(playing?'':'/'+(n+1)));
+      $('#core-select').focus({preventScroll:true});
+    }
+    if(e.target.id==='arch-speed'){
+      speed=Number(e.target.value);body.style.setProperty('--pulse-time',1/speed+'s');
+    }
   }
 
-  function startLoop() { if (!raf) { lastTs = 0; raf = requestAnimationFrame(frame); } }
-  function stopLoop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
-
-  function setPlaying(p) {
-    playing = p;
-    const b = document.getElementById("arch-play");
-    if (b) b.textContent = p ? "⏸ 暂停" : "▶ 播放";
-  }
-
-  function renderCore(container) {
-    clearRL();
-    container.querySelector("#arch-stage").innerHTML = CORE_SVG;
-    svg = container.querySelector("#arch-svg");
-    setStage(0);
-    startLoop();
-  }
-
-  function renderChip(container) {
-    stopLoop(); packets = []; clearRL();
-    container.querySelector("#arch-stage").innerHTML = chipSVG();
-    svg = container.querySelector("#arch-svg");
-    const nb = document.getElementById("arch-narr");
-    if (nb) nb.innerHTML = `<span class="arch-step">芯片 / 超节点</span> 看完单个 AI Core,再放大一层:芯片如何拼成集群。`;
-  }
-
-  function setView(v, container) {
-    view = v;
-    container.querySelectorAll(".arch-viewbtn").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
-    container.querySelector("#arch-controls").style.visibility = (v === "core") ? "visible" : "hidden";
-    if (v === "core") renderCore(container);
-    else if (v === "rl") renderRL(container);
-    else renderChip(container);
-  }
-
-  function wireArch() {
-    const container = document.getElementById("arch-body");
-    if (!container || container.dataset.wired) return;
-    container.dataset.wired = "1";
-    container.innerHTML = `
-      <div class="arch-bar">
-        <div class="arch-views">
-          <button class="arch-viewbtn active" data-view="core">AI Core 内部</button>
-          <button class="arch-viewbtn" data-view="rl">RL 显存争用</button>
-          <button class="arch-viewbtn" data-view="chip">芯片 / 超节点</button>
-        </div>
-        <div class="arch-controls" id="arch-controls">
-          <button class="ghost-btn" id="arch-prev">◀ 上一步</button>
-          <button class="ghost-btn" id="arch-play">▶ 播放</button>
-          <button class="ghost-btn" id="arch-next">下一步 ▶</button>
-          <label class="dim">速度 <input type="range" id="arch-speed" min="0.5" max="2" step="0.25" value="1"></label>
-          <span class="arch-dots" id="arch-dots">${STAGES.map(() => `<i></i>`).join("")}</span>
-        </div>
+  function renderMemory(){
+    body.innerHTML=`<div class="mem-lab">
+      <div class="mem-knobs"><div class="step-no">RL · MEMORY</div><h3>生成与训练共用一张卡</h3>
+        ${[['cap','显存容量',16,192,64],['weights','常驻权重',1,96,18],['kv','生成缓存',0,96,28],['train','训练额外占用',0,96,34]].map(([id,name,min,max,val])=>`<label>${name}<output for="mem-${id}"></output><input type="range" id="mem-${id}" min="${min}" max="${max}" value="${val}"></label>`).join('')}
+        <button class="reset-mem" id="mem-reset">重置参数</button>
       </div>
-      <div id="arch-stage" class="arch-stage"></div>
-      <div id="arch-narr" class="arch-narr"></div>
-      <div class="arch-legend">
-        <span><i class="lg mem"></i>存储 (HBM/L1/L0/UB)</span>
-        <span><i class="lg compute"></i>计算 (Cube/Vector)</span>
-        <span><i class="lg ctrl"></i>控制 (Scalar)</span>
-        <span><i class="lg dash"></i>控制流</span>
-        <span><i class="lg pkt"></i>数据流动</span>
-      </div>`;
-
-    container.querySelectorAll(".arch-viewbtn").forEach((b) =>
-      b.addEventListener("click", () => setView(b.dataset.view, container)));
-    container.querySelector("#arch-play").addEventListener("click", () => { setPlaying(!playing); });
-    container.querySelector("#arch-next").addEventListener("click", () => { setPlaying(false); setStage(idx + 1); });
-    container.querySelector("#arch-prev").addEventListener("click", () => { setPlaying(false); setStage(idx - 1); });
-    container.querySelector("#arch-speed").addEventListener("input", (e) => { speed = +e.target.value; });
-
-    setView("core", container);
-    setPlaying(!REDUCE);
-
-    // re-render when the tab is opened (recomputes path lengths now that it's visible)
-    const tabBtn = document.querySelector('.tab[data-tab="arch"]');
-    if (tabBtn) tabBtn.addEventListener("click", () => {
-      requestAnimationFrame(() => {
-        if (view === "core") { setStage(idx); setPlaying(!REDUCE); }
-      });
+      <div class="mem-charts">
+        <div class="mem-legend"><span>权重</span><span>KV 缓存</span><span>训练额外占用</span></div>
+        <div id="mem-result" aria-live="polite"></div>
+        <label class="mem-option"><input type="checkbox" checked id="rl-offload">训练前将 KV 缓存卸载到主机</label>
+        <p>按 GiB 估算。假设权重常驻，生成和训练轮流执行。训练额外占用包含梯度、优化器状态和激活。卸载需要额外传输时间，未计入碎片与运行时开销。</p>
+      </div></div>`;
+    updateMemory();
+  }
+  function updateMemory(){
+    const [cap,w,kv,t]=[...body.querySelectorAll('[type=range]')].map(el=>{
+      el.parentElement.querySelector('output').textContent=el.value+' GiB';return Number(el.value);
     });
+    const unload=$('#rl-offload').checked, scale=Math.max(cap,w+kv+t);
+    const chart=(label,k,train)=>{
+      const total=w+k+train,gap=cap-total;
+      return `<div class="mem-case"><strong>${label}</strong><span>${total} / ${cap} GiB</span>
+        <div class="mem-bar" style="--cap:${100*cap/scale}%">${[w,k,train].map(v=>`<i style="width:${100*v/scale}%"></i>`).join('')}</div>
+        <small class="${gap<0?'over':''}">${gap<0?'超出容量 '+(-gap):'剩余 '+gap} GiB</small></div>`;
+    };
+    $('#mem-result').innerHTML=chart('生成样本',kv,0)+chart('直接训练',kv,t)+chart(unload?'卸载后训练':'保留缓存训练',unload?0:kv,t);
+  }
+  let data=[],left='davinci',right='h100',vendor='',query='',pending;
+  const item=id=>data.find(d=>d.id===id);
+  const normalize=s=>s.toLowerCase().replace(/[\s·.-]/g,'');
+  const catalogue=()=>data.filter(d=>(!vendor||d.vendor===vendor)&&normalize([d.vendor,d.name,d.kind,d.year,d.title,d.compute,d.fabric,d.memory,d.takeaway,d.id,d.vendor==='华为'?'华为昇腾 Huawei Ascend':''].join(' ')).includes(normalize(query)));
+  function list(){
+    const matches=catalogue();
+    $('#chip-found').textContent=matches.length+' / '+data.length;
+    $('#atlas-jump span').textContent=(query||vendor?matches.length+' / ':'')+data.length+' ↓';
+    $('#chip-list').innerHTML=matches.map(c=>`<button data-chip="${c.id}" aria-pressed="${left===c.id}">
+      <small>${escape(c.vendor)} · ${c.year}</small><b>${escape(c.name)}</b><span>${escape(c.kind)}</span></button>`).join('')||
+      '<div class="no-chips">没有符合条件的架构。<button id="reset-chips">清除筛选</button></div>';
+  }
+  function detail(j,id){
+    const c=item(id);
+    const select=`<label class="chip-name"><select data-slot="${j}" aria-label="选择${j?'右':'左'}侧对比架构">${[...new Set(data.map(d=>d.vendor))].map(v=>`<optgroup label="${escape(v)}">${data.filter(d=>d.vendor===v).map(d=>`<option value="${d.id}" ${d.id===id?'selected':''}>${escape(d.name)}</option>`).join('')}</optgroup>`).join('')}</select>${icon('down')}</label>`;
+    const demo={davinci:'a2','ascend-910b':'a2',h100:'hopper',mi300x:'mi300','tpu-v4':'tpu',cloudmatrix384:'cloud'}[id];
+    return `<div class="chip-intro">
+        <div class="chip-meta">${escape(c.vendor)} · ${escape(c.kind)} · ${c.year} ${c.status?`<em>${escape(c.status)}</em>`:''}</div>${select}
+        <p>${escape(c.title)}</p>${demo?`<button class="show-demo" data-demo="${demo}">${icon('play')} 观看演示</button>`:''}
+      </div>
+      ${[['compute','计算单元'],['memory','存储与数据流'],['fabric','互联与扩展'],['takeaway','应用分析']].map(([field,label])=>`<div class="spec-block"><h4>${label}</h4><p>${escape(c[field])}</p></div>`).join('')}
+      <div class="spec-block chip-sources"><h4>原始资料</h4>${c.sources.map(s=>external(s.title,s.url)).join('')}</div>`;
+  }
+  function setPair(a,b,jump=false,update=true){
+    if(!data.length){pending=[a,b,jump,update];if(jump)scrollAtlas();return;}
+    const first=item(a)?a:left,second=item(b)?b:right;
+    if(first===second){
+      [left,right]=[right,left];
+    }else{left=first;right=second;}
+    $('#chip-compare').innerHTML=detail(0,left)+detail(1,right);
+    for(const el of atlas.querySelectorAll('[data-chip]'))el.setAttribute('aria-pressed',el.dataset.chip===left);
+    $('#share-manual').hidden=true;
+    if(update)route('compare/'+left+'/'+right);
+    if(jump)scrollAtlas();
+  }
+  async function share(){
+    const btn=$('#share-chips');
+    route('compare/'+left+'/'+right);
+    try{
+      await navigator.clipboard.writeText(location.href);
+      btn.textContent='链接已复制';
+      setTimeout(()=>btn.innerHTML=icon('link')+' 复制对比链接',2000);
+    }catch{
+      const input=$('#share-manual');input.hidden=false; input.value=location.href;input.select();
+    }
+  }
+  function filter(term){
+    query=term.trim();$('#chip-search').value=term;
+    list();
+  }
+  function drawAtlas(){
+    const vendors=[...new Set(data.map(d=>d.vendor))];
+    const count=new Set(data.flatMap(d=>d.sources.map(s=>s.url.split('#')[0]))).size;
+    $('#atlas-jump').innerHTML=`架构图谱 <span>${data.length} ↓</span>`;
+    atlas.innerHTML=`<div class="atlas-header">
+        <h2>架构图谱</h2><span>${vendors.length} 家厂商 · ${data.length} 个条目 · ${count} 份资料</span>
+        <button id="share-chips">${icon('link')} 复制对比链接</button>
+        <input id="share-manual" aria-label="对比链接" readonly hidden>
+      </div>
+      <div class="atlas-grid">
+        <div class="chip-directory">
+          <div class="dir-controls">
+            <label>${icon('search')}<input type="search" placeholder="搜索架构、型号或技术" aria-label="在架构图谱中搜索" id="chip-search"></label>
+            <div><select id="vendor-filter" aria-label="按厂商筛选"><option value="">全部厂商</option>${vendors.map(v=>`<option>${escape(v)}</option>`).join('')}</select><span id="chip-found" aria-live="polite"></span></div>
+          </div>
+          <div id="chip-list"></div>
+        </div>
+        <div id="chip-compare"></div>
+      </div>
+      <p class="atlas-note">选目录可更换第一项，也可以点两侧型号自由组合。年份为产品公开或所引资料的年份。条目依据厂商文档和论文整理，应用分析是基于公开设计的推断。资料截至 2026 年 12 月 23 日。</p>`;
+    filter($('#search').value);
+    setPair(...(pending||[left,right,false,false]));
+    atlas.oninput=e=>{if(e.target.id==='chip-search') {query=e.target.value.trim();list();}};
+    atlas.onchange=e=>{
+      const el=e.target;
+      if(el.id==='vendor-filter'){vendor=el.value;list();}
+      if(el.dataset.slot!==undefined){
+        const slot=+el.dataset.slot;
+        setPair(slot?left:el.value,slot?el.value:right);
+        $('#chip-compare [data-slot="'+slot+'"]').focus({preventScroll:true});
+      }
+    };
+    atlas.onclick=e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.chip){
+        setPair(b.dataset.chip,right);
+        if(matchMedia('(max-width:900px)').matches)$('#chip-compare').scrollIntoView({block:'start'});
+      }
+      if(b.dataset.demo){
+        const k=b.dataset.demo;
+        render(k==='cloud'?'chip':'core',k);
+        route(k);readyTop();$('#arch-play').focus({preventScroll:true});
+      }
+      if(b.id==='share-chips')share();
+      if(b.id==='reset-chips'){vendor='';$('#vendor-filter').value='';filter('');$('#chip-search').focus();}
+    };
+  }
+  async function loadData(){
+    try{
+      const response=await fetch('data/architectures.json?v=20261223-m44.3');
+      if(!response.ok)throw Error(response.status);
+      data=(await response.json()).items;
+      drawAtlas();
+    }catch(err){
+      console.warn('Architecture catalogue',err);
+      atlas.innerHTML='<p>图谱暂时未能载入。<button class="ghost-btn">重试</button></p>';
+      atlas.querySelector('button').onclick=loadData;
+    }
   }
 
-  window.wireArch = wireArch;
+  function fromHash(){
+    const [tab,key,a,b]=location.hash.slice(1).split('/');
+    if(tab!=='arch'||!profiles)return;
+    if(body.classList.contains('enlarged'))expand(false);
+    if(key==='compare'){
+      if(!view)render('core');
+      setPair(a,b,true,false);
+    }else if(key==='rl')render('rl');
+    else if(Object.hasOwn(profiles,key)){
+      const n=Number(a);
+      const valid=n>=1 && n<=profiles[key].steps.length && Number.isInteger(n);
+      if(valid)playing=false;
+      render(key==='cloud'?'chip':'core',key,valid?n-1:0);
+    }else if(!view)render('core');
+  }
+  async function mount(){
+    if(started||app.hidden)return;
+    started=true;
+    loadData();
+    try{
+      [diagrams,{profiles}]=await Promise.all([import('./chip-diagram.mjs?v=20261223-m44.3'),import('./chip-paths.mjs?v=20261223-m44.3')]);
+      fromHash();
+      if(!view)render('core');
+      app.addEventListener('click',handleAction);
+      body.addEventListener('keydown',handleKey);
+      body.addEventListener('change',changeControl);
+      body.addEventListener('input',()=>{if(view==='rl')updateMemory();});
+      window.addEventListener('hashchange',fromHash);
+      document.addEventListener('visibilitychange',syncPlayer);
+      reduced.addEventListener('change',()=>{if(reduced.matches){playing=false;syncPlayer();}});
+      new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;syncPlayer();}).observe(body);
+      const search=$('#search');
+      search.addEventListener('input',()=>{if($('#chip-search'))filter(search.value);});
+      search.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#chip-search'))filter('');});
+      search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!app.hidden){scrollAtlas();search.blur();}});
+    }catch(err){
+      console.warn('Architecture player',err);
+      body.innerHTML='<div class="empty">未能载入演示。<button class="ghost-btn">重试</button></div>';
+      body.querySelector('button').onclick=()=>location.reload();
+    }
+  }
+  window.wireArch=()=>{
+    if(app.dataset.wired)return;
+    app.dataset.wired='1';
+    new MutationObserver(()=>{
+      if(app.hidden && body.classList.contains('enlarged'))expand(false);
+      mount();if(view)syncPlayer();
+    }).observe(app,{attributes:true,attributeFilter:['hidden']});
+    mount();
+  };
 })();

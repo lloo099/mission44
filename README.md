@@ -12,6 +12,14 @@
 
 导航与配色由 `css/site.css` 和 `js/frontier.js` 统一管理，深浅色偏好随浏览器保存。`css/styles.css` 管理研究库，`reads/read.css` 管理独立精读页。
 
+## 芯片架构实验室
+
+从 [架构演示](https://lloo099.github.io/mission44/research.html#arch) 可以逐步播放昇腾、Hopper、CDNA 和 TPU 的计算路径，也可以查看 CloudMatrix384 的逻辑通信与显存容量实验。图中布局和播放速度只为解释数据依赖。矩阵算例使用 2 × 2 输入，显存实验使用假设的 GiB 数值。
+
+[架构图谱](https://lloo099.github.io/mission44/research.html#arch/compare/davinci/h100) 的数据来自 `data/architectures.json`。新增条目时使用稳定的英文短 ID，保留公开或文献年份，并逐项核对计算、存储、互连和应用分析。原始资料链接与测试阶段说明随条目保存。图谱不依赖外部网站实时响应。
+
+演示步骤在 `js/chip-paths.mjs`，SVG 路径在 `js/chip-diagram.mjs`。分享单步链接可使用 `#arch/a2/5`，分享两项对比可使用 `#arch/compare/h100/mi300x`。本地请使用 HTTP 服务器。运行 `node --test scripts/test-architecture.mjs` 可检查条目结构、来源和数据路径。
+
 ## RL-on-NPU Research Dashboard
 
 

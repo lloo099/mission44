@@ -1,0 +1,272 @@
+/* Architecture lab. The drawing uses its own dark field in both themes. */
+#arch{--cool:#80c8ff;--edge:var(--line);--inset:clamp(20px,2vw,34px)}
+#arch button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-size:14px;background:none;border:0;padding:0;color:inherit}
+#arch button:hover{color:var(--accent)}
+#arch select{cursor:pointer;color:inherit;border:none;font-size:14px;background:transparent;min-width:0}
+#arch option,#arch optgroup{color:var(--ink);background:var(--panel)}
+#arch svg:not(#arch-svg){width:18px;height:18px;flex:none}
+#arch :is(h2,h3,h4,p){margin:0}
+#arch h2{font-weight:640;font-size:clamp(24px,2vw,32px);letter-spacing:-.035em;line-height:1.3}
+.lab-title,.atlas-header{display:flex;align-items:center;gap:24px;margin-bottom:21px}
+.lab-switch{display:flex;gap:3px;padding:4px;border:1px solid var(--line);border-radius:30px;background:var(--panel)}
+#arch .lab-switch button{color:var(--soft);padding:8px 17px;font-size:13.5px;border-radius:22px;font-weight:500;white-space:nowrap}
+#arch .lab-switch button:is(:hover,[aria-pressed=true]){color:var(--ink);background:var(--raised)}
+#arch .lab-switch button[aria-pressed=true]{color:#17100c;background:var(--signal);font-weight:650}
+#arch #atlas-jump{margin-left:auto;gap:10px}
+#atlas-jump span{font:600 14px var(--mono);color:var(--accent)}
+#arch-body{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.sim-main{display:grid;grid-template-columns:minmax(0,2.14fr) minmax(326px,1fr)}
+.sim-visual{color:#e5effd;position:relative;display:flex;flex-direction:column;justify-content:space-between;background-color:#080f19;isolation:isolate;min-width:0;overflow:hidden}
+.sim-visual::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#8cbaf00c 1px,transparent 1px),linear-gradient(90deg,#8cbaf00c 1px,transparent 1px),radial-gradient(ellipse 62% 65% at 50% 56%,#1b395c 0,#0d1a2b 67%,transparent 100%);background-size:35px 35px,35px 35px,100% 100%}
+.visual-tools,.sim-caption{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;gap:8px;margin:18px 22px 0}
+.core-choice,.sim-rate,.chip-name{position:relative;display:inline-flex;align-items:center;min-width:0}
+#arch :is(.core-choice,.sim-rate,.chip-name) select{appearance:none;border:1px solid #ffffff30;border-radius:7px;padding:9px 34px 9px 12px;width:100%;font-weight:550;line-height:1.4;color:inherit;text-overflow:ellipsis}
+#arch :is(.core-choice,.sim-rate,.chip-name) svg{position:absolute;right:10px;pointer-events:none;width:15px}
+#arch :is(.core-choice select,.sim-tool){background:#111e2ed6;color:#f4f7fb}
+#arch .sim-tool{width:38px;height:38px;border-radius:8px;border:1px solid #ffffff30;flex:none}
+#arch :is(.sim-tool,.core-choice select,.sim-rate select):hover{border-color:var(--signal)}
+.sim-caption{margin:0 22px 16px;font-size:12px;color:#b7c9dd;pointer-events:none}
+.sim-caption span{display:inline-flex;align-items:center;gap:9px}
+.sim-caption i{width:19px;height:3px;box-shadow:0 0 7px #ff8332;background:linear-gradient(90deg,#ff7922,#fff69a,#ff7922)}
+.die-frame{display:grid;place-items:center;flex:1;margin:-39px 0 -18px;min-height:0}
+#arch-svg{display:block;width:100%;overflow:visible;max-height:55vh;min-height:327px}
+.die-label{font:600 18px var(--mono);color:#deeeff;cursor:pointer;letter-spacing:-.04em}
+.die-label text{paint-order:stroke;stroke:#071629;stroke-width:4px}
+.die-label.lit,.die-label:hover{color:#ffa96b}
+.die{cursor:pointer}
+.die.lit{filter:drop-shadow(0 0 7px #ff9a528f)}
+.die:hover,.die:focus-visible{filter:brightness(1.34) drop-shadow(0 0 8px #afdfff)}
+.flow-line{display:none;pointer-events:none}
+.flow-line.lit{display:block;filter:drop-shadow(0 0 5px #ff8530)}
+.pulse{animation:chip-pulse var(--pulse-time,1s) linear infinite paused}
+.in-play .pulse{animation-play-state:running}
+@keyframes chip-pulse{to{stroke-dashoffset:-96}}
+.sim-side{border-left:1px solid var(--line);padding:clamp(22px,2.5vw,42px) var(--inset) 25px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.step-no{font:600 13px/1.4 var(--mono);letter-spacing:.06em;color:var(--accent);display:flex;align-items:center;gap:7px}
+.step-no::before{content:"";width:23px;height:2px;background:var(--signal);margin-right:5px}
+.step-no span{color:var(--muted)}
+#arch h3{font-size:clamp(20px,1.65vw,28px);font-weight:630;letter-spacing:-.03em;line-height:1.38;margin:17px 0 13px}
+.data-route{font:600 13px/1.55 var(--mono);color:var(--accent);display:inline-block;background:var(--tint);padding:5px 9px;border-radius:4px}
+#arch-narr p,#arch .mem-charts p{color:var(--soft);line-height:1.85;font-size:15px;margin-top:17px}
+.sim-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-top:1px solid var(--line);padding-top:17px}
+#arch .sim-links button,#arch .sim-links a,.chip-sources a{display:inline-flex;align-items:center;gap:3px;font-size:13px}
+#arch .sim-links button{color:var(--accent)}
+#arch .sim-links button:hover{text-decoration:underline}
+#arch .sim-links a{color:var(--muted)}
+#arch :is(.sim-links,.chip-sources,.chip-intro) svg{width:14px;height:14px}
+.sim-controls,.sim-transport{display:flex;align-items:center}
+.sim-controls{gap:clamp(16px,2.4vw,36px);padding:17px var(--inset);border-top:1px solid var(--line)}
+.sim-transport{gap:11px}
+#arch .sim-transport button{width:30px;height:40px;color:var(--soft)}
+#arch .sim-transport button:hover{color:var(--accent)}
+#arch #arch-play{border-radius:50%;background:var(--signal);color:#190e07;width:44px;height:44px}
+#arch #arch-play:hover{background:#ffaa75}
+#arch #arch-play svg{width:20px;height:20px}
+.sim-track{display:flex;gap:6px;flex:1}
+#arch .sim-track button{display:flex;flex:1;align-items:start;flex-direction:column;color:var(--muted);padding:7px 0 0;gap:8px;font-size:13px;white-space:nowrap;min-width:0}
+.sim-track i{display:block;width:100%;height:4px;background:var(--strong-line);border-radius:8px;overflow:hidden}
+.sim-track i::after{content:"";display:block;height:100%;background:var(--signal);transform-origin:left;transform:scaleX(0)}
+.sim-track .done i::after{transform:none;opacity:.7}
+.sim-track [aria-current=step] i{background:color-mix(in srgb,var(--signal) 38%,transparent)}
+.sim-track [aria-current=step] i::after{transform:scaleX(max(.12,var(--elapsed,0)))}
+#arch .sim-track button:is(:hover,[aria-current=step]){color:var(--accent);font-weight:600}
+#arch .sim-rate select{font-family:var(--mono);border-color:var(--line);font-weight:500;padding:8px 29px 8px 10px;background:var(--page)}
+body.chip-open{overflow:hidden}
+#arch-body.enlarged{position:fixed;inset:0;z-index:90;overflow:auto;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;justify-content:safe center}
+.enlarged .sim-main{grid-template-columns:minmax(0,3fr) minmax(320px,1fr)}
+.enlarged .sim-side{justify-content:center;gap:40px}
+.enlarged #arch-svg{max-height:calc(100dvh - 135px)}
+
+/* Memory budget */
+.mem-lab{display:grid;grid-template-columns:36% 1fr}
+.mem-knobs,.mem-charts{padding:clamp(20px,2.7vw,48px)}
+.mem-knobs{border-right:1px solid var(--line)}
+.mem-knobs label,.mem-case{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;gap:9px;margin-top:20px}
+.mem-knobs output,.mem-case span{font:500 14px var(--mono);color:var(--soft)}
+.mem-knobs input{width:100%;margin:0;cursor:pointer;min-height:24px}
+#arch .reset-mem{margin-top:18px;color:var(--accent)}
+.mem-legend,.mem-option{display:flex;align-items:center;gap:14px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.mem-option{margin-top:17px;gap:8px;cursor:pointer;color:var(--ink)}
+.mem-option input{height:17px;width:17px;margin:0}
+.mem-legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}
+.mem-legend span:first-child:before,.mem-bar i:first-child{background:#78beff}
+.mem-legend span:nth-child(2):before,.mem-bar i:nth-child(2){background:#ff925a}
+.mem-legend span:last-child:before,.mem-bar i:last-child{background:#69dfc3}
+.mem-bar{position:relative;background:var(--raised);display:flex;height:20px;width:100%;border-radius:4px}
+.mem-bar:after{content:"";position:absolute;top:-5px;bottom:-5px;left:var(--cap);width:2px;background:var(--ink)}
+.mem-case small{margin-left:auto;color:var(--muted);font-size:12px}
+.mem-case small.over{color:var(--bad-fg)}
+#arch .mem-charts p{font-size:13px;color:var(--muted)}
+/* Catalogue and linked comparisons */
+#chip-atlas,#chip-compare{scroll-margin-top:152px}
+#chip-atlas{margin-top:46px}
+.atlas-header{gap:17px;flex-wrap:wrap}
+.atlas-header span{font-size:14px;color:var(--muted)}
+#arch #share-chips{margin-left:auto;padding:8px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px}
+#share-manual{width:100%}
+.atlas-grid{display:grid;grid-template-columns:minmax(210px,.62fr) minmax(0,2fr);gap:17px}
+.chip-directory,#chip-compare{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.chip-directory{display:flex;flex-direction:column}
+.dir-controls{padding:17px 16px 11px}
+.dir-controls label{display:flex;align-items:center;gap:7px;background:var(--page);color:var(--muted);padding:9px 10px;border:1px solid var(--line);border-radius:7px}
+.dir-controls label:focus-within{border-color:var(--signal)}
+#chip-search{font-size:14px;background:none;color:var(--ink);width:100%;border:none;outline:0;min-width:0}
+.dir-controls>div{display:flex;justify-content:space-between;align-items:center;padding-top:12px}
+#arch #vendor-filter{height:30px;font-weight:550}
+#chip-found{font:13px var(--mono);color:var(--muted)}
+#chip-list{overflow:auto;height:0;flex-grow:1;scrollbar-width:thin;scrollbar-color:var(--strong-line) transparent}
+#arch [data-chip]{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;border-top:1px solid var(--line);padding:14px 16px 14px 18px;gap:6px;text-align:left;width:100%;outline-offset:-3px}
+#arch [data-chip]:hover{background:var(--raised)}
+#arch [data-chip][aria-pressed=true]{box-shadow:inset 3px 0 var(--signal);color:var(--accent);background:var(--tint)}
+[data-chip] small,[data-chip] span,.chip-meta{font:500 12px/1.35 var(--mono);color:var(--muted)}
+[data-chip] b{font-size:15px;grid-area:2/1/3/3;font-weight:550}
+.no-chips{padding:18px;color:var(--muted);font-size:14px}
+#arch .no-chips button{color:var(--accent)}
+#chip-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto);grid-auto-flow:column}
+#chip-compare>div{border-bottom:1px solid var(--line);padding:18px var(--inset)}
+#chip-compare>div:nth-child(n+7){border-left:1px solid var(--line)}
+#chip-compare>div:nth-child(6n){border-bottom:0}
+#arch .chip-intro{padding-block:23px;background:linear-gradient(130deg,var(--tint),transparent 65%)}
+#arch .chip-intro:nth-child(7){background:linear-gradient(130deg,var(--blue-bg),transparent 65%)}
+.chip-name{width:100%;margin-top:7px}
+#arch .chip-name select{font-size:clamp(17px,1.45vw,23px);border-color:var(--line);background:var(--panel);padding-left:10px;font-weight:600;letter-spacing:-.025em}
+.chip-meta em{color:var(--warn);font-style:normal}
+#arch .chip-intro p{font-weight:550;margin-top:11px;font-size:15px}
+#arch .show-demo{color:var(--accent);font-size:13px;margin-top:9px}
+#arch .spec-block h4{font-size:14px;margin-bottom:7px}
+#arch .spec-block p{color:var(--soft);font-size:14px;line-height:1.82;overflow-wrap:anywhere}
+.chip-sources a{display:flex;max-width:max-content;margin-bottom:5px;overflow-wrap:anywhere}
+#arch .atlas-note{font-size:13px;color:var(--muted);margin-top:16px}
+@media(max-width:1050px){
+  .lab-title{gap:15px}
+  #arch .lab-switch button{padding:8px 12px}
+  #arch-narr p{font-size:14px}
+  #arch h3{font-size:20px}
+  .sim-side{padding:21px 18px}
+  .die-label{font-size:21px}
+  .sim-links{gap:6px 13px}
+}
+@media(max-width:900px){
+  .sim-main,.enlarged .sim-main,.atlas-grid{grid-template-columns:1fr}
+  #arch-svg{min-height:0;max-height:none}
+  .die-frame{margin:-19px 0 -6px}
+  .lab-title{flex-wrap:wrap}
+  .lab-switch{order:3;flex-basis:100%;max-width:460px}
+  #arch .lab-switch button{flex:1;padding:9px 8px}
+  .sim-side{border:0;border-top:1px solid var(--line);padding:18px 20px;gap:14px}
+  .sim-links{padding-top:12px;justify-content:space-between}
+  .sim-links a{margin-left:auto}
+  #arch h3{margin:8px 0 9px}
+  #arch-narr p{margin-top:11px}
+  .mem-lab{grid-template-columns:1fr}
+  .mem-knobs{border:0;border-bottom:1px solid var(--line)}
+  .mem-knobs label{margin-top:13px}
+  #chip-list{height:221px}
+  #chip-compare{scroll-margin-top:145px}
+  .dir-controls{display:flex;align-items:center;gap:14px}
+  .dir-controls label{min-width:0;flex:1}
+  .dir-controls>div{padding:0;gap:9px}
+  #arch [data-chip]{padding:10px 16px}
+  .enlarged .sim-controls{position:sticky;bottom:0;background:var(--panel)}
+}
+@media(max-width:680px){
+  #arch{--inset:14px}
+  .lab-title{margin-bottom:15px;gap:14px 3px}
+  #arch h2{font-size:21px}
+  #arch #atlas-jump{font-size:13px;gap:5px}
+  #arch #atlas-jump span{font-size:12px}
+  .lab-switch{gap:0;max-width:none}
+  #arch .lab-switch button{font-size:13px;padding:8px 3px}
+  .visual-tools{margin:12px 12px 0}
+  .sim-caption{margin:0 12px 12px;font-size:10.5px}
+  #arch .core-choice select{font-size:13px;padding-block:7px}
+  #arch .sim-tool{width:34px;height:34px}
+  .die-frame{margin:-6px 0 0}
+  .die-label{font-size:24px}
+  .sim-side{padding:16px}
+  .sim-controls{flex-wrap:wrap;gap:10px;padding:11px 16px}
+  .sim-track{order:-1;flex-basis:100%;gap:4px}
+  #arch .sim-track button{font-size:12px;align-items:center;gap:5px;letter-spacing:-.03em}
+  .sim-transport{gap:9px}
+  #arch #arch-play{width:39px;height:39px}
+  .sim-rate{margin-left:auto}
+  #arch .sim-rate select{padding-block:6px}
+  .step-no{font-size:11px}
+  #arch h3{font-size:19px}
+  #arch-narr p{font-size:14px;line-height:1.72}
+  .data-route{font-size:12px}
+  #arch .sim-links :is(a,button){font-size:12px}
+  .enlarged .sim-main{flex:none}
+  .enlarged .sim-visual{min-height:40dvh}
+  .enlarged .visual-tools{position:sticky;top:0}
+  .enlarged .sim-controls{flex:none;z-index:3}
+  #chip-atlas{margin-top:30px}
+  .atlas-header{gap:10px 6px;margin-bottom:14px}
+  .atlas-header span{width:100%;order:3;font-size:13px}
+  #arch #share-chips{font-size:12px;padding:6px 10px}
+  .dir-controls{flex-wrap:wrap;gap:7px;padding:12px}
+  .dir-controls label{flex-basis:100%}
+  .dir-controls>div{width:100%;justify-content:space-between}
+  #chip-list{height:170px}
+  #arch [data-chip]{gap:3px}
+  #chip-compare{display:flex;flex-direction:column;gap:0}
+  #chip-compare>div:nth-child(n+7){border-left:none}
+  #chip-compare>div:nth-child(7){border-top:4px solid var(--line)}
+  #chip-compare>div{padding:14px 17px}
+  #arch .chip-intro{padding-block:17px}
+  .chip-name select{max-width:100%}
+  .mem-legend{font-size:12px;gap:9px}
+  .mem-option{font-size:13px}
+  .mem-charts,.mem-knobs{padding:16px}
+  .mem-case span{font-size:13px}
+}
+@media(max-width:375px){
+  #arch .lab-switch button{font-size:12px;padding-inline:1px}
+  #arch h2{font-size:19px}
+  .sim-caption span:first-child{display:none}
+  .sim-caption{justify-content:center}
+  #arch .sim-track button{font-size:11px}
+  #arch .sim-side,.sim-controls{padding-inline:12px}
+  .sim-links{gap:6px}
+  #arch .sim-links :is(a,button){font-size:11px}
+  .die-label{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+.dot-box{font-size:12px;color:var(--muted)}
+.dot-box summary{cursor:pointer;width:max-content}
+.dot-box summary:hover{color:var(--accent)}
+.mini-formula,.mini-eq{font:14px var(--mono);display:flex;align-items:center;gap:8px;margin-top:10px}
+.mini-eq{color:var(--soft);font-size:13px}
+.tiny-matrix{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;color:var(--muted)}
+#arch .tiny-matrix>*{width:29px;line-height:25px;font:13px/25px var(--mono);background:var(--raised);text-align:center;border-radius:3px}
+#arch .tiny-matrix .chosen{background:var(--blue-bg);color:var(--blue-fg)}
+#arch .tiny-matrix button{box-shadow:inset 0 0 0 1px var(--strong-line);color:var(--soft)}
+#arch .tiny-matrix button:is(:hover,.chosen){box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);background:var(--tint)}
+@media(max-width:680px){
+  .die-label{font-size:28px}
+  #arch-body:not(.enlarged){display:flex;flex-direction:column}
+  #arch-body:not(.enlarged) .sim-main{display:contents}
+  #arch-body:not(.enlarged) .sim-side{order:3}
+  #arch .sim-controls{display:grid;grid-template-columns:1fr auto;gap:9px}
+  .sim-track{grid-area:2/1/3/3}
+  .sim-rate{grid-area:1/2/2/3}
+  #arch .sim-track button{padding:0;gap:6px}
+  .sim-transport{justify-content:flex-start}
+  .sim-side{gap:11px}
+  #arch .dot-box summary{padding-block:4px}
+  .mini-formula{gap:7px}
+  #arch .tiny-matrix>*{width:30px;line-height:30px}
+  #arch .enlarged .sim-track{grid-area:1/1/2/3}
+  #arch .enlarged .sim-rate{grid-area:2/2/3/3}
+  .sim-visual{flex-shrink:0}
+}
+@media(max-width:375px){.mini-formula{gap:5px}}
+@media(min-width:901px) and (max-height:840px){
+  #arch-svg{max-height:calc(100vh - 416px)}
+  .die-frame{margin:-24px 0 -10px}
+  .enlarged #arch-svg{max-height:calc(100dvh - 150px)}
+  .die-label{font-size:21px}
+  .sim-side{padding-block:22px}
+  .sim-controls{padding-block:13px}
+}

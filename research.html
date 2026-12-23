@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/site.css?v=20261223-m44.2">
   <script defer src="js/frontier.js?v=20261223-m44.2"></script>
   <meta property="og:title" content="研究库 · Mission 44 前沿科学" />
-  <meta property="og:description" content="RL for LLMs × Huawei Ascend/NPU × LLM modeling — papers, frameworks, hardware, 2026 model comparisons, and an interactive Da Vinci NPU architecture demo." />
+  <meta property="og:description" content="RL for LLMs × Huawei Ascend/NPU × LLM modeling — papers, frameworks, hardware, 2026 model comparisons, and interactive GPU, NPU and TPU architecture demos." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://lloo099.github.io/mission44/research.html" />
   <meta property="og:image" content="https://lloo099.github.io/mission44/assets/frontier/chip.webp" />
@@ -39,7 +39,8 @@
     };
     window.addEventListener("DOMContentLoaded", function () { window.__initMermaid(); });
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261223-m44.2">
+  <link rel="stylesheet" href="css/styles.css?v=20261223-m44.3">
+  <link rel="stylesheet" href="css/architecture.css?v=20261223-m44.3">
   <script defer src="js/vendor/mermaid.min.js?v=20260907e"
     onload="window.__initMermaid && window.__initMermaid(); document.dispatchEvent(new CustomEvent('mermaid-ready'));"
     onerror="window.__mermaidFailed = true; document.dispatchEvent(new CustomEvent('mermaid-failed'));"></script>
@@ -49,7 +50,7 @@
   <div class="research-top">
     <div class="research-row">
       <h1>研究库 <span>RL on NPU</span></h1>
-      <label class="research-search"><i data-icon="find"></i><input id="search" type="search" placeholder="筛选论文、模型、文章与选题" aria-label="搜索研究库"><kbd>/</kbd></label>
+      <label class="research-search"><i data-icon="find"></i><input id="search" type="search" placeholder="筛选论文、模型、芯片与文章" aria-label="搜索研究库"><kbd>/</kbd></label>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="研究库栏目">
     <button class="tab active" data-tab="overview" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" tabindex="0">总览</button>
@@ -80,7 +81,7 @@
         <div class="feature-label">研究专题</div>
         <h2>在昇腾上训练大模型</h2>
         <p>从强化学习算法到芯片架构，追踪一次训练中算力和时间都花在了哪里。</p>
-        <div class="feature-actions"><a href="#arch">探索 NPU 架构 <i data-icon="arrow"></i></a><a href="#ideas">查看研究选题 <i data-icon="out"></i></a></div>
+        <div class="feature-actions"><a href="#arch">探索芯片架构 <i data-icon="arrow"></i></a><a href="#ideas">查看研究选题 <i data-icon="out"></i></a></div>
       </div>
       <div class="stat-grid" id="stat-grid"><!-- filled by JS --></div>
       <section class="ledger" id="data-ledger" aria-label="Data quality ledger"><!-- filled by JS --></section>
@@ -172,15 +173,19 @@
       <div id="curve-evidence" class="curve-evidence"><!-- published real-world curves, filled by JS --></div>
     </section>
 
-    <!-- NPU architecture animation -->
+    <!-- Architecture lab -->
     <section class="panel" id="arch" role="tabpanel" aria-labelledby="tab-arch" tabindex="0" hidden>
-      <div class="panel-head">
-        <h2>Ascend NPU 架构动画</h2>
-        <p class="panel-sub">
-          交互演示华为昇腾 <strong>Da Vinci AI Core</strong> 如何运作:一次矩阵乘的数据如何在 HBM、各级缓存、Cube/Vector/Scalar 单元间流动。播放/单步/调速,或切到"芯片 / 超节点"视角。仅为示意,非精确电路图。
-        </p>
+      <div class="lab-title">
+        <h2>芯片架构实验室</h2>
+        <div class="lab-switch" role="group" aria-label="实验视角">
+          <button data-view="core" aria-pressed="true">核心数据流</button>
+          <button data-view="chip" aria-pressed="false">超节点互联</button>
+          <button data-view="rl" aria-pressed="false">显存实验</button>
+        </div>
+        <button id="atlas-jump">架构图谱 <span>↓</span></button>
       </div>
-      <div id="arch-body" class="arch-wrap"><div class="empty">Loading…</div></div>
+      <div id="arch-body"><div class="empty">正在加载架构演示…</div></div>
+      <section id="chip-atlas" aria-label="架构图谱"></section>
     </section>
 
     <!-- Timeline (built from data) -->
@@ -292,6 +297,6 @@
 
   <script async src="js/app.js?v=20261223-m44.2" onerror="window.__dashboardLoadError()"></script>
   <script async src="js/analyst.js?v=20260907e"></script>
-  <script async src="js/arch-demo.js?v=20260907e" onload="window.wireArch && window.wireArch()"></script>
+  <script async src="js/arch-demo.js?v=20261223-m44.3" onload="window.wireArch && window.wireArch()"></script>
 </body>
 </html>

@@ -1,0 +1,1378 @@
+{
+  "updated": "2026-12-23",
+  "items": [
+    {
+      "id": "davinci",
+      "vendor": "华为",
+      "name": "Da Vinci · AI Core",
+      "year": 2019,
+      "kind": "NPU",
+      "title": "矩阵、向量与标量如何协作",
+      "compute": "用一层注意力看分工。Cube 计算查询和键的矩阵乘积，Vector 完成逐行归约与指数运算，Scalar 负责地址计算和循环控制。",
+      "memory": "以 A2 为例，矩阵块从全局内存经 L1 进入 L0A、L0B。Cube 在 L0C 累加，Fixpipe 可将结果送回全局内存或 L1。",
+      "fabric": "早期耦合架构把矩阵和向量单元放在同一核。A2 将它们拆成独立的核，向量核通过片内缓冲区 UB 读写数据，两类核经全局内存交换结果。",
+      "takeaway": "试着把注意力矩阵按行切块。前一块做归一化时，矩阵核可以开始算下一块。块切得过小会让同步更频繁，切得过大又可能放不进片内缓冲。",
+      "sources": [
+        {
+          "title": "华为 · Hot Chips 31 达芬奇架构讲义",
+          "url": "https://www.old.hotchips.org/hc31/HC31_1.11_Huawei.Davinci.HengLiao_v4.0.pdf"
+        },
+        {
+          "title": "华为 CANN · AI Core 基本架构与数据流",
+          "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC3/developmentguide/opdevg/Ascendcopdevg/atlas_ascendc_10_0008.html"
+        }
+      ]
+    },
+    {
+      "id": "ascend-310",
+      "vendor": "华为",
+      "name": "Ascend 310",
+      "year": 2018,
+      "kind": "NPU",
+      "title": "摄像头送来一帧画面，芯片如何接手",
+      "compute": "两个达芬奇 AI Core 与 CPU、视频和图像编解码模块集成在一颗芯片上。视频模块能先把压缩码流还原成图像，再交给神经网络识别。",
+      "memory": "框图中有 8 MB 片上缓冲和两路 64 位 LPDDR4X 接口。把图像分块后，卷积窗口重叠的像素可以在片上复用。",
+      "fabric": "芯片提供千兆以太网、USB 3.0 和 PCIe 3.0 接口，既可从网络接收数据，也可与主机交换输入和识别结果。",
+      "takeaway": "评估边缘检测系统时，分别给解码、缩放、模型推理和结果回传计时。若多路视频一接入就开始排队，先确定堵在哪一段，再决定是否缩小模型。",
+      "sources": [
+        {
+          "title": "华为 · Hot Chips 31 昇腾 310 框图",
+          "url": "https://www.old.hotchips.org/hc31/HC31_1.11_Huawei.Davinci.HengLiao_v4.0.pdf#page=24"
+        },
+        {
+          "title": "华为 · 昇腾历代芯片回顾与规划",
+          "url": "https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech"
+        }
+      ]
+    },
+    {
+      "id": "ascend-310p",
+      "vendor": "华为",
+      "name": "Ascend 310P",
+      "year": 2022,
+      "kind": "NPU",
+      "title": "把图片解码和推理放在一张卡上",
+      "compute": "以 Atlas 300I Pro 为例，一张卡搭载一颗 310P，集成通用处理器、AI Core 与编解码模块。华为给出的单卡 INT8 峰值为 140 TOPS。",
+      "memory": "该卡配备 24 GB LPDDR4X，标称总带宽为 204.8 GB/s。模型权重、图像帧和中间特征图都要占用卡上内存。",
+      "fabric": "推理卡以 PCIe 4.0 x16 连接服务器。主机可以发送压缩图片，让卡端完成解码，减少通过总线传送的原始像素。",
+      "takeaway": "做文字识别时，用同一批图片比较两条路径。一条让主机先解码，一条把压缩图片交给卡。记录每秒处理的图片数和高峰期的排队时间。",
+      "sources": [
+        {
+          "title": "华为 · Atlas 300I Pro 芯片与卡型",
+          "url": "https://www.hiascend.com/doc_center/source/zh/Atlas%20300I%20Pro%20Inference%20Card/Atlas%20300I%20Pro%20Inference%20Card/300Ipro_002.html"
+        },
+        {
+          "title": "华为 · Atlas 300I Pro 技术规格",
+          "url": "https://e.huawei.com/cn/products/computing/ascend/atlas-300-ai"
+        },
+        {
+          "title": "昇腾社区 · 2022 年推理服务器适配案例",
+          "url": "https://www.hiascend.com/activities/dynamic-news/20220402-2"
+        }
+      ]
+    },
+    {
+      "id": "ascend-910",
+      "vendor": "华为",
+      "name": "Ascend 910",
+      "year": 2019,
+      "kind": "NPU",
+      "title": "32 个矩阵引擎怎样分摊一层训练",
+      "compute": "初代 910 集成 32 个 3D Cube 计算引擎。训练全连接层时，可以把输出矩阵划成多块，分派给不同的 AI Core，各自累加乘积。",
+      "memory": "2019 年的架构图列出 32 MB 片上缓冲和四组 HBM 2.0 接口。让同一块权重参与多次计算，可以降低反复读取外部内存的开销。",
+      "fabric": "华为当年的训练服务器把八颗 910 放在一起。采用数据并行时，各卡处理不同批次，再同步梯度，才能让模型参数保持一致。",
+      "takeaway": "把训练从单卡扩到八卡时，先固定每卡批量，比较每步耗时。如果最后几层的梯度同步拖长了一步训练，可以试着在反向传播期间提前发送已算好的梯度。",
+      "sources": [
+        {
+          "title": "华为 · Hot Chips 31 昇腾 910 框图",
+          "url": "https://www.old.hotchips.org/hc31/HC31_1.11_Huawei.Davinci.HengLiao_v4.0.pdf#page=25"
+        },
+        {
+          "title": "《华为技术》· 昇腾 910 与多芯片训练",
+          "url": "https://www-file.huawei.com/dam/asset/view/16e454a6db99405383c30ddabe33e534.pdf#page=19"
+        }
+      ]
+    },
+    {
+      "id": "ascend-910b",
+      "vendor": "华为",
+      "name": "Ascend 910B",
+      "year": 2024,
+      "kind": "NPU",
+      "title": "矩阵核与向量核各自运行程序",
+      "compute": "910B 采用分离架构。矩阵核 AIC 和向量核 AIV 各有标量单元，能独立加载代码。两个核可以同时工作，也需要在交换数据时约好顺序。",
+      "memory": "以 Atlas A2 为例，AIC 通过 L1 和 L0 缓冲处理矩阵，AIV 用 UB 缓冲处理向量。两类核通过全局内存交接中间结果。",
+      "fabric": "扩展到服务器时还要考虑跨机通信。以 Atlas 800T A2 为例，整机提供八个 200GE 接口，支持 RoCE 网络传输。",
+      "takeaway": "优化注意力算子时，先查矩阵核算完一块分数后，向量核要等多久才能开始算 Softmax。若等待占比高，可以试验双缓冲，让搬运和计算重叠。",
+      "sources": [
+        {
+          "title": "华为 · CANN Kit 处理器架构对照",
+          "url": "https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/cannkit-migration-guidance-overview/"
+        },
+        {
+          "title": "华为 CANN · A2 计算核与缓冲区",
+          "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC3/developmentguide/opdevg/Ascendcopdevg/atlas_ascendc_10_0008.html"
+        },
+        {
+          "title": "华为 · Atlas 800T A2 服务器规格",
+          "url": "https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a2"
+        }
+      ]
+    },
+    {
+      "id": "ascend-910c",
+      "vendor": "华为",
+      "name": "Ascend 910C",
+      "year": 2025,
+      "kind": "NPU",
+      "title": "一个封装里，两颗计算芯粒如何配合",
+      "compute": "华为云在 CloudMatrix384 论文中披露，910C 将两颗计算芯粒封装在一起。每颗芯粒有 24 个矩阵核和 48 个向量核，分别处理矩阵乘法与逐元素运算。",
+      "memory": "每颗芯粒对应 64 GB 内存，带宽最高 1.6 TB/s。论文中整颗 910C 的 128 GB 容量和 3.2 TB/s 带宽是两侧合计值。",
+      "fabric": "封装内的芯粒间通道每方向最高 270 GB/s。向外还有灵衢和 RDMA 两套接口，分别承担超节点内部和跨超节点通信。",
+      "takeaway": "分配专家模型的权重时，先按每颗芯粒的本地容量计算能放几个专家，再统计路由后有多少数据要跨芯粒传送。这部分通信也会影响推理速度。",
+      "sources": [
+        {
+          "title": "华为云 · CloudMatrix384 论文 §3.3.1",
+          "url": "https://arxiv.org/html/2506.12708v1#S3.SS3.SSS1"
+        },
+        {
+          "title": "华为 · 昇腾 910C 与 Atlas 900",
+          "url": "https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech"
+        }
+      ]
+    },
+    {
+      "id": "cloudmatrix384",
+      "vendor": "华为",
+      "name": "CloudMatrix384",
+      "year": 2025,
+      "kind": "系统",
+      "title": "让 384 颗 NPU 分工服务一次推理",
+      "compute": "华为云将 384 颗 910C 和 192 颗鲲鹏 CPU 组成超节点。服务软件可以把输入预填充、逐词解码和缓存分开调度，各阶段按需求分配资源。",
+      "memory": "CPU 侧的内存通过灵衢汇成共享内存池。重复请求出现时，可以取回已有的键值缓存，省去对相同上下文的重复计算。",
+      "fabric": "48 个计算节点经板上和机柜两级交换互联。论文中的 UB 指灵衢总线 Unified Bus，AI Core 内部的同名缩写指统一缓冲区。",
+      "takeaway": "论文的 EP320 方案把专家分布到大量芯粒上。可分别测量词元发往专家、专家计算和结果汇总的耗时，观察热门专家是否让其他芯粒等待。",
+      "sources": [
+        {
+          "title": "华为云 · CloudMatrix384 架构与专家并行",
+          "url": "https://arxiv.org/html/2506.12708v1"
+        },
+        {
+          "title": "华为 · Atlas 900 与云服务实例的关系",
+          "url": "https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech"
+        }
+      ]
+    },
+    {
+      "id": "ascend-950",
+      "vendor": "华为",
+      "name": "Ascend 950PR / 950DT",
+      "year": 2025,
+      "kind": "NPU",
+      "title": "同一款计算芯片，为何配两种内存",
+      "compute": "两款 950 共用计算裸片。向量计算支持 SIMD 和 SIMT 两种编程模型，可分别处理成片的规则数据与分散的索引访问。",
+      "memory": "按华为公开规格，950PR 配 HiBL 1.0，面向预填充和推荐。950DT 配 HiZQ 2.0，面向解码和训练，标称容量 144 GB、带宽 4 TB/s。",
+      "fabric": "华为给出的系列互联带宽为 2 TB/s。以 950DT 构建的 Atlas 950 超节点用灵衢连接板内、板间和不同机架的设备。",
+      "takeaway": "评估长对话时，分别记录从提交问题到首字出现的等待时间、后续每个词元的生成间隔，再换几个批量大小重测。两种内存配置的差异会随请求形态变化。",
+      "sources": [
+        {
+          "title": "华为 · 950 系列设计与 HBM 配置",
+          "url": "https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech"
+        },
+        {
+          "title": "昇腾社区 · CANN 9.2.0 对 950 系列的支持",
+          "url": "https://www.hiascend.com/productbulletins/detail/830"
+        },
+        {
+          "title": "华为 · Atlas 950 互联拓扑",
+          "url": "https://www.huawei.com/cn/news/2025/9/hc-superpod-innovation"
+        }
+      ]
+    },
+    {
+      "id": "atlas-960",
+      "vendor": "华为",
+      "name": "Atlas 960 超节点",
+      "year": 2026,
+      "kind": "系统",
+      "status": "发布时在测",
+      "title": "把光引擎移近芯片，连接数千张卡",
+      "compute": "华为在 2026 年 9 月发布的昇腾 960 超节点方案可扩至 4096 卡。发布时系统仍在测试，公开的 FP8、FP4 峰值对应整套系统。",
+      "memory": "灵衢将不同物理服务器上的内存统一编址，让处理器能够访问远端数据。实际访问仍要经过互联，需要区分本地读取与跨机读取的时延。",
+      "fabric": "短距离用铜，长距离用光。华为采用近封装光学技术（NPO），把 Hi-ONE 光引擎放在芯片附近，让电信号经过更短的布线就能转换成光信号。",
+      "takeaway": "训练跨机专家模型时，保持总词元数不变，逐步把专家从机内分散到不同机架。记录最慢一组完成通信的时间，观察模型并行度的收益在哪一步被抵消。",
+      "sources": [
+        {
+          "title": "华为 · 2026 年昇腾 960 超节点发布",
+          "url": "https://www.huawei.com/cn/news/2026/9/hc-ascend960-supernode"
+        },
+        {
+          "title": "华为 · Peerium 架构及系统测试进展",
+          "url": "https://www.huawei.com/cn/news/2026/9/new-computing-architecture-peerium"
+        }
+      ]
+    },
+    {
+      "id": "v100",
+      "vendor": "NVIDIA",
+      "name": "V100 · Volta",
+      "year": 2017,
+      "kind": "GPU",
+      "title": "让一组线程合力完成矩阵乘加",
+      "compute": "第一代 Tensor Core 一次处理 4×4 的矩阵乘加，可用 FP16 输入、FP32 累加。编程时，32 个线程组成的线程束协作处理更大的矩阵分块。",
+      "memory": "每个流式多处理器将一级缓存与共享内存合并到同一片上存储中。程序可把 HBM2 里的矩阵切成小块，搬进共享内存反复使用。",
+      "fabric": "搭载 V100 的 DGX-1 用第二代 NVLink 将 8 块 GPU 连成混合立方网格。各对 GPU 之间的直连路径并不相同。",
+      "takeaway": "训练卷积网络时，先检查通道排列和分块是否适合矩阵乘法。若每一步都要重排张量，省下的乘加时间可能被额外读写抵消。",
+      "sources": [
+        {
+          "title": "NVIDIA Volta 架构白皮书",
+          "url": "https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf"
+        },
+        {
+          "title": "NVIDIA DGX-1 系统架构白皮书",
+          "url": "https://images.nvidia.com/content/pdf/dgx1-v100-system-architecture-whitepaper.pdf"
+        }
+      ]
+    },
+    {
+      "id": "a100",
+      "vendor": "NVIDIA",
+      "name": "A100 · Ampere",
+      "year": 2020,
+      "kind": "GPU",
+      "title": "把下一块矩阵提前搬进来",
+      "compute": "第三代 Tensor Core 引入 TF32，能读取 FP32 数据，以较低的尾数精度相乘并用 FP32 累加。对符合 2∶4 稀疏规则的权重，还能跳过零值运算。",
+      "memory": "异步复制指令能把全局内存中的数据直接送进共享内存，省去通用寄存器中转。线程可以在计算当前分块的同时预取下一块。",
+      "fabric": "第三代 NVLink 在 A100 SXM 上提供每卡合计 600 GB/s 的双向带宽。多卡训练时，梯度同步会占用这些链路。",
+      "takeaway": "比较普通矩阵乘法和双缓冲版本时，要同时观察等待内存的时间和活跃线程块数量。两套缓冲占用更多共享内存，可能压低并发度。",
+      "sources": [
+        {
+          "title": "NVIDIA Ampere 架构详解",
+          "url": "https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/"
+        },
+        {
+          "title": "NVIDIA Ampere 异步搬运指南",
+          "url": "https://developer.nvidia.com/blog/controlling-data-movement-to-boost-performance-on-ampere-architecture/"
+        }
+      ]
+    },
+    {
+      "id": "h100",
+      "vendor": "NVIDIA",
+      "name": "H100 · Hopper",
+      "year": 2022,
+      "kind": "GPU",
+      "title": "交给硬件算地址，让线程专心做乘法",
+      "compute": "第四代 Tensor Core 支持 FP8。Transformer Engine 结合缩放因子和更高精度的计算路径，让不同层按数值范围选用合适的精度。",
+      "memory": "张量内存加速器 TMA 根据张量描述符和分块坐标计算地址。一个线程就能发起整块数据的异步搬运，其他线程可继续计算。",
+      "fabric": "在配备第四代 NVLink 的 H100 SXM 系统中，每卡双向总带宽为 900 GB/s。NVSwitch 负责在多块 GPU 间转发数据。",
+      "takeaway": "做分块注意力时，让一组线程预取下一批键和值，另一组处理当前分块。分块太小容易频繁等待，太大又会挤占共享内存。",
+      "sources": [
+        {
+          "title": "NVIDIA Hopper 架构详解",
+          "url": "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+        },
+        {
+          "title": "NVIDIA · WGMMA 编程指南",
+          "url": "https://docs.nvidia.com/cutlass/4.5.2/media/docs/pythonDSL/mma_docs/wgmma_programming.html"
+        }
+      ]
+    },
+    {
+      "id": "h200",
+      "vendor": "NVIDIA",
+      "name": "H200 · Hopper",
+      "year": 2023,
+      "kind": "GPU",
+      "title": "同一代计算单元，换上更大的显存",
+      "compute": "H200 沿用 Hopper 的第四代 Tensor Core 和 Transformer Engine。用相同精度和算子与 H100 比较，更容易看清显存升级对不同负载的影响。",
+      "memory": "单卡搭载 141 GB HBM3e，峰值带宽为 4.8 TB/s。生成文本时，每个请求都要保存历史词元的键值缓存，它与权重共享这部分空间。",
+      "fabric": "H200 NVL 可通过 NVLink 桥连接两块或四块 GPU。模型分片跨卡传递时，仍需单独估计通信开销。",
+      "takeaway": "把输入长度固定，逐步增加并发请求，记录每个请求的生成速度和显存余量。若原来的问题是键值缓存放不下，新增容量会直接改变可服务的批量。",
+      "sources": [
+        {
+          "title": "NVIDIA H200 产品规格",
+          "url": "https://www.nvidia.com/en-us/data-center/h200/"
+        },
+        {
+          "title": "NVIDIA Hopper 架构详解",
+          "url": "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/"
+        }
+      ]
+    },
+    {
+      "id": "b200",
+      "vendor": "NVIDIA",
+      "name": "B200 · Blackwell",
+      "year": 2024,
+      "kind": "GPU",
+      "title": "两颗裸片如何协同工作",
+      "compute": "第五代 Tensor Core 支持 NVFP4。标准一维格式把 16 个四位浮点数分为一组，共用一个八位缩放因子，整张量另有一个缩放因子。",
+      "memory": "B200 支持最高 180 GB 显存。按低精度存储能减少读取权重的字节数，估算模型占用时还得计入每组缩放因子和保留高精度的层。",
+      "fabric": "两颗裸片以 10 TB/s 的片间链路组成一个 GPU。跨 GPU 时走第五代 NVLink，单卡双向总带宽为 1.8 TB/s。",
+      "takeaway": "把模型量化到四位时，可逐层恢复高精度，检查哪些层最影响输出质量。再测首词延迟和逐词生成速度，区分矩阵运算与读取权重各自的收益。",
+      "sources": [
+        {
+          "title": "NVIDIA Blackwell 架构",
+          "url": "https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/"
+        },
+        {
+          "title": "NVIDIA Blackwell 调优指南",
+          "url": "https://docs.nvidia.com/cuda/blackwell-tuning-guide/"
+        },
+        {
+          "title": "NVIDIA NVFP4 格式说明",
+          "url": "https://developer.nvidia.com/nvfp4"
+        }
+      ]
+    },
+    {
+      "id": "b300",
+      "vendor": "NVIDIA",
+      "name": "B300 · Blackwell Ultra",
+      "year": 2025,
+      "kind": "GPU",
+      "title": "矩阵乘法加快后，指数运算也要跟上",
+      "compute": "注意力要在两次矩阵乘法之间用 softmax 把分数转成概率。Blackwell Ultra 提升了特殊函数单元的指数运算吞吐量，让这一环节更快。",
+      "memory": "架构文档给出的单 GPU 配置为 288 GB HBM3e，峰值带宽 8 TB/s。两颗裸片共享具有一致性的二级缓存，程序能在同一个设备上安排计算。",
+      "fabric": "DGX B300 在一台服务器中配备 8 块 B300。第五代 NVLink 经交换芯片连接 GPU，供跨卡归约和分片交换使用。",
+      "takeaway": "测试长提示词时，可把注意力耗时拆成矩阵乘法、归一化和访存三部分。若主要时间花在读取键值缓存，指数运算加速对总延迟的改善就有限。",
+      "sources": [
+        {
+          "title": "NVIDIA Blackwell Ultra 架构详解",
+          "url": "https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/"
+        },
+        {
+          "title": "NVIDIA DGX B300 系统手册",
+          "url": "https://docs.nvidia.com/dgx/dgxb300-user-guide/introduction-to-dgxb300.html"
+        }
+      ]
+    },
+    {
+      "id": "rubin",
+      "vendor": "NVIDIA",
+      "name": "Rubin GPU",
+      "year": 2026,
+      "kind": "GPU",
+      "title": "注意力分数也能在计算途中压缩",
+      "compute": "Rubin 支持在算出注意力分数后按 2∶4 结构压缩中间结果，并生成位置元数据。后续 softmax 和与值矩阵相乘的步骤可以利用这些稀疏数据。",
+      "memory": "两颗计算裸片组成一个 GPU，配备最高 288 GB HBM4，峰值带宽可达 22 TB/s。中间分数压缩后，后续阶段读写的数据量也会下降。",
+      "fabric": "第六代 NVLink 每卡双向带宽达 3.6 TB/s。带计数的写操作可追踪远端数据到达进度，减少跨 GPU 的同步开销。",
+      "takeaway": "长上下文推理可分别测试稠密和稀疏注意力。省去部分分数可能改变模型输出，除生成速度外，还要核对模型能否找回埋在长文里的关键信息。",
+      "sources": [
+        {
+          "title": "NVIDIA Rubin GPU 架构详解",
+          "url": "https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/"
+        }
+      ]
+    },
+    {
+      "id": "mi100",
+      "vendor": "AMD",
+      "name": "MI100 · CDNA",
+      "year": 2020,
+      "kind": "GPU",
+      "title": "向量运算和矩阵运算分工",
+      "compute": "初代 CDNA 在计算单元内引入 Matrix Core，能执行 FP16、FP32 等矩阵乘加。逐元素更新仍可交给向量单元，两条路径适合不同形状的任务。",
+      "memory": "单卡的 32 GB HBM2 供各计算单元共享。把一块输入矩阵装入片上局部存储后，同一工作组可以多次读取它，减少对显存的重复访问。",
+      "fabric": "一张卡提供三条 Infinity Fabric 链路用于 GPU 之间的直接传输，与连接主机的 PCIe 通路分工。",
+      "takeaway": "训练小模型时，可把多个形状相同的矩阵组成一个批次，再和逐个启动算子的版本比较。矩阵太小时，调度和搬运可能占去大部分时间。",
+      "sources": [
+        {
+          "title": "AMD Instinct MI100 产品手册",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/product-briefs/instinct-mi100-brochure.pdf"
+        },
+        {
+          "title": "AMD MI100 规格",
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi100.html"
+        }
+      ]
+    },
+    {
+      "id": "mi250x",
+      "vendor": "AMD",
+      "name": "MI250X · CDNA 2",
+      "year": 2021,
+      "kind": "GPU",
+      "title": "一个封装里能看到两块 GPU",
+      "compute": "第二代 CDNA 把双精度矩阵乘加引入 Matrix Core。每颗计算裸片启用 110 个计算单元，可以用矩阵指令执行科学模拟中的双精度稠密计算。",
+      "memory": "每颗计算裸片各连 64 GB HBM2e，整个模块合计 128 GB。软件将两颗裸片识别为两块 GPU，安排数据时需要区分本地与远端。",
+      "fabric": "封装内的 Infinity Fabric 在两颗裸片之间提供最高 400 GB/s 的双向总带宽。远端访问要经过这条链路。",
+      "takeaway": "把流体网格拆到两颗裸片上时，可让每边保留本地内部网格，只在每步交换边界值。对比不同切分方向，就能观察边界面积如何影响通信时间。",
+      "sources": [
+        {
+          "title": "AMD CDNA 2 架构白皮书",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/white-papers/amd-cdna2-white-paper.pdf"
+        },
+        {
+          "title": "AMD MI250X 规格",
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi200/mi250x.html"
+        }
+      ]
+    },
+    {
+      "id": "mi300x",
+      "vendor": "AMD",
+      "name": "MI300X · CDNA 3",
+      "year": 2023,
+      "kind": "GPU",
+      "title": "八颗计算芯粒如何共享缓存",
+      "compute": "八颗计算芯粒各启用 38 个计算单元，共 304 个。第三代 CDNA 的矩阵核心支持 FP8，适合将大矩阵拆成许多可并行处理的分块。",
+      "memory": "每颗计算芯粒拥有独立的 4 MB 二级缓存，八颗芯粒再共享 256 MB Infinity Cache。更大的工作集由 192 GB HBM3 承载。",
+      "fabric": "在八卡平台上，每块 GPU 可通过 Infinity Fabric 与另外七块直接通信。一次跨卡交换还要考虑各对 GPU 分别传输多少数据。",
+      "takeaway": "做矩阵乘法时，改变工作组处理输出分块的顺序，让相邻任务尽量复用同一组输入。比较二级缓存命中率和显存读流量，能看出局部复用有没有生效。",
+      "sources": [
+        {
+          "title": "AMD MI300X 技术规格",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-data-sheet.pdf"
+        },
+        {
+          "title": "AMD CDNA 3 架构白皮书",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf"
+        },
+        {
+          "title": "AMD · MI300 分块矩阵乘教程",
+          "url": "https://rocm.docs.amd.com/projects/composable_kernel/en/latest/conceptual/ck_tile/hardware/gemm_optimization.html"
+        }
+      ]
+    },
+    {
+      "id": "mi300a",
+      "vendor": "AMD",
+      "name": "MI300A · CDNA 3",
+      "year": 2023,
+      "kind": "GPU",
+      "title": "让 CPU 和 GPU 共用同一份数据",
+      "compute": "这个加速处理器在同一封装里集成 24 个 Zen 4 CPU 核心和 228 个 CDNA 3 GPU 计算单元，可把串行控制与大规模并行计算分开执行。",
+      "memory": "CPU 和 GPU 共享 128 GB HBM3 与 Infinity Cache。两者可在同一内存池中访问数据，省去传统独立显卡上常见的整段数据复制。",
+      "fabric": "封装内的一致性互联把 CPU、GPU 和内存控制器连接起来。程序仍需同步读写顺序，确保上一阶段的计算已经完成。",
+      "takeaway": "在迭代求解器中，让 GPU 更新网格，CPU 检查收敛条件。对比每步检查和每隔几步检查的时间，能看出即使免去复制，频繁同步也会影响速度。",
+      "sources": [
+        {
+          "title": "AMD MI300A 系统指南",
+          "url": "https://instinct.docs.amd.com/projects/amdgpu-docs/en/latest/gpu-partitioning/mi300a/index.html"
+        },
+        {
+          "title": "AMD CDNA 3 架构白皮书",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf"
+        }
+      ]
+    },
+    {
+      "id": "mi325x",
+      "vendor": "AMD",
+      "name": "MI325X · CDNA 3",
+      "year": 2024,
+      "kind": "GPU",
+      "title": "增加单卡容量能省去几次跨卡通信",
+      "compute": "MI325X 延续 MI300X 的八颗计算芯粒和 304 个计算单元。两者采用相同一代的矩阵核心，可以用相同的计算精度对照显存变化。",
+      "memory": "八组 HBM3e 每组 32 GB，合计 256 GB，峰值带宽约 6 TB/s。较大的容量让权重之外还能为中间结果和键值缓存留出更多空间。",
+      "fabric": "AMD 八卡平台把 8 个加速模块连在同一底板上，显存合计约 2 TB。模型分片仍然需要通过 Infinity Fabric 交换数据。",
+      "takeaway": "若模型原本因为显存容量需要切成四份，可试着改成两份。先算清每卡的权重、激活和缓存占用，再比较减少通信与减少并行计算各自的影响。",
+      "sources": [
+        {
+          "title": "AMD CDNA 3 架构白皮书",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf"
+        },
+        {
+          "title": "AMD MI325X 八卡平台",
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi300/mi325x/platform.html"
+        }
+      ]
+    },
+    {
+      "id": "mi355x",
+      "vendor": "AMD",
+      "name": "MI355X · CDNA 4",
+      "year": 2025,
+      "kind": "GPU",
+      "title": "让一组小数共用缩放因子",
+      "compute": "第四代 CDNA 的矩阵核心支持 MXFP4、MXFP6 和 MXFP8。每组数据共享一个缩放因子，让位数有限的浮点数能适应不同数值范围。",
+      "memory": "单卡配备 288 GB HBM3e，峰值带宽为 8 TB/s。低位宽张量可减少读取的数据量，实际占用还包括每组缩放因子及内存对齐所需的空间。",
+      "fabric": "MI355X 八卡平台在同一块底板上用 Infinity Fabric 将八块 GPU 两两直连，可用于分发和汇集专家模型的输入。",
+      "takeaway": "量化专家模型时，可以让不同专家分别使用四位和六位格式，记录罕见输入的误差。还要单独测量路由时间，权重压缩未必会减少跨卡发送的激活量。",
+      "sources": [
+        {
+          "title": "AMD CDNA 架构概览",
+          "url": "https://www.amd.com/en/technologies/cdna.html"
+        },
+        {
+          "title": "AMD MI355X 平台手册",
+          "url": "https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/amd-instinct-miI355x-platform-brochure.pdf"
+        }
+      ]
+    },
+    {
+      "id": "mi455x",
+      "vendor": "AMD",
+      "name": "MI455X · CDNA 5",
+      "year": 2026,
+      "kind": "GPU",
+      "title": "让多组计算单元共用一次读取",
+      "compute": "第五代 CDNA 支持 32 线程的执行波。矩阵核心能处理多种分块缩放格式，专用数学单元还增强了双曲正切等函数的执行能力。",
+      "memory": "张量搬运单元能跳过寄存器中转，把数据异步送入局部存储。二级缓存支持多播，多个工作组处理器可复用一次读取。单 GPU 配备 432 GB HBM4。",
+      "fabric": "Helios 用 4 块 GPU 组成一个计算托盘，整柜共 72 块 GPU。机柜内的 UALoE 互联支持任意两块 GPU 间单跳通信。",
+      "takeaway": "当多个工作组要读同一块权重时，可对比开启多播前后的读取流量。再观察多卡推理中跨托盘的等待时间，判断主要瓶颈落在片内还是机柜互联。",
+      "sources": [
+        {
+          "title": "AMD CDNA 架构概览",
+          "url": "https://www.amd.com/en/technologies/cdna.html"
+        },
+        {
+          "title": "AMD MI400 系列与 Helios",
+          "url": "https://www.amd.com/en/products/accelerators/instinct/mi400.html"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v1",
+      "vendor": "Google",
+      "name": "TPU v1",
+      "year": 2017,
+      "kind": "TPU",
+      "title": "让权重留在阵列里，输入依次流过",
+      "compute": "256 × 256 个乘加单元组成脉动阵列。先装入一块权重，再让多行输入依次流过。8 位整数相乘，结果在 32 位累加器中汇总。",
+      "memory": "权重从片外 8 GiB 内存排队进入阵列。中间结果经激活函数写入 24 MiB 片上缓冲区，下一层可以直接读取。",
+      "fabric": "主机通过 PCIe Gen3 ×16 下发指令。芯片能连续执行多层推理，把输入和最终结果留给主机处理。",
+      "takeaway": "同一块权重用得越多，读一次内存就越划算。原论文中，全连接网络常常在等权重，而卷积层更容易让阵列持续工作。",
+      "sources": [
+        {
+          "title": "Google · ISCA 2017 首代 TPU",
+          "url": "https://research.google/pubs/in-datacenter-performance-analysis-of-a-tensor-processing-unit/"
+        },
+        {
+          "title": "Jouppi 等 · TPU 论文全文",
+          "url": "https://arxiv.org/abs/1704.04760"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v2",
+      "vendor": "Google",
+      "name": "TPU v2",
+      "year": 2017,
+      "kind": "TPU",
+      "title": "把浮点训练搬到脉动阵列",
+      "compute": "第二代 TPU 开始面向训练。每片有两个张量核心，阵列用 BF16 做乘法，再用 FP32 累加，以减少长点积中逐次舍入带来的误差。",
+      "memory": "Google 发布的单块训练板装有四颗芯片，合计 64 GB 高带宽内存。做模型分片时，每颗芯片只持有分配给自己的那一部分数据。",
+      "fabric": "专用高速链路把多块板卡连成 Pod，最多可容纳 256 颗芯片、512 个张量核心。云端配置名 v2-8 表示八个核心。",
+      "takeaway": "测试图像训练扩展性时，逐步增加并行副本并保持单个副本的批量不变。若吞吐增长放缓，检查数据输入和梯度同步各占了多长时间。",
+      "sources": [
+        {
+          "title": "Google Cloud · TPU v2 配置",
+          "url": "https://docs.cloud.google.com/tpu/docs/v2"
+        },
+        {
+          "title": "Google Cloud · TPU 训练板卡",
+          "url": "https://cloud.google.com/blog/products/gcp/cloud-tpu-machine-learning-accelerators-now-available-in-beta/"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v3",
+      "vendor": "Google",
+      "name": "TPU v3",
+      "year": 2018,
+      "kind": "TPU",
+      "title": "用更大内存减少反向传播的重算",
+      "compute": "每片有两个张量核心，每个核心内有两个矩阵乘法单元，另配向量和标量单元。矩阵阵列延续 BF16 乘法和 FP32 累加，适合反复执行的深度网络训练。",
+      "memory": "v3 每片配有 32 GiB HBM2，带宽为 900 GB/s。训练时可以多保留几层前向结果，减轻反向传播时的重算负担。",
+      "fabric": "一个 v2 Pod 最多连接 256 片芯片。v3 将规模扩到 1024 片，芯片按二维环面相连，每行和每列都首尾相接。",
+      "takeaway": "把图像训练从 v2 迁到 v3 后，先看增加批量能否减少重算。如果训练步骤一直在等数据预处理，增加矩阵单元也难以缩短这段等待。",
+      "sources": [
+        {
+          "title": "Google Cloud · TPU v2 配置",
+          "url": "https://docs.cloud.google.com/tpu/docs/v2"
+        },
+        {
+          "title": "Google Cloud · TPU v3 架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/v3"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v4",
+      "vendor": "Google",
+      "name": "TPU v4",
+      "year": 2021,
+      "kind": "TPU",
+      "title": "用光路交换重组训练集群",
+      "compute": "每片有两个张量核心，每个核心含四个矩阵乘法单元。另设 SparseCore 处理嵌入表的稀疏访问，让查表和稠密矩阵乘法分工。",
+      "memory": "单片配备 32 GiB HBM2，带宽为 1200 GB/s。推荐模型的查表请求按索引分散读取，访问模式与整块连续读取矩阵权重不同。",
+      "fabric": "一个 Pod 有 4096 片。小切片采用三维网格，完整的 4 × 4 × 4 立方体可借光路交换机接成三维环面，部分形状支持扭转连接。",
+      "takeaway": "训练推荐模型时，可以把嵌入表分片放在不同芯片上。若查表后的跨片交换占用大半步时，就应一起调整表的分布和切片形状。",
+      "sources": [
+        {
+          "title": "Google Cloud · TPU v4 架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/v4"
+        },
+        {
+          "title": "Google · TPU v4 光互联论文",
+          "url": "https://arxiv.org/abs/2304.01433"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v5e",
+      "vendor": "Google",
+      "name": "TPU v5e",
+      "year": 2023,
+      "kind": "TPU",
+      "title": "把四组矩阵单元装进一个张量核心",
+      "compute": "每片一个张量核心，包含四个 128 × 128 的矩阵单元、一个向量单元和一个标量单元。阵列执行矩阵乘法，向量单元接手逐元素运算。",
+      "memory": "每片 16 GiB 高带宽内存，带宽为 819 GB/s。部署模型时，权重、激活值和运行时预留空间都要从这份容量中扣除。",
+      "fabric": "每片通过四个 ICI 端口和相邻芯片通信，一个 Pod 有 256 片，组成二维环面。单片双向互联带宽为 400 GB/s。",
+      "takeaway": "做小模型微调时，先估算权重、优化器状态和激活值的总量。若只差少量空间，可对比局部重算与跨片切分各自增加的时间。",
+      "sources": [
+        {
+          "title": "Google Cloud · TPU v5e 规格",
+          "url": "https://docs.cloud.google.com/tpu/docs/v5e"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v5p",
+      "vendor": "Google",
+      "name": "TPU v5p",
+      "year": 2023,
+      "kind": "TPU",
+      "title": "让大模型训练用上三维环面",
+      "compute": "每片有两个张量核心，共八个矩阵单元，另配四个 SparseCore。稠密层和稀疏嵌入层可以分别映射到两类硬件上。",
+      "memory": "单片物理 HBM 容量为 96 GiB，官方规格表扣除系统预留后列为 95 GiB。带宽为 2765 GB/s，部署预算还应以运行时读数为准。",
+      "fabric": "三维环面上的完整 Pod 有 8960 片。云文档给出的单作业最大调度规模为 6144 片，申请资源时须区分这两个数字。",
+      "takeaway": "做多维并行时，先从训练日志里找出最频繁的梯度或激活值交换，再把这一组通信安排在合适的拓扑轴上，比较每步耗时。",
+      "sources": [
+        {
+          "title": "Google Cloud · TPU v5p 规格",
+          "url": "https://docs.cloud.google.com/tpu/docs/v5p"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu-v6e",
+      "vendor": "Google",
+      "name": "TPU v6e · Trillium",
+      "year": 2024,
+      "kind": "TPU",
+      "title": "矩阵阵列加宽，小矩阵如何填满它",
+      "compute": "v5e 的四个 128 × 128 阵列在这一代变成两个 256 × 256 阵列。向量单元和两个跨通道单元还可以处理数据运算与重排。",
+      "memory": "单片 HBM 带宽提升到 1638 GB/s。更大的矩阵阵列一次能处理更多数据，也让每次从内存读入的分块能否得到充分复用更加重要。",
+      "fabric": "沿用每个 Pod 256 片的二维环面结构。单片有四个 ICI 端口，双向互联带宽从 v5e 的 400 GB/s 提高到 800 GB/s。",
+      "takeaway": "处理形状不规则的小矩阵时，可以尝试合并短序列并改变分块尺寸。对比有效计算量和补零量，才能判断大阵列是否真正节省了时间。",
+      "sources": [
+        {
+          "title": "Google Cloud · Trillium 架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/v6e"
+        },
+        {
+          "title": "Google Cloud · TPU v5e 规格",
+          "url": "https://docs.cloud.google.com/tpu/docs/v5e"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu7x",
+      "vendor": "Google",
+      "name": "TPU7x · Ironwood",
+      "year": 2025,
+      "kind": "TPU",
+      "title": "长上下文解码如何利用多层内存",
+      "compute": "单片的两个张量核心配合四个 SparseCore，矩阵单元采用 256 × 256 阵列。支持 FP8 矩阵计算，可用于稠密模型和混合专家模型。",
+      "memory": "每片有 192 GiB HBM，带宽约 7.38 TB/s。片上的向量内存 VMEM 容量更小、速度更快，可暂存当前分块，减少反复访问 HBM。",
+      "fabric": "单个 Pod 包含 9216 片。芯片间通过 ICI 连接，多个立方体借助光路交换机组成环面，单片双向 ICI 带宽为 1200 GB/s。",
+      "takeaway": "同时生成多条回答时，历史键值缓存会随并发量和上下文一起增长。可以逐步加大批量，观察缓存占用和相邻两个词元的生成间隔。",
+      "sources": [
+        {
+          "title": "Google Cloud · Ironwood 架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/tpu7x"
+        },
+        {
+          "title": "Google Cloud · TPU 系统架构",
+          "url": "https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm"
+        }
+      ]
+    },
+    {
+      "id": "tpu-8t",
+      "vendor": "Google",
+      "name": "TPU 8t",
+      "year": 2026,
+      "kind": "TPU",
+      "title": "把大规模预训练和稀疏查表分开处理",
+      "compute": "矩阵单元负责稠密运算，SparseCore 处理按索引查表以及随输入变化的数据收集。这样，矩阵单元可以把时间留给大块乘法。",
+      "memory": "8t 规格为 216 GB HBM 和 128 MB 片上向量内存。主机端的 Axion 处理器承担输入预处理和调度，影响芯片能否及时收到下一批数据。",
+      "fabric": "8t 超级集群用三维环面连接 9600 片。另行公布的 8tx 采用相同芯片，换用 EPYC 主机和 Boardfly 网络，面向机密计算。",
+      "takeaway": "如果训练经常停在批次交界处，分别记录输入准备、稀疏查表和梯度同步的耗时。三者都能让矩阵单元空闲，优化方法却不同。",
+      "sources": [
+        {
+          "title": "Google Cloud · 8t / 8i 技术解析",
+          "url": "https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive"
+        },
+        {
+          "title": "Google Cloud · 8tx 与 8i Max",
+          "url": "https://cloud.google.com/blog/topics/ai-infrastructure/tpu-8tx-and-tpu-8i-max"
+        }
+      ]
+    },
+    {
+      "id": "tpu-8i",
+      "vendor": "Google",
+      "name": "TPU 8i",
+      "year": 2026,
+      "kind": "TPU",
+      "title": "每生成一个词元，都要等谁",
+      "compute": "为自回归解码增加集合通信加速引擎 CAE。一次计算分布到多个核心后，引擎接手部分结果的归约与同步，缩短进入下一轮采样前的等待。",
+      "memory": "单片配备 288 GB HBM 和 384 MB 片上向量内存，可把部分常用键值缓存留在片上。8i Max 则将两颗 8i 集成在同一封装中。",
+      "fabric": "Boardfly 拓扑为频繁的全互连通信缩短路径。按 Google 公布的 8i 方案，最多 1024 颗活跃芯片之间的最远路径为七跳。",
+      "takeaway": "混合专家模型每轮解码都可能把词元发给不同的专家。压测时可固定并发量，分别记录专家交换耗时和最慢请求的逐词元延迟。",
+      "sources": [
+        {
+          "title": "Google Cloud · 8t / 8i 技术解析",
+          "url": "https://cloud.google.com/blog/products/compute/tpu-8t-and-tpu-8i-technical-deep-dive"
+        },
+        {
+          "title": "Google Cloud · 8tx 与 8i Max",
+          "url": "https://cloud.google.com/blog/topics/ai-infrastructure/tpu-8tx-and-tpu-8i-max"
+        }
+      ]
+    },
+    {
+      "id": "inf1",
+      "vendor": "AWS",
+      "name": "Inferentia",
+      "year": 2019,
+      "kind": "ASIC",
+      "title": "把推理模型拆成流水线",
+      "compute": "首代 Inferentia 每片集成四个 NeuronCore-v1，支持 INT8、FP16 和 BF16 运算。不同核心可以分段执行推理模型。",
+      "memory": "单片配备 8 GiB 设备内存，供参数和中间结果共享，带宽为 50 GiB/s。划分模型时要为各段的临时数据留出空间。",
+      "fabric": "NeuronLink 支持把多个核心接成流水线。不同请求能够同时处于不同阶段，前一段的输出会交给后一段继续处理。",
+      "takeaway": "把网络平均分成四段不一定能让四个核心同样忙。可分别测量各段执行时间，移动最慢一段的边界，再看整条流水线的吞吐变化。",
+      "sources": [
+        {
+          "title": "AWS Neuron · Inferentia 存档",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/archive/arch/neuron-hardware/inferentia.html"
+        }
+      ],
+      "status": "历史架构"
+    },
+    {
+      "id": "inf2",
+      "vendor": "AWS",
+      "name": "Inferentia2",
+      "year": 2023,
+      "kind": "ASIC",
+      "title": "让一份模型跨芯片完成推理",
+      "compute": "每片有两个 NeuronCore-v2，指令集支持动态形状与控制流。除张量和向量引擎外，还能通过通用 SIMD 引擎实现自定义算子。",
+      "memory": "单片配备 32 GiB HBM，用于存放模型状态。DMA 引擎搬运数据时可直接压缩或解压，减少单独执行转换的步骤。",
+      "fabric": "一个 Inf2 实例最多集成 12 颗 Inferentia2 芯片。每片的两条 NeuronLink-v2 链路用于交换分布式推理的中间结果。",
+      "takeaway": "同一个模型能放进少量芯片时，也可以尝试进一步切分。比较首词元延迟和后续词元间隔，观察并行计算节约的时间能否覆盖新增通信。",
+      "sources": [
+        {
+          "title": "AWS Neuron · Inferentia2 架构",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/inferentia2.html"
+        },
+        {
+          "title": "AWS Neuron · Trainium / Inferentia2 架构",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html"
+        }
+      ]
+    },
+    {
+      "id": "trn1",
+      "vendor": "AWS",
+      "name": "Trainium",
+      "year": 2022,
+      "kind": "ASIC",
+      "title": "四类计算引擎怎样协同训练",
+      "compute": "首代 Trainium 每片有两个 NeuronCore-v2。每个核心内，张量、向量、标量和通用 SIMD 引擎可以异步工作，编译器根据数据依赖插入同步。",
+      "memory": "单片配有 32 GiB HBM。输入分块先进入片上的状态缓冲区 SBUF，矩阵乘法产生的部分和暂存在 PSUM，完成累加后再交给后续运算。",
+      "fabric": "每片有四条 NeuronLink-v2 链路，最多 16 颗 Trainium 可以在同一台 Trn1 实例内协同工作，也支持跨片共享内存资源。",
+      "takeaway": "将训练中的矩阵乘法、归一化和参数更新分配给不同引擎后，检查引擎之间的依赖。如果中间结果还未写完，后续引擎只能等待。",
+      "sources": [
+        {
+          "title": "AWS Neuron · Trainium 架构",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium.html"
+        },
+        {
+          "title": "AWS Neuron · Trainium / Inferentia2 架构",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html"
+        }
+      ]
+    },
+    {
+      "id": "trn2",
+      "vendor": "AWS",
+      "name": "Trainium2",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "矩阵运算和数据搬运怎样同时进行",
+      "compute": "八个 NeuronCore-v3 各有独立的张量、向量等执行引擎。张量引擎支持双倍吞吐的 FP8 矩阵乘法，输入格式和数据布局都会影响能否用上这一模式。",
+      "memory": "四组 HBM 合计 96 GiB，带宽为 3 TB/s。128 个 DMA 引擎负责搬运数据，片上 SBUF 暂存输入，PSUM 留住分块乘法的部分和。",
+      "fabric": "每片有四条 NeuronLink-v3 链路和 20 个专门处理集合通信的核心。跨芯片的结果合并可由专门的硬件协调。",
+      "takeaway": "编写矩阵乘法内核时，可让 DMA 预取下一块输入，同时计算当前块。若两块同时放不进片上缓冲区，就要缩小分块或减少中间结果。",
+      "sources": [
+        {
+          "title": "AWS Neuron · Trainium2 内核指南",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium2_arch.html"
+        },
+        {
+          "title": "AWS Neuron · Trainium / Inferentia2 架构",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/nki/guides/architecture/trainium_inferentia2_arch.html"
+        }
+      ]
+    },
+    {
+      "id": "trn3",
+      "vendor": "AWS",
+      "name": "Trainium3",
+      "year": 2025,
+      "kind": "ASIC",
+      "title": "把低精度计算和动态形状带进训练",
+      "compute": "八个 NeuronCore-v4 支持分块共享缩放因子的 MXFP8 和 MXFP4。指令集还可处理动态形状与控制流，通用 SIMD 引擎可执行自定义算子。",
+      "memory": "每片有 144 GiB 设备内存，带宽为 4.9 TB/s。DMA 搬运时还能执行部分计算，减少独立处理这些数据所需的读写。",
+      "fabric": "NeuronLink-v4 提供每片 2.56 TB/s 的设备间带宽，支持跨设备内存池。另有 16 个通信核心协调服务器内外的集合操作。",
+      "takeaway": "同一模型改用更低精度后，先核对训练收敛或推理质量，再追踪格式转换、内存搬运和通信时间。保留 BF16 的算子不会获得相同收益。",
+      "sources": [
+        {
+          "title": "AWS Neuron · Trainium3 架构",
+          "url": "https://awsdocs-neuron.readthedocs-hosted.com/en/latest/platforms/arch/neuron-hardware/trainium3.html"
+        }
+      ]
+    },
+    {
+      "id": "maia-100",
+      "vendor": "Microsoft",
+      "name": "Maia 100",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "把张量、向量和搬运引擎编成一组",
+      "compute": "全片分为 16 个计算簇，每簇有四个计算块。块内的张量单元支持 MX 低精度格式，向量引擎负责 FP32 和 BF16 运算，硬件信号量协调异步执行。",
+      "memory": "64 GB HBM2E 提供 1.8 TB/s 带宽。两级片上暂存区共约 500 MB，由软件显式管理，搬运引擎可以按张量分片组织读写。",
+      "fabric": "片上网格连接各个计算簇，片外通过 12 路 400 GbE 接入后端网络。加速器可直接相连，也能借助交换机扩展。",
+      "takeaway": "将矩阵乘法和激活函数放在一起执行时，可以让中间结果留在暂存区。逐步增大分块，观察省下的外存读写与增加的同步等待如何变化。",
+      "sources": [
+        {
+          "title": "Microsoft · Hot Chips 2024 架构报告",
+          "url": "https://hc2024.hotchips.org/assets/program/conference/day2/81_HC2024.Microsoft.Xu.Ramakrishnan.final.v2.pdf"
+        }
+      ]
+    },
+    {
+      "id": "maia-200",
+      "vendor": "Microsoft",
+      "name": "Maia 200",
+      "year": 2026,
+      "kind": "ASIC",
+      "title": "围绕低精度推理设计数据通路",
+      "compute": "张量核心原生执行 FP8 和 FP4 运算。专用数据搬运引擎和片上网络把低精度数据送到计算单元，服务于反复生成词元的推理任务。",
+      "memory": "每片搭配 216 GB HBM3e，带宽为 7 TB/s，片上还有 272 MB SRAM。当前分块可在片上复用，降低多次读取同一份权重的开销。",
+      "fabric": "每个托盘内的四个加速器直接全互联。更大的集群通过两级以太网连接，按微软公布的设计，最多连接 6144 个加速器。",
+      "takeaway": "部署量化模型时，可对比托盘内和跨托盘切分的逐词元延迟。若降低精度节省的时间被跨设备同步抵消，就需要重新安排模型分片。",
+      "sources": [
+        {
+          "title": "Microsoft · Maia 200 设计",
+          "url": "https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/"
+        }
+      ]
+    },
+    {
+      "id": "maia-300",
+      "vendor": "Microsoft",
+      "name": "Maia 300",
+      "year": 2026,
+      "kind": "ASIC",
+      "title": "让计算靠近自己的那一份内存",
+      "compute": "微软把计算、内存控制和输入输出分到不同芯粒。软件定义的数据流架构显式控制搬运，尽量让负责计算的区域就近读取数据。",
+      "memory": "采用非统一内存访问结构，跨区域访问的代价不同。八组 HBM4 共 288 GB，设计带宽为 18 TB/s，片上 SRAM 由软件管理。",
+      "fabric": "每个机架的 96 个加速器组成一个 Pod。两级以太网架构设计上可连接 12288 个加速器，预填充和解码节点可直接传输键值缓存。",
+      "takeaway": "拆分预填充和解码之后，比较两端的排队时间、键值缓存的传输时间和本地访存比例。更灵活的调度也可能让数据走更远的路。",
+      "sources": [
+        {
+          "title": "Microsoft Azure · Maia 300 架构",
+          "url": "https://azure.microsoft.com/en-us/blog/deep-dive-into-azure-maia-300-architecture/"
+        }
+      ],
+      "status": "已公布设计"
+    },
+    {
+      "id": "mtia-100",
+      "vendor": "Meta",
+      "name": "MTIA 100",
+      "year": 2023,
+      "kind": "ASIC",
+      "title": "把一块推荐芯片分给多个请求",
+      "compute": "第一代 MTIA 的 64 个处理单元排成 8 × 8 网格。每个单元内有两个 RISC-V 核心，另配矩阵乘法、累加和非线性运算等专用硬件。",
+      "memory": "每个处理单元有 128 KB 本地 SRAM，所有单元共享 128 MB 片上 SRAM。访问频率较低的数据可以放在片外 LPDDR5 中。",
+      "fabric": "网格可以整体执行一项任务，也能拆成多个子网格。Meta 展示的服务器通过多级 PCIe 交换机连接 12 个加速器。",
+      "takeaway": "比较两种推荐服务调度方法，一种用整个网格处理大批量，另一种拆成子网格同时处理多个小请求。记录吞吐和排队时长，判断何时适合拆分。",
+      "sources": [
+        {
+          "title": "Meta AI · 第一代 MTIA",
+          "url": "https://ai.meta.com/blog/meta-training-inference-accelerator-AI-MTIA/"
+        },
+        {
+          "title": "Meta AI · MTIA 300 至 500",
+          "url": "https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/"
+        }
+      ]
+    },
+    {
+      "id": "mtia-200",
+      "vendor": "Meta",
+      "name": "MTIA 200",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "小批量推荐怎样用好片上存储",
+      "compute": "第二代 MTIA 用 8 × 8 个处理单元组成网格，改进稀疏计算的流水线。推荐模型既要读取离散特征，也要用稠密层给候选内容打分。",
+      "memory": "每个处理单元有 128 KB 本地存储，全片配有 128 MB 片上内存和 64 GB LPDDR5，可把频繁访问的数据留在更近的一层。",
+      "fabric": "新一代片上网络把不同处理单元连接起来，带宽提高到上一代的两倍，以减少网格内部交换中间结果的等待。",
+      "takeaway": "推荐服务不一定能凑齐大批量请求。可以固定响应时间上限，对比把热点特征留在片上和每次都访问外部内存时的吞吐量。",
+      "sources": [
+        {
+          "title": "Meta AI · 第二代 MTIA",
+          "url": "https://ai.meta.com/blog/next-generation-meta-training-inference-accelerator-AI-MTIA/"
+        },
+        {
+          "title": "Meta AI · MTIA 300 至 500",
+          "url": "https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/"
+        }
+      ]
+    },
+    {
+      "id": "mtia-300",
+      "vendor": "Meta",
+      "name": "MTIA 300",
+      "year": 2026,
+      "kind": "ASIC",
+      "title": "让网卡和通信引擎进入芯片封装",
+      "compute": "12 × 6 个处理单元承担计算，单元中集成 RISC-V 向量核心和点积引擎。另有 16 个消息引擎，专门协调推荐模型训练时的跨片通信。",
+      "memory": "计算芯粒与多组 HBM 集成在同一封装内。DMA 在本地暂存区和其他存储之间搬运数据，近存计算单元可直接执行归约。",
+      "fabric": "两个网络芯粒各有六个 800 Gbps 网卡，合计 I/O 带宽为 1.2 TB/s。数据从加速器到网卡无需再经主机 PCIe 总线。",
+      "takeaway": "嵌入表分散在多台设备上，训练时要频繁交换查表结果。用时间线观察全互换是否能和稠密层重叠，便能评估独立通信引擎带来的收益。",
+      "sources": [
+        {
+          "title": "Meta 工程团队 · MTIA 300 互联",
+          "url": "https://engineering.fb.com/2026/08/24/networking-traffic/mtia-300-meta-training-chip-built-in-nics/"
+        },
+        {
+          "title": "Meta AI · MTIA 300 至 500",
+          "url": "https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/"
+        }
+      ]
+    },
+    {
+      "id": "mtia-400",
+      "vendor": "Meta",
+      "name": "MTIA 400",
+      "year": 2026,
+      "kind": "ASIC",
+      "title": "从推荐训练扩展到生成式推理",
+      "compute": "MTIA 400 把两个计算芯粒组合起来，提高计算密度，支持增强的 MX8 和 MX4 格式，让稠密矩阵计算也能使用更低精度。",
+      "memory": "按 Meta 公布的规格，400 的 HBM 带宽比 300 提高 51%。后续 450 规划再翻倍，目标是加速解码时反复读取权重的过程。",
+      "fabric": "一个机架通过交换背板连接 72 个 MTIA 400 设备，构成统一的高速互联域。后续 500 的设计则将四个较小计算芯粒按方阵排列。",
+      "takeaway": "比较这几代时要分别核对计算精度和带宽。Meta 公布的 450、500 大规模部署目标在 2027 年，不能把规划指标当成生产实测。",
+      "sources": [
+        {
+          "title": "Meta AI · MTIA 300 至 500",
+          "url": "https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/"
+        }
+      ]
+    },
+    {
+      "id": "br100",
+      "vendor": "壁仞",
+      "name": "BR100",
+      "year": 2022,
+      "kind": "GPU",
+      "title": "两块计算芯粒如何协作",
+      "compute": "BR100 把两块计算芯粒封装在一起。每个流式处理簇（SPC）由多个执行单元组成，单元内的 V-core 负责向量计算，T-core 负责张量运算。",
+      "memory": "每个处理簇配有最高 8 MB 的分布式二级缓存，可配置为临时存储区。各簇可共享数据，封装配备 64 GB HBM2E。",
+      "fabric": "两个计算芯粒通过封装内的 D2D 链路通信。扩展到封装外时可以用 BLink，架构图还画出了独立的 PCIe 接口。",
+      "takeaway": "如果两个计算簇反复读同一块权重，可以先看它能否留在共享存储里。跨芯粒复用时，还要考虑数据放在哪一侧。",
+      "sources": [
+        {
+          "title": "壁仞科技 · Hot Chips 34 架构报告",
+          "url": "https://hc34.hotchips.org/assets/program/conference/day1/GPU%20HPC/HC2022.BirenTech.MikeHong.LingjieXu.v01.pdf"
+        }
+      ]
+    },
+    {
+      "id": "mlu370",
+      "vendor": "寒武纪",
+      "name": "思元 370 · X8",
+      "year": 2021,
+      "kind": "ASIC",
+      "title": "同一块卡的两颗芯片怎样分工",
+      "compute": "MLU370-X8 用两颗 MLUarch03 架构的思元 370 芯片。板卡同时支持 INT8 推理和 FP16、BF16 等精度的训练。X4 是这个系列里的单芯版本。",
+      "memory": "双芯 X8 的 LPDDR5 总容量为 48 GB，标称总带宽为 614.4 GB/s。对照单芯 X4 的 24 GB，可以看出容量按整卡统计。",
+      "fabric": "X8 提供 4 个 MLU-Link 接口，双向聚合带宽为 200 GB/s。多卡训练还能通过寒武纪的 CNCL 通信库组织集合通信。",
+      "takeaway": "一个超过 24 GB 的模型即使小于 48 GB，也要看框架如何分配两颗芯片上的张量。按层切分时，层间激活还要跨芯传输。",
+      "sources": [
+        {
+          "title": "寒武纪 · MLU370-X8 产品规格",
+          "url": "https://www.cambricon.com/index.php?a=lists&c=index&catid=406&m=content"
+        },
+        {
+          "title": "寒武纪 · MLU370-X4 产品规格",
+          "url": "https://www.cambricon.com/index.php?a=lists&c=index&catid=371&m=content"
+        }
+      ]
+    },
+    {
+      "id": "kunlun",
+      "vendor": "百度",
+      "name": "昆仑 · K200",
+      "year": 2020,
+      "kind": "ASIC",
+      "title": "通用核心怎样配合神经网络引擎",
+      "compute": "百度在 Hot Chips 2020 展示的 K200 采用 XPU 架构。计算单元里，XPU 集群与软件定义的神经网络引擎（SDNN）分工处理不同形态的运算。",
+      "memory": "每个计算单元有 16 MB 片上存储，供 4 个集群和 4 个 SDNN 引擎使用。板卡配备 16 GB HBM，标称带宽为 512 GB/s。",
+      "fabric": "两个计算单元之间可以交换数据，并各自连向 HBM 接口。主机使用 PCIe 4.0 ×8 与板卡通信。",
+      "takeaway": "运行搜索推荐模型时，查表和稠密矩阵乘的访存方式差别很大。把两段分别计时，更容易判断瓶颈在查表还是矩阵计算。",
+      "sources": [
+        {
+          "title": "百度 · Hot Chips 32 昆仑架构报告",
+          "url": "https://hc32.hotchips.org/assets/program/conference/day2/HotChips2020_ML_Inference_Baidu_Kunlun_v5.pdf"
+        }
+      ]
+    },
+    {
+      "id": "s4000",
+      "vendor": "摩尔线程",
+      "name": "MTT S4000",
+      "year": 2023,
+      "kind": "GPU",
+      "title": "曲院 GPU 的单卡与多卡数据通路",
+      "compute": "曲院架构把张量计算、图形渲染与编解码放在同一个 GPU 平台上。训练程序通过 MUSA 软件栈调用张量核心执行矩阵运算。",
+      "memory": "单卡配有 48 GB GDDR6，位宽为 384 位。每引脚 16 Gbit/s 乘以 384，再除以 8，得到 768 GB/s 的理论带宽。",
+      "fabric": "MTLink Bridge 支持两卡、四卡和八卡互连。训练中同步梯度经过卡间链路，读本地参数则走显存接口。",
+      "takeaway": "微调时可固定每卡批量，分别记录前向、反向和梯度同步的耗时。增加卡数后，最后一项决定能否继续接近线性扩展。",
+      "sources": [
+        {
+          "title": "摩尔线程 · S4000 规格书",
+          "url": "https://docs.mthreads.com/s4000/s4000-doc-online/product_specifications/"
+        },
+        {
+          "title": "摩尔线程 · MTLink 与分布式训练",
+          "url": "https://www.mthreads.com/product/S4000"
+        }
+      ]
+    },
+    {
+      "id": "c500",
+      "vendor": "沐曦",
+      "name": "曦云 C500",
+      "year": 2024,
+      "kind": "GPU",
+      "title": "从一张 PCIe 卡扩到多卡服务器",
+      "compute": "曦云 C500 是面向训练、推理和通用计算的多精度 GPU。MXMACA 提供软件支持。公开产品页主要介绍板卡能力，未详列每个计算单元的内部布局。",
+      "memory": "板卡配有64 GB 高带宽显存。多个副本各自存放权重时，每张卡仍需为中间激活和缓存留空间，整机的总容量不能直接当作单卡容量。",
+      "fabric": "PCIe 负责连接主机，MetaXLink 支持卡间互连。厂商列出的 C500 服务器可配置最多 16 张卡，实际拓扑随整机配置变化。",
+      "takeaway": "部署大模型时先判断单卡能否容纳一个副本。放得下时可用多副本服务并发请求，切分单个模型则要额外测量卡间通信。",
+      "sources": [
+        {
+          "title": "沐曦 · 曦云 C500 板卡",
+          "url": "https://www.metax-tech.com/prod.html?cid=107&id=21"
+        },
+        {
+          "title": "沐曦 · 曦云 C500 服务器",
+          "url": "https://www.metax-tech.com/prod.html?cid=110&id=37"
+        }
+      ]
+    },
+    {
+      "id": "gaudi2",
+      "vendor": "Intel",
+      "name": "Gaudi 2",
+      "year": 2022,
+      "kind": "ASIC",
+      "title": "将矩阵运算和向量运算分开调度",
+      "compute": "2 个矩阵乘法引擎（MME）负责大部分矩阵与卷积运算，24 个可编程张量处理核心（TPC）处理更灵活的向量运算。",
+      "memory": "芯片配有 48 MB 片上 SRAM 和 96 GB HBM。反复使用的数据块尽量留在片上，就能减少对外部带宽的占用。",
+      "fabric": "主机侧为 PCIe 4.0 ×16，网络接口双向合计 600 GB/s。两种带宽分别约束主机输入和加速器间的通信。",
+      "takeaway": "以线性层接激活函数为例，前者主要依靠 MME，后者可交给 TPC。把两段衔接好，可以减少中间张量反复写出和读回的成本。",
+      "sources": [
+        {
+          "title": "Intel · Gaudi 3 白皮书及两代规格对照",
+          "url": "https://cdrdv2-public.intel.com/817486/gaudi-3-ai-accelerator-white-paper.pdf"
+        }
+      ]
+    },
+    {
+      "id": "gaudi3",
+      "vendor": "Intel",
+      "name": "Gaudi 3",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "两颗计算裸片共用一套内存空间",
+      "compute": "两颗计算裸片共含 8 个 MME 和 64 个可编程 TPC。矩阵乘、向量运算和网络传输在输入就绪后可以并行推进。",
+      "memory": "8 组 HBM2e 组成 128 GB 的统一显存，峰值带宽 3.7 TB/s。另有总计 96 MB 片上 SRAM 供计算时复用数据。",
+      "fabric": "芯片集成 24 个 200 Gbit/s RDMA 网络端口。实际部署时需要在服务器内的卡间通信和跨服务器扩展之间分配端口。",
+      "takeaway": "训练大模型时尝试将一部分梯度通信与下一段反向计算重叠。关键要看最后一批通信能否在计算结束前完成。",
+      "sources": [
+        {
+          "title": "Intel · Gaudi 3 白皮书及两代规格对照",
+          "url": "https://cdrdv2-public.intel.com/817486/gaudi-3-ai-accelerator-white-paper.pdf"
+        }
+      ]
+    },
+    {
+      "id": "wse3",
+      "vendor": "Cerebras",
+      "name": "WSE-3",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "把一整片晶圆做成计算阵列",
+      "compute": "WSE-3 在同一片晶圆上布置约 90 万个计算核心，支持稀疏线性代数。任务分散到许多小核心，每个核心只负责计算图的一部分。",
+      "memory": "44 GB 片上 SRAM 分布在各核心附近。模型映射时，需要同时考虑每个局部区域能容纳的数据和相邻区域之间的交换量。",
+      "fabric": "片上互连跨越传统裸片的边界。冗余核心和可绕行的链路让阵列能够避开制造缺陷，维持逻辑上的连通性。",
+      "takeaway": "把频繁通信的算子放在相邻区域可以缩短路径。若某个区域需要向大量远端核心广播，即使本地计算很快，通信也可能拖慢全局。",
+      "sources": [
+        {
+          "title": "Cerebras · 第三代晶圆级引擎",
+          "url": "https://www.cerebras.ai/press-release/cerebras-announces-third-generation-wafer-scale-engine"
+        },
+        {
+          "title": "Cerebras · 晶圆级容错与互连",
+          "url": "https://www.cerebras.ai/blog/100x-defect-tolerance-how-cerebras-solved-the-yield-problem"
+        }
+      ]
+    },
+    {
+      "id": "groq",
+      "vendor": "Groq",
+      "name": "GroqChip · LPU",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "编译器提前安排每一步数据流",
+      "compute": "流式执行单元按编译器生成的时间表工作。编译器同时安排计算发生的位置、输入到达的时刻以及输出交给谁。",
+      "memory": "片上 SRAM 让数据能按已知时序送入执行单元。模型权重的规模会约束单颗芯片可以承担的工作量。",
+      "fabric": "流水线可以跨芯片延伸。中间结果沿芯片间的连接送到负责下一段运算的芯片，通信也是编译调度的一部分。",
+      "takeaway": "逐词生成需要等待上一个词的结果。观察单用户生成间隔时，还要看模型被切成多少段，以及最慢的一段在哪里。",
+      "sources": [
+        {
+          "title": "Groq · LPU 流式架构",
+          "url": "https://groq.com/blog/the-groq-lpu-explained"
+        },
+        {
+          "title": "Groq · 确定性执行与可预测性",
+          "url": "https://groq.com/GroqDocs/TechDoc_Predictability.pdf"
+        }
+      ]
+    },
+    {
+      "id": "tensix",
+      "vendor": "Tenstorrent",
+      "name": "Tensix · Wormhole",
+      "year": 2024,
+      "kind": "ASIC",
+      "title": "五个 RISC-V 核怎样协同工作",
+      "compute": "一个 Tensix 单元有 5 个 RISC-V 处理器。其中两个负责读写，另外三个分别组织解包、计算和打包，让几步操作可以流水执行。",
+      "memory": "每个单元有 1.5 MB 本地 SRAM。读取端把数据块写进循环缓冲区，计算端取出数据处理，写出端负责把结果搬走。",
+      "fabric": "两张片上网络连接 Tensix 单元和 DRAM 接口。一个单元可以通过网络直接从其他单元获得输入。",
+      "takeaway": "循环缓冲区太小时，计算可能频繁等待读取。加深缓冲能容纳更多在途数据，但也会挤占存放权重和中间结果的空间。",
+      "sources": [
+        {
+          "title": "Tenstorrent · Tensix 的 RISC-V 分工",
+          "url": "https://docs.tenstorrent.com/tt-vscode-toolkit/riscv-guide/"
+        },
+        {
+          "title": "Tenstorrent · Wormhole 上的 FlashAttention",
+          "url": "https://github.com/tenstorrent/tt-metal/blob/main/tech_reports/FlashAttention/FlashAttention.md"
+        }
+      ]
+    },
+    {
+      "id": "bow",
+      "vendor": "Graphcore",
+      "name": "Bow IPU",
+      "year": 2022,
+      "kind": "ASIC",
+      "title": "每个处理单元都有自己的程序和内存",
+      "compute": "Bow IPU 有 1,472 个称为 Tile 的处理单元。各单元运行各自的程序，先做本地计算，随后同步并交换下一步需要的数据。",
+      "memory": "每个 Tile 有独立的本地存储，整颗芯片合计约 900 MB。映射计算图时，代码和数据都要占用局部空间。",
+      "fabric": "片内交换网络在 Tile 之间搬运数据，跨 IPU 则通过 IPU-Link 等链路传输。程序需要明确安排哪些数据何时交换。",
+      "takeaway": "图神经网络里不同节点的邻居数量可能相差很大。若把高度数节点都分给同一个 Tile，其余单元就可能在同步点空等。",
+      "sources": [
+        {
+          "title": "Graphcore · Bow 3D 封装与 IPU 架构",
+          "url": "https://www.graphcore.ai/posts/the-wow-factor-graphcore-systems-get-huge-power-and-efficiency-boost"
+        },
+        {
+          "title": "Graphcore · 阿贡国家实验室硬件讲义",
+          "url": "https://www.alcf.anl.gov/sites/default/files/2024-11/ANLGraphcoreWorkshopHardware.pdf"
+        }
+      ]
+    },
+    {
+      "id": "apple-m5",
+      "vendor": "Apple",
+      "name": "M5",
+      "year": 2025,
+      "kind": "SoC",
+      "title": "GPU 内的神经加速器和神经引擎",
+      "compute": "M5 的每个 GPU 核心都加入神经加速器，芯片还配有独立的 16 核神经引擎。开发者可以用 Metal 4 的张量 API 调用 GPU 侧的加速能力。",
+      "memory": "CPU、GPU 和神经引擎共享统一内存。基础款 M5 的内存带宽为 153 GB/s，操作系统、应用和模型也需要共用容量。",
+      "fabric": "不同计算单元通过片上系统访问同一个内存池。使用共享缓冲区可以减少数据复制，切换执行单元时仍要处理同步和布局转换。",
+      "takeaway": "本地运行语言模型时，可同时记录首词延迟、后续生成速度与内存压力。上下文越长，缓存与应用争用内存的影响越值得关注。",
+      "sources": [
+        {
+          "title": "Apple · M5 架构与统一内存",
+          "url": "https://www.apple.com/newsroom/2025/10/apple-unleashes-m5-the-next-big-leap-in-ai-performance-for-apple-silicon/"
+        }
+      ]
+    },
+    {
+      "id": "hexagon",
+      "vendor": "Qualcomm",
+      "name": "Hexagon NPU",
+      "year": 2026,
+      "kind": "NPU",
+      "title": "逐元素运算为何也需要专用硬件",
+      "compute": "高通 2026 年公布的 Hexagon 加入 Element Accelerator，配合标量、向量与矩阵扩展，分担 Transformer 中不同形态的运算。",
+      "memory": "高通披露这一代 NPU 的共享内存子系统扩大了 50%。更多激活和中间张量可以留在片上，减少对外部 DDR 的往返访问。",
+      "fabric": "多个执行单元通过共享内存传递数据。在整机层面，CPU、GPU 和 NPU 仍要根据算子支持情况划分任务。",
+      "takeaway": "在手机上连续处理语音、图像和文本时，可以对比连续运行与单次推理的延迟和耗电，检查频繁搬运中间结果的成本。",
+      "sources": [
+        {
+          "title": "Qualcomm · 2026 年 Hexagon 架构",
+          "url": "https://www.qualcomm.com/news/onq/2026/09/hexagon-npu-agentic-ai-architecture"
+        },
+        {
+          "title": "Qualcomm · 异构计算与共享存储",
+          "url": "https://www.qualcomm.com/processors/hexagon"
+        }
+      ]
+    },
+    {
+      "id": "tiangai-100",
+      "vendor": "天数智芯",
+      "name": "天垓 100",
+      "year": 2021,
+      "kind": "GPU",
+      "title": "主机传输和卡间通信共享多少带宽",
+      "compute": "天垓 100 采用通用 GPU 架构，自研指令集同时支持标量、矢量和张量运算。通用计算和矩阵计算可以在同一平台上组织。",
+      "memory": "BI-V100 加速卡配有 32 GB HBM2。单卡做推理时，模型权重、上下文缓存和中间张量都占用这部分本地容量。",
+      "fabric": "板卡采用 PCIe 4.0 ×16。厂商将主控双向带宽与片间互联带宽都标为共享 64 GB/s，不能直接相加当成两个独立通道。",
+      "takeaway": "多卡训练若同时从主机送入新批次并同步梯度，可将两次传输错开做对照，观察共享链路的竞争能否解释吞吐变化。",
+      "sources": [
+        {
+          "title": "天数智芯 · 天垓 100 加速卡",
+          "url": "https://www.iluvatar.com/productDetails?fullCode=cpjs-yj-xlxl-tg100"
+        }
+      ]
+    },
+    {
+      "id": "hygon-dcu",
+      "vendor": "海光",
+      "name": "深算 DCU",
+      "kind": "GPU",
+      "year": 2024,
+      "title": "同一组线程，怎样少读几次显存",
+      "compute": "海光 DCU 采用通用 GPU 架构。以光合社区记录的昆山平台为例，计算单元含四个 SIMD 单元，线程按波前成组调度。具体配置会随代际变化。",
+      "memory": "一组线程反复读取相同数据时，可以先把这块数据从全局内存搬进共享内存。开发者需要明确安排搬运和组内同步。",
+      "fabric": "多卡任务由程序决定如何划分。光合社区还列出了支持交换式卡间互联的产品，早期开发示例的通信限制仅适用于对应平台。",
+      "takeaway": "试着把图像卷积分成一块块小窗口，让同组线程复用重叠的像素。分别计时全局内存版和共享内存版，检查减少的重复读取能否抵消同步开销。",
+      "sources": [
+        {
+          "title": "光合开发者社区 · DCU 编程与存储问答",
+          "url": "https://forum.sourcefind.cn/thread/229"
+        },
+        {
+          "title": "光合开发者社区 · 海光 DCU 产品与架构",
+          "url": "https://developer.sourcefind.cn/"
+        }
+      ]
+    },
+    {
+      "id": "enflame-l600",
+      "vendor": "燧原",
+      "name": "邃思 400 · L600",
+      "kind": "ASIC",
+      "year": 2025,
+      "title": "一套计算架构同时跑训练和推理",
+      "compute": "邃思 400 采用第四代 GCU-CARA 计算架构，支持 FP8 等多种精度。燧原将它做成 L600 加速模组，供大模型训练和推理共用。",
+      "memory": "将一批张量从 16 位转为 8 位，数据本体占用减半。还需为缩放参数和保留高精度的中间结果预留空间，整模内存节省量取决于算子覆盖范围。",
+      "fabric": "燧原披露 L600 支持最多 128 卡单层全互联。具体的 ESL32 和 ESL64 超节点分别部署 32 卡和 64 卡，通过 RoCE 通信。",
+      "takeaway": "先把线性层切换到低精度，记录训练损失和单步时间，再比较多卡同步耗时。计算变快后，原先能被计算掩盖的通信可能成为新的瓶颈。",
+      "sources": [
+        {
+          "title": "燧原科技 · 招股说明书，第 139–141 页",
+          "url": "https://static.cninfo.com.cn/finalpage/2026-09-08/1225552227.PDF#page=139"
+        }
+      ]
+    },
+    {
+      "id": "vastai-vuca",
+      "vendor": "瀚博",
+      "name": "VUCA · VA10",
+      "kind": "GPU",
+      "year": 2022,
+      "title": "让视频流水线接上神经网络",
+      "compute": "瀚博的 VUCA 架构把流媒体、推理和图形处理引擎纳入统一软件接口。以 VA10 视频分析为例，可用硬件解码视频，再把图像交给模型识别。",
+      "memory": "解码后的视频帧通常比压缩码流大得多。设计分析流程时，可以依次检查解码、缩放、推理之间是否发生重复复制，特别是回传主机的整帧图像。",
+      "fabric": "VA10 是连接服务器的 PCIe 加速卡，支持最高 8K 视频编解码。分配多路视频时，既要看解码器负载，也要计算进出主机的数据量。",
+      "takeaway": "保持摄像头数量不变，一次返回完整画面，另一次只返回目标框和时间戳。比较总线流量及每帧延迟，就能区分识别计算和图像传输各占多少时间。",
+      "sources": [
+        {
+          "title": "瀚博 · VUCA 与视频分析开发工具",
+          "url": "https://www.vastaitech.com/software"
+        },
+        {
+          "title": "瀚博 · VA10 加速卡",
+          "url": "https://www.vastaitech.com/product/general/va10"
+        },
+        {
+          "title": "瀚博 · 通用视频加速卡产品沿革",
+          "url": "https://www.vastaitech.com/en/company/about"
+        }
+      ]
+    },
+    {
+      "id": "kunlun-p800",
+      "vendor": "昆仑芯",
+      "name": "P800 · XPU-P",
+      "kind": "ASIC",
+      "year": 2025,
+      "title": "把不同专家放到不同的加速卡上",
+      "compute": "P800 采用 XPU-P 架构，支持 8 位推理、多头潜在注意力（MLA）和专家并行。运行混合专家模型时，路由器给每个词元选择一小部分专家。",
+      "memory": "专家权重可以分散驻留在多张卡的显存中。路由确定后，把词元对应的激活值发送到持有目标专家的卡，算完再取回结果。",
+      "fabric": "昆仑芯与中国移动在 2025 年展示过基于 P800 的 64 卡超节点，采用 OISA 技术，在单个机柜内实现全互联。",
+      "takeaway": "把相同数量的词元均匀分给专家，再让一半词元集中到少数专家。比较每张卡的等待时间，可以判断该优先调整专家分布，还是继续优化通信。",
+      "sources": [
+        {
+          "title": "昆仑芯 · P800 架构与模型支持",
+          "url": "https://www.kunlunxin.com/news/4469.html"
+        },
+        {
+          "title": "昆仑芯 · 64 卡超节点与 OISA 互联",
+          "url": "https://www.kunlunxin.com/news/4473.html"
+        }
+      ]
+    }
+  ]
+}
