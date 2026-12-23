@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 为什么要预报 50 次天气？ · Mission 44</title>
+  <meta name="description" content="同一地点、同一时刻，模型可以给出多种可能的天气。把这些结果放在一起，数一数有多少次预报的风速达到你关心的阈值。">
+  <link rel="canonical" href="https://lloo099.github.io/mission44/weather.html">
+  <meta property="og:title" content="AI 为什么要预报 50 次天气？">
+  <meta property="og:description" content="同一地点、同一时刻，模型可以给出多种可能的天气。把这些结果放在一起，数一数有多少次预报的风速达到你关心的阈值。">
+  <meta property="og:image" content="https://lloo099.github.io/mission44/assets/frontier/storm.webp">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="icon" href="assets/frontier/mark.svg">
+  <link rel="stylesheet" href="css/frontier.css">
+  <link rel="stylesheet" href="css/labs.css">
+  <script defer src="js/frontier.js"></script>
+  <script defer src="js/experiments.js"></script>
+  <script defer src="js/labs.js"></script>
+</head>
+<body data-page="weather">
+  <header class="mast"><div class="wrap bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a></div></header>
+  <main class="lab wrap">
+    <div class="lab-nav"><a href="index.html#labs"><i data-icon="back"></i> 互动实验室</a></div>
+    <div class="lead">
+      <p class="kicker"><b>实验 03</b><span>地球科学</span></p>
+      <h1>AI 为什么要预报 50 次天气？</h1>
+      <p>同一地点、同一时刻，模型可以给出多种可能的天气。把这些结果放在一起，数一数有多少次预报的风速达到你关心的阈值。</p>
+    </div>
+    <section class="console" aria-labelledby="lab-title">
+      <div class="intro"><div><h2 id="lab-title">数一数，有多少次达到阈值</h2><p>先记下风速达到 25 米每秒的样本占比。把阈值调到 35 米每秒，占比会怎样变化？</p></div><button type="reset" form="settings" class="reset"><i data-icon="reset"></i>重置</button></div>
+      <noscript>交互图需要启用 JavaScript。你仍可阅读下方分析与论文。</noscript>
+      <div class="interactive">
+        <figure class="display">
+          <div class="graphic"><div id="chart" role="img" aria-label="50 个模拟风速及阈值"></div><div class="key"><span>达到阈值</span><span>未达到阈值</span></div></div>
+          <figcaption>每根柱代表一次假设的预报，所有样本对应同一地点和时刻。虚线标出风速阈值。</figcaption>
+        </figure>
+        <form id="settings">
+          <p class="evidence">合成样本</p>
+          <div class="readout"><span>达到或超过阈值的样本占比</span><div><output id="prob"></output> %</div><small>共 50 个样本，其中 <output id="hits"></output> 个达到阈值</small></div>
+    <div class="control"><label for="threshold">风速阈值 <output id="threshold-label" for="threshold"></output></label>
+    <input type="range" min="5" max="50" value="25" step="1" id="threshold"><div class="ticks"><span>5 m/s</span><span>50 m/s</span></div></div>
+    <fieldset><legend>样本顺序</legend><div class="choices">
+      <label><input type="radio" name="order" value="natural" checked><span>原始顺序</span></label>
+      <label><input type="radio" name="order" value="asc"><span>按风速排序</span></label>
+    </div></fieldset>
+          <p id="takeaway" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <article class="explain">
+      <h2>一次预报能漏掉什么？</h2>
+    <p>假设两次预报分别给出 10 和 40 米每秒的风速。它们的平均值是 25 米每秒。如果只看平均值，你会漏掉其中一次超过 35 米每秒的情况。</p>
+    <p><strong>集合预报</strong>保留了这一组可能性。选择“按风速排序”，右侧橘色柱代表达到阈值的样本。把橘色柱的数量除以 50，就得到集合中的事件频率。排序改变了图像，频率保持不变。</p>
+    <h2>50 次是怎么来的？</h2>
+    <p>GenCast 是一种生成式天气模型。研究团队通过反复采样生成多条可能的天气演化轨迹，在论文中用 50 个成员展示同一场风暴的不同预报。每个成员都可以有自己的风速、位置和云系。50 是这组示例的规模，实际预报可以选择不同数量的成员。</p>
+      <aside><h3>实验边界</h3><p>本实验提供 50 个固定的虚构风速，方便控制变量。它们不来自气象站或 GenCast 输出，也不对应某场风暴。样本频率每次变化至少 2 个百分点。判断预报概率是否可靠，还需要用大量历史预报和实际观测检验校准程度。</p></aside>
+      <section class="sources"><h2>回到原始资料</h2>
+      <a href="https://www.nature.com/articles/s41586-024-08252-9" target="_blank" rel="noopener">Nature · GenCast 论文与 50 成员示例 <i data-icon="out"></i></a>
+      <a href="https://arxiv.org/abs/2312.15796" target="_blank" rel="noopener">arXiv · 开放论文版本 <i data-icon="out"></i></a>
+      <a href="https://deepmind.google/blog/gencast-predicts-weather-and-the-risks-of-extreme-conditions-with-sota-accuracy/" target="_blank" rel="noopener">Google DeepMind · 集合预报方法介绍 <i data-icon="out"></i></a>
+      </section>
+      <section class="continue"><p>下一个实验</p><a href="m87.html">给黑洞拍照，为何要用整个地球？ <i data-icon="arrow"></i></a><p>如果无法直接看到完整的目标，我们怎样从有限的观测中分辨稳定结构和偶然的伪影？</p></section>
+    </article>
+  </main>
+  <footer class="wrap site-end"><a href="index.html">Mission 44 · 前沿科学</a><a href="research.html#overview">研究库 <i data-icon="out"></i></a></footer>
+</body>
+</html>

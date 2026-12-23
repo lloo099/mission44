@@ -101,7 +101,7 @@ test('core controls initialize before slow requests complete', async () => {
 });
 
 test('optional scripts cannot block the main application; static loading state exists', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../research.html', import.meta.url), 'utf8');
   assert.match(html, /<script async src="js\/app\.js/);
   assert.match(html, /<script async src="js\/bg\.js/);
   assert.match(html, /<script async src="js\/arch-demo\.js[^>]+onload=/);

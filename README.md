@@ -1,4 +1,17 @@
-# RL-on-NPU Research Dashboard
+# Mission 44 · 前沿科学
+
+[首页](https://lloo099.github.io/mission44/)把专题实验、研究通讯和原有的 RL on NPU 资料库放在一起。可直接打开 [研究看板](https://lloo099.github.io/mission44/research.html)。旧的 `#blog/…` 等链接仍可用。
+
+- [黑洞成像](m87.html) 用合成亮环演示最长投影基线和采样覆盖如何影响重建结果。
+- [沙箱负载](sandboxes.html) 比较错峰与同步执行的平均和峰值需求。
+- [集合预报](weather.html) 用 50 个教学样本解释事件频率。
+
+这里使用静态 HTML、CSS 和原生 JavaScript。实验模型在 `js/experiments.js`，界面在 `js/labs.js`。首页从 `data/blog.json` 读取通讯目录，书签仅保存在本机浏览器中。封面与缩略图是 AI 生成的插画，实验图由代码根据参数绘制。实测数据、假设条件和论文入口见各专题。
+
+运行 `node --test scripts/test-*.mjs` 可检查实验计算、旧链接和研究库功能。
+
+## RL-on-NPU Research Dashboard
+
 
 A lightweight, zero-build **research dashboard** for tracking the intersection of
 four fast-moving fronts, so you can pick a concrete project to work on:
@@ -52,7 +65,8 @@ a badge and a filter chip: `"ready"` ✅, `"partial"` ⚠️, or `"none"` ❌. A
 ## Project layout
 
 ```
-index.html            # the dashboard shell
+index.html            # frontier science home
+research.html         # the dashboard shell
 css/styles.css        # dark theme
 js/app.js             # data loading, tabs, search, filters, rendering
 data/

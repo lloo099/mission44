@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>给黑洞拍照，为何要用整个地球？ · Mission 44</title>
+  <meta name="description" content="M87* 周围的发射亮环，从地球看直径只有约 42 微角秒。把分布在地球各地的射电望远镜组合起来，才能在毫米波段分辨这么小的结构。如果只有几个采样方向，会丢掉什么？">
+  <link rel="canonical" href="https://lloo099.github.io/mission44/m87.html">
+  <meta property="og:title" content="给黑洞拍照，为何要用整个地球？">
+  <meta property="og:description" content="M87* 周围的发射亮环，从地球看直径只有约 42 微角秒。把分布在地球各地的射电望远镜组合起来，才能在毫米波段分辨这么小的结构。试试只有几个观测方向时，会丢掉什么。">
+  <meta property="og:image" content="https://lloo099.github.io/mission44/assets/frontier/bh.webp">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="icon" href="assets/frontier/mark.svg">
+  <link rel="stylesheet" href="css/frontier.css">
+  <link rel="stylesheet" href="css/labs.css">
+  <script defer src="js/frontier.js"></script>
+  <script defer src="js/experiments.js"></script>
+  <script defer src="js/labs.js"></script>
+</head>
+<body data-page="m87">
+  <header class="mast"><div class="wrap bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a></div></header>
+  <main class="lab wrap">
+    <div class="lab-nav"><a href="index.html#labs"><i data-icon="back"></i> 互动实验室</a></div>
+    <div class="lead">
+      <p class="kicker"><b>实验 01</b><span>天体物理</span></p>
+      <h1>给黑洞拍照，<wbr><span>为何要用整个地球？</span></h1>
+      <p>M87* 周围的发射亮环，从地球看直径只有约 42 微角秒。把分布在地球各地的射电望远镜组合起来，才能在毫米波段分辨这么小的结构。试试只有几个观测方向时，会丢掉什么。</p>
+    </div>
+    <section class="console" aria-labelledby="lab-title">
+      <div class="intro"><div><h2 id="lab-title">从信号重建一圈光</h2><p>保持最长基线不变，把采样从 24 个方向改成 3 个。亮环还完整吗？</p></div><button type="reset" form="settings" class="reset"><i data-icon="reset"></i>重置</button></div>
+      <noscript>交互图需要启用 JavaScript。你仍可阅读下方分析与论文。</noscript>
+      <div class="interactive">
+        <figure class="display">
+          <div class="graphic"><div class="ring-view"><canvas id="image" width="256" height="256" aria-label="合成亮环的傅里叶采样重建图"></canvas>
+        <div class="image-label" id="image-label">重建图</div>
+        <div class="scale">20 µas</div>
+        <div class="spokes"><canvas width="132" height="132" id="sampling" aria-label="空间频率采样方向"></canvas><span>采样方向</span></div>
+      </div>
+      <button class="compare" id="original" aria-pressed="false">查看合成原图</button></div>
+          <figcaption>波长固定为 1.3 毫米。µas 表示微角秒，1 角秒等于 100 万微角秒。</figcaption>
+        </figure>
+        <form id="settings">
+          <p class="evidence">模拟成像</p>
+          <div class="readout"><span>特征角尺度 &nbsp; λ / B</span><div><output id="angle">22.3</output> µas</div></div>
+        <div class="control"><label for="km">最长投影基线 <output id="km-label" for="km">12,000 km</output></label>
+        <input type="range" min="2000" max="12500" value="12000" step="100" id="km">
+        <div class="ticks"><span>2,000 km</span><span>12,500 km</span></div></div>
+        <fieldset><legend>采样方向数</legend>
+          <div class="choices"><label><input type="radio" name="directions" value="3"><span>3 个</span></label><label><input type="radio" name="directions" value="8"><span>8 个</span></label><label><input type="radio" name="directions" value="24" checked><span>24 个</span></label></div>
+        </fieldset>
+          <p id="takeaway" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <article class="explain">
+      <h2>一张照片里的两道难题</h2>
+    <p><strong>先要分得开。</strong>天文学家把两座望远镜之间的连线叫作基线。沿着观测方向看，这条线在天空平面上的投影越长，干涉条纹的间隔就越小。在波长 λ 不变时，最长投影基线 B 翻一倍，特征角尺度 λ/B 就减半。它给出一个方向上的尺度估计，无法单独保证图像清晰。</p>
+    <p><strong>还得拼得回去。</strong>每对望远镜只测到一部分空间频率，像是只知道图中某一方向的条纹有多强、偏移了多少。地球自转使投影基线缓慢变化，帮我们补上更多方向。增加方向可以压低条纹伪影，即便最长基线没有变。</p>
+    <h2>真实的 M87* 长什么样？</h2>
+    <p>事件视界望远镜团队根据 2017 年的观测，测得发射亮环直径为 <strong>42 ± 3 微角秒</strong>。这个数值描述发光结构，不能直接当作事件视界的直径。四个独立小组用不同算法重建图像，检查哪些结构能反复出现。</p>
+    <p><a href="https://www.eso.org/public/images/eso1907a/" target="_blank" rel="noopener">对照 EHT 发布的首张观测图 ↗</a></p>
+      <aside><h3>实验边界</h3><p>上方原图由 96 个高斯光斑组成，直径取 42 微角秒。程序在每个方向取 16 个径向频率点，按半径加权，直接反变换成像。各图单独归一化，并将负值截为黑色。这里假设相位校准理想、没有噪声，未使用真实台站的位置、观测数据或去卷积算法。请勿用亮度变化推断辐射强度。封面为艺术想象图。</p></aside>
+      <section class="sources"><h2>回到原始资料</h2>
+      <a href="https://arxiv.org/abs/1906.11238" target="_blank" rel="noopener">EHT 论文 I · 亮环直径与观测结果 <i data-icon="out"></i></a>
+      <a href="https://arxiv.org/abs/1906.11241" target="_blank" rel="noopener">EHT 论文 IV · 成像方法与独立检验 <i data-icon="out"></i></a>
+      <a href="https://www.eso.org/public/science/event-horizon/" target="_blank" rel="noopener">ESO · 全球台站如何协同观测 <i data-icon="out"></i></a>
+      </section>
+      <section class="continue"><p>下一个实验</p><a href="sandboxes.html">38 万个沙箱，要配多少个 CPU 核？ <i data-icon="arrow"></i></a><p>天文学家要用有限的台站补齐观测方向。运行智能体时，工程师也要安排有限的资源，关键变量换成了时间。</p></section>
+    </article>
+  </main>
+  <footer class="wrap site-end"><a href="index.html">Mission 44 · 前沿科学</a><a href="research.html#overview">研究库 <i data-icon="out"></i></a></footer>
+</body>
+</html>

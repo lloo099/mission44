@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>38 万个沙箱，要配多少个 CPU 核？ · Mission 44</title>
+  <meta name="description" content="智能体在隔离环境里运行代码，也会停下来等模型回答。只要环境还在，就会被计入并发数量。它们是在同一刻忙起来，还是轮流忙？这会改变所需的峰值算力。">
+  <link rel="canonical" href="https://lloo099.github.io/mission44/sandboxes.html">
+  <meta property="og:title" content="38 万个沙箱，要配多少个 CPU 核？">
+  <meta property="og:description" content="智能体在隔离环境里运行代码，也会停下来等模型回答。只要环境还在，就会被计入并发数量。它们是在同一刻忙起来，还是轮流忙？这会改变所需的峰值算力。">
+  <meta property="og:image" content="https://lloo099.github.io/mission44/assets/frontier/compute.webp">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="icon" href="assets/frontier/mark.svg">
+  <link rel="stylesheet" href="css/frontier.css">
+  <link rel="stylesheet" href="css/labs.css">
+  <script defer src="js/frontier.js"></script>
+  <script defer src="js/experiments.js"></script>
+  <script defer src="js/labs.js"></script>
+</head>
+<body data-page="sandboxes">
+  <header class="mast"><div class="wrap bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a></div></header>
+  <main class="lab wrap">
+    <div class="lab-nav"><a href="index.html#labs"><i data-icon="back"></i> 互动实验室</a></div>
+    <div class="lead">
+      <p class="kicker"><b>实验 02</b><span>人工智能</span></p>
+      <h1>38 万个沙箱，<wbr><span>要配多少个 CPU 核？</span></h1>
+      <p>智能体在隔离环境里运行代码，也会停下来等模型回答。只要环境还在，就会被计入并发数量。它们是在同一刻忙起来，还是轮流忙？这会改变所需的峰值算力。</p>
+    </div>
+    <section class="console" aria-labelledby="lab-title">
+      <div class="intro"><div><h2 id="lab-title">相同工作量，不同峰值</h2><p>先把繁忙时间从 5% 调到 25%，再切换到同步突发。平均负载和峰值各变了多少？</p></div><button type="reset" form="settings" class="reset"><i data-icon="reset"></i>重置</button></div>
+      <noscript>交互图需要启用 JavaScript。你仍可阅读下方分析与论文。</noscript>
+      <div class="interactive">
+        <figure class="display">
+          <div class="graphic"><div id="chart" role="img" aria-label="一个周期内同时工作的 CPU 核数"></div>
+    <div class="key"><span>同时忙碌的核数</span><span>周期均值</span></div></div>
+          <figcaption>一个周期分成 100 个时间片。假设每个沙箱忙时占满一个核，闲时用量为零。</figcaption>
+        </figure>
+        <form id="settings">
+          <p class="evidence">情景估算</p>
+          <div class="readout"><span>理论峰值需求</span><div><output id="peak">19,000</output> 核</div><small>周期均值 <output id="mean">19,000</output> 核</small></div>
+    <div class="control"><label for="count">并发沙箱数 <output id="count-label" for="count"></output></label>
+    <input id="count" type="range" min="10000" max="380000" step="10000" value="380000"></div>
+    <div class="control"><label for="duty">每个沙箱的繁忙时间占比 <output id="duty-label" for="duty"></output></label>
+    <input id="duty" type="range" min="1" max="100" step="1" value="5"></div>
+    <fieldset><legend>任务开始时间</legend><div class="choices">
+      <label><input name="schedule" type="radio" value="offset" checked><span>均匀错峰</span></label>
+      <label><input name="schedule" type="radio" value="sync"><span>同步突发</span></label>
+    </div></fieldset>
+          <p id="takeaway" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <article class="explain">
+      <h2>并发量为什么不够用？</h2>
+    <p>选 38 万个沙箱，每个只忙 5% 的时间。理想错峰时，每一刻恰好有 19,000 个沙箱在忙。如果所有沙箱同时启动，前 5 个时间片就需要 38 万个核，其余时间全部闲置。总工作量相同，峰值相差 20 倍。</p>
+    <p><strong>平均核数 = 并发沙箱数 × 繁忙时间占比。</strong>这条等式采用了忙时独占一核的假设。错峰越均匀，峰值越接近平均值。同步时，如果不能提供这么多核，就需要让部分请求排队。</p>
+    <h2>论文实际测到了什么？</h2>
+    <p>DeepSeek 团队报告，DSec 的单个生产规模单元支持超过 <strong>38 万个并发沙箱</strong>。报告图 5 还显示，在抽样的一周中，约九成容器和微型虚拟机沙箱的平均 CPU 用量不超过各自申请量的 5%。这描述的是一组沙箱的统计分布，不能把所有沙箱的繁忙时间都定为 5%。</p>
+      <aside><h3>实验边界</h3><p>滑块初值是方便比较的假设。真实任务可能一次占用多核，存在调度开销、等待和尾延迟。错峰可以分摊 CPU 时间，仍要容纳常驻内存。图中的核数是即时需求，不能用来反推 DSec 的实际机器配置。</p></aside>
+      <section class="sources"><h2>回到原始资料</h2>
+      <a href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener">DSec · 摘要与平台规模 <i data-icon="out"></i></a>
+      <a href="https://arxiv.org/pdf/2609.22978#page=11" target="_blank" rel="noopener">DSec · 第 11 页，图 5 的 CPU 统计 <i data-icon="out"></i></a>
+      <a href="reads/dispatch-46-dsec-mimo-rl-infra.html">站内精读 · DSec 与 MiMo 训练系统 <i data-icon="out"></i></a>
+      </section>
+      <section class="continue"><p>下一个实验</p><a href="research.html#arch">一枚 NPU 如何完成矩阵乘法？ <i data-icon="arrow"></i></a><p>把视角从集群拉到芯片内部，观察计算单元等数据时，哪些环节还有可能重叠执行。</p></section>
+    </article>
+  </main>
+  <footer class="wrap site-end"><a href="index.html">Mission 44 · 前沿科学</a><a href="research.html#overview">研究库 <i data-icon="out"></i></a></footer>
+</body>
+</html>
