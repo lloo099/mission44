@@ -20,7 +20,8 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const BASE = "https://lloo099.github.io/mission44";
+const BASE = "https://lloo099.github.io/mission717";
+const siteURL = new URL(BASE);
 const FORCE = process.argv.includes("--force");
 // CI passes --require-og so a missing browser fails the build instead of
 // silently shipping posts whose share image was never drawn.
@@ -71,7 +72,7 @@ function ogHtml(post) {
   </style></head><body>
   <header><div class="brand"><img alt="" src="data:image/svg+xml;base64,${mark}">MISSION<span>717</span></div><time>${date}</time></header>
   <section><div class="series">${series}</div><h1>${title}</h1></section>
-  <footer><span>前沿科学 &nbsp; / &nbsp; 研究通讯</span><span>lloo099.github.io/mission44</span></footer>
+  <footer><span>前沿科学 &nbsp; / &nbsp; 研究通讯</span><span>${siteURL.host + siteURL.pathname}</span></footer>
   </body></html>`;
 }
 

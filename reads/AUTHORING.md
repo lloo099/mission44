@@ -21,11 +21,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dispatch NN 精读版 · 短标题 · mission717</title>
 <meta name="description" content="一句话摘要">
-<link rel="canonical" href="https://lloo099.github.io/mission44/reads/<post-id>.html">
+<link rel="canonical" href="https://lloo099.github.io/mission717/reads/<post-id>.html">
 <meta property="og:site_name" content="mission717">
 <meta property="og:title" content="…"><meta property="og:description" content="…"><meta property="og:type" content="article">
-<meta property="og:url" content="https://lloo099.github.io/mission44/reads/<post-id>.html">
-<meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/<post-id>.png?v=717">
+<meta property="og:url" content="https://lloo099.github.io/mission717/reads/<post-id>.html">
+<meta property="og:image" content="https://lloo099.github.io/mission717/assets/og/<post-id>.png?v=717">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/frontier/mark.svg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>

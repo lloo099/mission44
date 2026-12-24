@@ -94,6 +94,7 @@
     if (!e.target.closest('#nav-toggle') && $('#main-nav').classList.contains('show')) toggleMenu(false);
   });
 
+  // Keep bookmarks from the previous Pages path on this same origin.
   const storeKey = 'mission44.library.v1';
   let saved = new Set();
   try {

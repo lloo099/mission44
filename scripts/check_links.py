@@ -16,7 +16,7 @@ for f in files:
         urls.add(m.rstrip('.,'))
 
 def probe(u):
-    for method, ua in (("HEAD", "mission44-linkcheck/1.0"), ("GET", "Mozilla/5.0")):
+    for method, ua in (("HEAD", "mission717-linkcheck/1.0"), ("GET", "Mozilla/5.0")):
         try:
             req = urllib.request.Request(u, method=method, headers={"User-Agent": ua})
             return urllib.request.urlopen(req, timeout=25).status

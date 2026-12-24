@@ -1,6 +1,6 @@
 # mission717 · 前沿科学
 
-[首页](https://lloo099.github.io/mission44/)把专题实验、研究通讯和原有的 RL on NPU 资料库放在一起。可直接打开 [研究看板](https://lloo099.github.io/mission44/research.html)。旧的 `#blog/…` 等链接仍可用。
+[首页](https://lloo099.github.io/mission717/)把专题实验、研究通讯和原有的 RL on NPU 资料库放在一起。可直接打开 [研究看板](https://lloo099.github.io/mission717/research.html)。旧的 `#blog/…` 等链接仍可用。
 
 - [黑洞成像](m87.html) 用合成亮环演示最长投影基线和采样覆盖如何影响重建结果。
 - [沙箱负载](sandboxes.html) 比较错峰与同步执行的平均和峰值需求。
@@ -14,11 +14,11 @@
 
 ## 芯片架构实验室
 
-[3D 架构演示](https://lloo099.github.io/mission44/research.html#arch) 覆盖图谱中的全部条目。点击左上角型号，可按厂商、型号或部件查找。拖动旋转，双指捏合缩放，双指或 Shift 加拖动平移。也可聚焦画布后用方向键旋转、加减键缩放、Home 键复位。点击部件或标签可查看说明和相关步骤。选择「分层」拉开堆叠的部件。
+[3D 架构演示](https://lloo099.github.io/mission717/research.html#arch) 覆盖图谱中的全部条目。点击左上角型号，可按厂商、型号或部件查找。拖动旋转，双指捏合缩放，双指或 Shift 加拖动平移。也可聚焦画布后用方向键旋转、加减键缩放、Home 键复位。点击部件或标签可查看说明和相关步骤。选择「分层」拉开堆叠的部件。
 
 模型依照公开资料解释逻辑数据流。部件数、布局、连线和动画速度均为示意。矩阵算例使用 2 × 2 输入，显存实验使用假设的 GiB 数值。
 
-[架构图谱](https://lloo099.github.io/mission44/research.html#arch/compare/davinci/h100) 的数据来自 `data/architectures.json`。新增条目时使用稳定的英文短 ID，记录公开或文献年份、资料链接和产品阶段，并核对计算、存储、互连和应用分析。
+[架构图谱](https://lloo099.github.io/mission717/research.html#arch/compare/davinci/h100) 的数据来自 `data/architectures.json`。新增条目时使用稳定的英文短 ID，记录公开或文献年份、资料链接和产品阶段，并核对计算、存储、互连和应用分析。
 
 在 `js/scenes/` 下用同一 ID 描述部件、位置和步骤。`js/chip-paths.mjs` 组装模型并保留原有演示和链接，`js/chip-diagram.mjs` 负责三维投影、拾取和动画。可用 `#arch/h20` 分享模型、`#arch/ascend-910c/2` 分享单步、`#arch/compare/h100/mi300x` 分享对比。本地请使用 HTTP 服务器。运行 `node --test scripts/test-architecture.mjs` 检查条目、来源、数据路径和视角。
 

@@ -20,7 +20,7 @@
 | 2023 · 5 月公布 DGX GH200；11 月发布 H200，公告预计系统次年二季度起交付。[DGX GH200 公告](https://nvidianews.nvidia.com/news/nvidia-announces-dgx-gh200-ai-supercomputer)、[H200 公告](https://nvidianews.nvidia.com/news/nvidia-supercharges-hopper-the-worlds-leading-ai-computing-platform) | H200 沿用 Hopper，换 HBM3e：141 GB、4.8 TB/s。GH200 则是 Grace CPU 与 Hopper GPU 的组合，不是 H200 的下一代。 | 前者提高单 GPU 能驻留的权重和 KV 容量；后者用 NVLink-C2C 连接 CPU 和 GPU，为后来按超级芯片组织机柜提供了先例。 |
 | 2022 · 3 月发布 H100；9 月宣布量产。[H100 发布](https://nvidianews.nvidia.com/news/nvidia-announces-dgx-h100-systems-worlds-most-advanced-enterprise-ai-infrastructure)、[H100 量产](https://nvidianews.nvidia.com/news/nvidia-hopper-in-full-production) | Hopper 的 Transformer Engine 引入 FP8 混合精度；代表 SKU 为 H100 SXM，80 GB HBM3。 | DGX H100 每节点 8 GPU，节点内用 NVLink / NVSwitch；扩大训练集群还要考虑节点间网络，八卡带宽不能当作全网带宽。 |
 
-![单 GPU 峰值 HBM 带宽（TB/s）：2026 Rubin 19.2；2025 GB300 8；2024 GB200 8；2023 H200 4.8；2022 H100 3.35。](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/hbm-timeline.svg)
+![单 GPU 峰值 HBM 带宽（TB/s）：2026 Rubin 19.2；2025 GB300 8；2024 GB200 8；2023 H200 4.8；2022 H100 3.35。](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/hbm-timeline.svg)
 
 五年带宽对照 · 七十二卡机柜已归一到每颗 GPU；横轴从零开始。两条 Blackwell 柱子一样长；差别在显存容量、注意力计算和联网。Groq 3 LPX 的片上 SRAM 是另一类存储，没有画在同一条轴上。
 
@@ -68,7 +68,7 @@ Groq 3 LPX 是另一类产品：NVIDIA 8 月宣布它已量产，定位是配合
 
 把 Y = XW 切成小矩阵块（tile）。一种 CUDA 实现让异步张量搬运单元 TMA 把下一对输入块从全局内存搬进共享内存 B，同时 Tensor Core 消费已就绪的 A，在张量内存 TMEM 中保留部分和。沿求和维 K 继续累加，最后才写回输出。TMA 是搬运引擎，TMEM 是片上存储，不是同一个东西。双缓冲要等“新块就绪”和“旧缓冲用完”两个信号；多开一级也会多占共享内存，可能减少同时驻留的线程块。
 
-[专题图 A · 双缓冲怎样隐藏一次输入搬运（精读版）](https://lloo099.github.io/mission44/reads/dispatch-49-nvidia-rubin-training-inference.html#rubin-memory)。看中间一列：B 的搬运和 A 的乘加重叠。若搬 B 比算 A 更久，差额仍是停顿。流水线能隐藏等待，不能消除必须读取的字节。
+[专题图 A · 双缓冲怎样隐藏一次输入搬运（精读版）](https://lloo099.github.io/mission717/reads/dispatch-49-nvidia-rubin-training-inference.html#rubin-memory)。看中间一列：B 的搬运和 A 的乘加重叠。若搬 B 比算 A 更久，差额仍是停顿。流水线能隐藏等待，不能消除必须读取的字节。
 
 算一笔权重账（本站推导，不是跑分）：W 是 4096 × 4096 的稠密矩阵，一次冷读，乘加计 2 FLOPs。BF16 权重占 32 MiB；若用下文的一维 NVFP4 打包，数值占 8 MiB、局部比例因子再占 1 MiB，另有一个全局因子。单个 token 只做约 3355 万 FLOPs；仅按权重流量算，强度从 1 提到约 3.56 FLOP/B。若 64 个 token 完全复用同一份权重，这两个上界才升到 64 和约 228 FLOP/B。激活、输出、对齐、重读都会改变实值。
 
@@ -133,7 +133,7 @@ TPU 上也能追同一块数据。用 JAX Pallas 写分块矩阵乘时，DMA 把
 
 最能指导低比特设计的是 Google 的 Ironwood（v7x）仿真。对一个 DeepSeek-V3 专家形状做分块 FP8 矩阵乘，MXU 为每块输出部分点积，VPU 要为每个输出、每块做约三次向量操作来缩放。沿 K 的块长从 512 降到 256、128 时，相对单一张量尺度基线的耗时约为 1.0×、1.2×、2.4×。这里数字越大越慢；这是特定形状的仿真，不是 TPU 8 或 Rubin 的实测。8t 对 MXFP4/MXFP8 有专门的缩放支持，应重新测拐点。
 
-[专题图 B · 缩放跟不上矩阵乘时，块越小反而越慢（精读版）](https://lloo099.github.io/mission44/reads/dispatch-49-nvidia-rubin-training-inference.html#tpu)。基线为每张量一个缩放因子，横轴为相对耗时，越短越好。这里的块长不是 NVFP4 或 MXFP4 的格式常数。
+[专题图 B · 缩放跟不上矩阵乘时，块越小反而越慢（精读版）](https://lloo099.github.io/mission717/reads/dispatch-49-nvidia-rubin-training-inference.html#tpu)。基线为每张量一个缩放因子，横轴为相对耗时，越短越好。这里的块长不是 NVFP4 或 MXFP4 的格式常数。
 
 可复现实验：固定专家权重、token 分布和输出误差容限，只改芯片和块长都支持的量化实现；记录每次 GEMM 的用时、HBM 实际读写、矩阵单元忙碌比例和向量缩放所占时间。再把同一算子放回模型，按等质量、等延迟目标比较可服务的 token/s。若字节变少但 GEMM 变慢，下一块值得做的硬件很可能是缩放与累加通路，而不是另一排乘法器。
 
@@ -172,9 +172,9 @@ GRPO 还要生成样本、计算奖励、更新策略。同一轮的 Rubin 提�
 
 想象八个人同时用代码助手。有人正在等测试，有人刚拿到日志，有人马上要发下一条工具指令。芯片不必懂工具；它要做的是让准备好的人尽快拿到下一个 token。把问题拆开看：**八人可以共用一份模型权重，但不能共用八段不同的历史。**本文提出的是一颗以低延迟解码为目标的单芯片研究原型，不是复刻 Groq 或 Rubin，也暂不假设 GPU 和解码芯片拆开一定有收益。
 
-![八人共用一份权重，各读自己的 KV；两条通路共用 HBM 端口。下方时间轴放大默认模拟中第一层的 DMA 与矩阵计算。](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/agent-chip-research.svg)
+![八人共用一份权重，各读自己的 KV；两条通路共用 HBM 端口。下方时间轴放大默认模拟中第一层的 DMA 与矩阵计算。](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/agent-chip-research.svg)
 
-研究示意 · 单芯片解码数据通路及首层事件（本站图）。看图下半部：W0 装到 A 槽之后，阵列为八行计算，HBM 同时向 B 槽装 W1。计算条比搬运条短，下一组没到时，阵列仍会等。这是默认配置的模拟事件。 [查看原图](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/agent-chip-research.svg)。
+研究示意 · 单芯片解码数据通路及首层事件（本站图）。看图下半部：W0 装到 A 槽之后，阵列为八行计算，HBM 同时向 B 槽装 W1。计算条比搬运条短，下一组没到时，阵列仍会等。这是默认配置的模拟事件。 [查看原图](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/agent-chip-research.svg)。
 
 ### 一、先跑通一个解码步：省下来的究竟是哪笔账？
 
@@ -236,9 +236,9 @@ NVIDIA 自身披露的 Rubin Ultra / Kyber 方向继续扩大 NVLink 域，并�
 
 **2028–2029：跨芯时试着“让查询去找历史”。** 设想同一会话的 KV 分在两个带本地计算的 HBM 域：广播当前查询 Q，两边只读自己那段历史，各自算出部分向量和归一化统计量，再合并。不把两个域的 KV 整段汇到中心端，也不把两边 softmax 输出直接相加。这个思路借用已验证的分段归约数学，跨芯实现是本站假设。它省的是跨芯字节，不省本地全注意力读取；如果每层归约或冷热分片不均把 P95 拉高，就应保留单域快路径。[Flash-Decoding 的分段与归约](https://pytorch.org/blog/flash-decoding/)。
 
-![候选架构：查询发到两个本地 HBM 域；各计算自己的 KV 片段，再返回部分结果归约；主机慢内存只用于暂停会话。](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/future-decode-architecture.svg)
+![候选架构：查询发到两个本地 HBM 域；各计算自己的 KV 片段，再返回部分结果归约；主机慢内存只用于暂停会话。](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/future-decode-architecture.svg)
 
-本站架构推演 · 查询发向内存，历史留在本地。上行虚线传的是部分向量和归一化统计量，不是历史 KV。另有底部慢层，处理暂停与恢复；它不是正常解码的必经路径。 [查看原图](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/future-decode-architecture.svg)。
+本站架构推演 · 查询发向内存，历史留在本地。上行虚线传的是部分向量和归一化统计量，不是历史 KV。另有底部慢层，处理暂停与恢复；它不是正常解码的必经路径。 [查看原图](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/future-decode-architecture.svg)。
 
 同一时期也会有设备间分工，而不一定层层跨机柜。举个数量级：上例单用户 32K 的 BF16 KV 是 4 GiB；若完整交接走一条 100 GB/s 的**有效**链路，只搬数据就约 43 ms。若解码侧平均每步省 4 ms，在其它条件相同且交接不能隐藏时，至少约 11 个后续 token 才抵回这笔开销。工具指令很短时，保留同设备可能更快；有前缀复用、仅传新增 KV 或交接能重叠时，结论可变。这是示意计算，不是 Rubin、LPX 或 Cerebras 实测。
 
@@ -262,9 +262,9 @@ NVIDIA 自身披露的 Rubin Ultra / Kyber 方向继续扩大 NVLink 域，并�
 | B · 单域混合精度 | 最近至少 2K 位置保留 BF16，较早的整页用 MXFP4（含块尺度）。也遍历全部历史；旧页按 2 TB/s 的假设速率解包，和注意力共用计算路径。 |
 | C · 双域本地计算 | 仍为 BF16；每域 40 GiB、1.5 TB/s、30 TFLOP/s 注意力算力。按页组交替分片，广播 Q，回传部分向量和归一化统计量再合并；权重在两域理想条带化，不另计权重互连代价。 |
 
-![同一标尺的堆叠条形图：32K 与 128K，每个面板对比 1、2、4、8 人时权重、KV、通信阶段；128K 八人时两个 BF16 方案超容量。](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-architecture-sweep.svg)
+![同一标尺的堆叠条形图：32K 与 128K，每个面板对比 1、2、4、8 人时权重、KV、通信阶段；128K 八人时两个 BF16 方案超容量。](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-architecture-sweep.svg)
 
-本站模拟 · 三种架构、两档历史与四档并发。权重条基本不变；用户增多主要拉长 KV 条。容量超限的配置不画延迟，避免把“跑不了”误看成零耗时。 [查看原图](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-architecture-sweep.svg) · [原始结果 JSON](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-architecture-sweep.json)。
+本站模拟 · 三种架构、两档历史与四档并发。权重条基本不变；用户增多主要拉长 KV 条。容量超限的配置不画延迟，避免把“跑不了”误看成零耗时。 [查看原图](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-architecture-sweep.svg) · [原始结果 JSON](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-architecture-sweep.json)。
 
 八人表示八人各生成一个 token；容量不足的格子没有运行时间
 
@@ -299,9 +299,9 @@ NVIDIA 自身披露的 Rubin Ultra / Kyber 方向继续扩大 NVLink 域，并�
 
 对每一组旧 KV，串行模型先解包，再在计算路径上做注意力；理想融合模型让下一小块解包和当前小块乘加流水重叠，组内时间取两者较慢的一项。两者都仍要等本组数据从 HBM 到片上，不会凭空跳过读取；也都没有把解包后的 KV 写回 HBM。这个对照给出的是**两种建模假设**，不是实测内核。
 
-![单步毫秒格点图：120 TFLOP/s 注意力，比较串行解包与理想融合，横轴 HBM、纵轴解包吞吐，达标值加粗。](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-20ms-frontier.svg)
+![单步毫秒格点图：120 TFLOP/s 注意力，比较串行解包与理想融合，横轴 HBM、纵轴解包吞吐，达标值加粗。](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-20ms-frontier.svg)
 
-本站模拟 · 串行与理想融合的 20 ms 可行区。横向加 HBM，纵向加解包速率。下图从约 7 TB/s HBM 与 3 TB/s 解包的格点开始过线；即使无限快解包，6 TB/s 这一列仍不达标。 [查看原图](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-20ms-frontier.svg) · [原始扫参 JSON](https://lloo099.github.io/mission44/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-20ms-frontier.json)。
+本站模拟 · 串行与理想融合的 20 ms 可行区。横向加 HBM，纵向加解包速率。下图从约 7 TB/s HBM 与 3 TB/s 解包的格点开始过线；即使无限快解包，6 TB/s 这一列仍不达标。 [查看原图](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-20ms-frontier.svg) · [原始扫参 JSON](https://lloo099.github.io/mission717/reads/img/dispatch-49-nvidia-rubin-training-inference/decode-20ms-frontier.json)。
 
 每列是达到 ≤20 ms 所需的最低解包速率（压缩输入 TB/s，按该 HBM 档位二分并向上取到 0.01）
 
@@ -323,7 +323,7 @@ NVIDIA 自身披露的 Rubin Ultra / Kyber 方向继续扩大 NVLink 域，并�
 
 ## 硬件微基准：连续与打散 KV，8 / 3 TB/s 能不能达到？
 
-**状态：尚无 GPU 实测。** 本地是 Apple Silicon，没有 CUDA。这次交付 [主脚本](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/kv_bench.py)、[Triton 内核](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/kv_kernels.py) 和 [复跑与 Nsight 说明](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/protocol.md)；本地已核对字节守恒、页表、格式参考和输出口径。CUDA 的内核编译与小样本正确性仍需在目标机器验证。[未实测的计划 JSON](https://lloo099.github.io/mission44/assets/bench/dispatch49-kv/plan.json) 的状态是 not_measured，性能结果为 null。
+**状态：尚无 GPU 实测。** 本地是 Apple Silicon，没有 CUDA。这次交付 [主脚本](https://lloo099.github.io/mission717/assets/bench/dispatch49-kv/kv_bench.py)、[Triton 内核](https://lloo099.github.io/mission717/assets/bench/dispatch49-kv/kv_kernels.py) 和 [复跑与 Nsight 说明](https://lloo099.github.io/mission717/assets/bench/dispatch49-kv/protocol.md)；本地已核对字节守恒、页表、格式参考和输出口径。CUDA 的内核编译与小样本正确性仍需在目标机器验证。[未实测的计划 JSON](https://lloo099.github.io/mission717/assets/bench/dispatch49-kv/plan.json) 的状态是 not_measured，性能结果为 null。
 
 ### 固定一层和同一份数据，先测两种页布局
 

@@ -42,4 +42,4 @@ ncu --nvtx --nvtx-include 'dispatch49_scattered_paged_read/' \
 
 CUDA 会检查串行与融合输出一致、两种布局输出一致，以及一个用户的一组查询头与密集 FP32 注意力对齐。不带 GPU 的测试只覆盖页映射、MXFP4 格式参考、字节守恒、统计和未实测状态。
 
-复现资料：[OCP MX v1.1](https://www.opencompute.org/documents/ocp-microxcaling-mx-specification-v1-1-0/) · [Triton 分块注意力](https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html) · [Dispatch 49 微基准](https://lloo099.github.io/mission44/reads/dispatch-49-nvidia-rubin-training-inference.html#kv-hardware-microbench)。
+复现资料：[OCP MX v1.1](https://www.opencompute.org/documents/ocp-microxcaling-mx-specification-v1-1-0/) · [Triton 分块注意力](https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html) · [Dispatch 49 微基准](https://lloo099.github.io/mission717/reads/dispatch-49-nvidia-rubin-training-inference.html#kv-hardware-microbench)。
