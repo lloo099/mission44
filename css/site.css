@@ -128,3 +128,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+@media(min-width:971px) and (max-width:1250px){
+  .site-bar nav{gap:21px}
+  .site-bar nav a{font-size:14px}
+}

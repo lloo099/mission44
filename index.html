@@ -26,9 +26,9 @@
   </script>
   <link rel="icon" href="assets/frontier/mark.svg">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-  <link rel="stylesheet" href="css/site.css?v=20261223-m44.2">
-  <script defer src="js/frontier.js?v=20261223-m44.2"></script>
-  <link rel="stylesheet" href="css/frontier.css?v=20261223-m44.2">
+  <link rel="stylesheet" href="css/site.css?v=map1">
+  <script defer src="js/frontier.js?v=map1"></script>
+  <link rel="stylesheet" href="css/frontier.css?v=map1">
 </head>
 <body data-page="home">
   <header class="mast"><div class="wrap site-bar"><a class="wordmark" href="index.html"><img src="assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>717</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
@@ -63,6 +63,11 @@
       </div>
     </section>
     <div class="wrap">
+      <section id="study-start" aria-label="学习地图" hidden>
+        <a class="study-name" href="learn.html"><i data-icon="map"></i>学习地图</a>
+        <div class="progress-summary"><progress value="0" max="18" aria-label="已完成课程"></progress><small>0 / 18</small></div>
+        <a class="next-study" href="learn.html"><span data-topic></span><b data-go>开始学习</b><i data-icon="arrow"></i></a>
+      </section>
       <section class="shelf" id="labs">
         <div class="shelf-head">
           <h2>互动实验室</h2>

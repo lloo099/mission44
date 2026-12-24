@@ -7,9 +7,10 @@
   const reader=page==='reader', research=page==='research';
   const root=reader?'../':'';
   const base=home?'':root+'index.html';
-  const topSection=home?'home':research?'research':reader?'reader':'lab';
+  const topSection=home?'home':page==='study'?'study':research?'research':reader?'reader':'lab';
   const currentSection=id=>topSection===id?'aria-current="page"':'';
   const paths = {
+    map:'M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17',
     sun:'M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
     moon:'M20.8 13.2A9 9 0 0 1 10.8 3.2a9 9 0 1 0 10 10Z',
     arrow:'M4 12h16m-7-7 7 7-7 7',
@@ -42,12 +43,13 @@
   $('.site-bar').insertAdjacentHTML('beforeend',`
     <nav id="main-nav" aria-label="主导航">
       <a href="${root}index.html" ${currentSection("home")}>首页</a>
+      <a href="${root}learn.html" ${currentSection("study")}>学习地图</a>
       <a href="${base}#labs" ${currentSection("lab")}>互动实验室</a>
       <a href="${base}#dispatches" ${currentSection("reader")}>研究通讯</a>
       <a href="${root}research.html#overview" ${currentSection("research")}>研究库 ${icon('out')}</a>
     </nav>
     <div class="tools">
-      <button id="find" aria-label="搜索专题与文章" title="搜索专题与文章">${icon('find')}${research?'':'<kbd>/</kbd>'}</button>
+      <button id="find" aria-label="搜索短课、术语与文章" title="搜索短课、术语与文章">${icon('find')}${research?'':'<kbd>/</kbd>'}</button>
       <button id="saved" aria-label="我的收藏">${icon('save')}<span>我的收藏</span></button>
       <button id="nav-toggle" aria-label="展开导航" aria-expanded="false" aria-controls="main-nav">${icon('menu')}</button>
     </div>`);
@@ -91,7 +93,8 @@
   };
   $('#nav-toggle').onclick = () => toggleMenu(!$('#main-nav').classList.contains('show'));
   document.addEventListener('click',e=>{
-    if (!e.target.closest('#nav-toggle') && $('#main-nav').classList.contains('show')) toggleMenu(false);
+    // toggleMenu replaces the SVG, so the original click target may already be detached.
+    if ($('#main-nav').classList.contains('show') && !e.composedPath().includes($('#nav-toggle'))) toggleMenu(false);
   });
 
   // Keep bookmarks from the previous Pages path on this same origin.
@@ -116,7 +119,7 @@
   document.body.insertAdjacentHTML('beforeend',`
     <dialog class="finder" aria-labelledby="finder-heading">
       <div class="dialog-bar"><h2 id="finder-heading"></h2><button id="close" aria-label="关闭">${icon('close')}</button></div>
-      <label class="query">${icon('find')}<input type="search" placeholder="搜索实验、研究通讯、研究库…" aria-label="搜索关键词"></label>
+      <label class="query">${icon('find')}<input type="search" placeholder="搜索专题、术语、实验或文章…" aria-label="搜索关键词"></label>
       <p class="dialog-info" role="status"></p>
       <div id="matches"></div>
     </dialog>
@@ -124,22 +127,30 @@
   const dialog = $('.finder');
   const input = $('.query input');
   let posts = [], waiting=true, partial=false, mode, toastTimer;
+  let studyItems=[],studyRequest;
+  function indexStudy(){
+    if(!studyRequest)studyRequest=import('./study-data.mjs').then(m=>{
+      studyItems=m.studyItems;
+      renderDialog();
+    }).catch(()=>{studyRequest=null;});
+  }
   const dialogRow = item => `<div class="result"><a href="${root}${escape(item.href)}"><small>${escape(item.field)}</small><span>${escape(item.title)}</span></a>${mark(item)}</div>`;
   function renderDialog() {
     if (!dialog.open) return;
-    const all = [...labs, ...posts, ...sections];
+    const all = [...labs, ...studyItems, ...posts, ...sections];
     const query = input.value.trim().toLowerCase();
     const bookmarks = mode === 'saved';
     const matches = bookmarks
       ? [...saved].reverse().map(id=>all.find(item=>item.id===id)).filter(Boolean)
       : all.filter(item=>[item.title,item.field,item.keywords,item.label].join(' ').toLowerCase().includes(query));
-    const hint = bookmarks ? '收藏保存在此浏览器中' : '可搜索实验、通讯标题、标签和研究栏目';
+    const hint = bookmarks ? '收藏保存在此浏览器中' : '支持专题、术语、实验和文章标题';
     $('.dialog-info').textContent = `${matches.length} 项  ·  ${waiting?'正在加载文章目录…':partial?'文章目录暂时不可用，请打开研究库查看':hint}`;
     $('#matches').innerHTML = matches.map(dialogRow).join('') || `<p class="empty">${bookmarks?'还没有收藏。点击书签图标即可保存。':'没有找到相关内容。试试「NPU」或「黑洞」。'}</p>`;
   }
   function openDialog(which) {
     toggleMenu(false);
     mode=which;
+    indexStudy();
     input.value='';
     $('.query').hidden = which !=='find';
     $('#finder-heading').textContent = which==='find'?'搜索':'我的收藏';
@@ -164,11 +175,14 @@
     if(e.target.closest('a')) dialog.close();
   });
   document.addEventListener('keydown',e=>{
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+      e.preventDefault();openDialog('find');return;
+    }
     if(e.key==='Escape'){
       toggleMenu(false);
       if(dialog.open && !e.isComposing){ e.preventDefault(); dialog.close(); }
     }
-    if(!research && e.key==='/' && !dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.matches('input,textarea,[contenteditable]')){
+    if(!research && !document.querySelector('dialog[open]') && e.key==='/' && !dialog.open && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.matches('input,textarea,[contenteditable]')){
       e.preventDefault(); openDialog('find');
     }
   });
@@ -243,12 +257,20 @@
     highlight();
     $('.readbar').insertAdjacentHTML('beforeend',mark({id,title:$('h1').textContent}));
   }
+  if (page==='study'){
+    import('./study.mjs').then(m=>m.mountStudy(mark)).catch(err=>{
+      console.error('Study map',err);
+      $('#study-view').innerHTML='<h1>学习地图</h1><p>短课未能加载。<a href="learn.html">重新打开</a>，或前往<a href="index.html#labs">互动实验室</a>。</p>';
+    });
+    return;
+  }
   if (!home) {
     const current=labs.find(item=>item.id===page);
     if(current) $('.lab-nav').insertAdjacentHTML('beforeend',mark(current));
     return;
   }
 
+  if($('#study-start'))import('./study-progress.mjs').then(m=>m.homeProgress()).catch(()=>{$('#study-start').hidden=false;});
   const covers=[
     ['m87','给黑洞拍照，','为何要用整个地球？',$('#deck').textContent,'M87*','https://arxiv.org/abs/1906.11238'],
     ['weather','同一场风暴，','为何要预报 50 次？','一条路径只能告诉我们一种可能。改变风速阈值，看看 50 份预报能告诉我们什么。','GenCast','https://www.nature.com/articles/s41586-024-08252-9'],

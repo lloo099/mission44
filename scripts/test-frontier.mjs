@@ -40,7 +40,7 @@ test('weather sample fraction includes the threshold and is monotone',()=>{
 
 test('all articles share the site header, navigation and one theme control',()=>{
   const articles=JSON.parse(read('data/blog.json')).posts.filter(p=>p.read);
-  for (const path of ['index.html','research.html','m87.html','sandboxes.html','weather.html',...articles.map(p=>p.read)]){
+  for (const path of ['index.html','learn.html','research.html','m87.html','sandboxes.html','weather.html',...articles.map(p=>p.read)]){
     const html=read(path);
     const prefix=path.startsWith('reads/')?'../':'';
     assert(html.includes('href="'+prefix+'css/site.css'),path);
@@ -61,7 +61,7 @@ test('public dashboard links still resolve and lab sources exist',()=>{
     vm.runInNewContext(route,{location,addEventListener(){}});
     assert.equal(redirected,['labs','dispatches'].includes(section)?null:'research.html?ref=feed#'+section);
   }
-  for (const file of ['index.html','m87.html','sandboxes.html','weather.html']){
+  for (const file of ['index.html','learn.html','m87.html','sandboxes.html','weather.html']){
     for(const [,url] of read(file).matchAll(/(?:src|href|srcset)="([^"]+)"/g)){
       if(!url.startsWith('https://')) assert(existsSync(new URL('../'+url.split('#')[0],import.meta.url)),url);
     }

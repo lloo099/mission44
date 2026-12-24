@@ -12,6 +12,12 @@
 
 导航与配色由 `css/site.css` 和 `js/frontier.js` 统一管理，深浅色偏好随浏览器保存。`css/styles.css` 管理研究库，`reads/read.css` 管理独立精读页。
 
+## 学习地图
+
+[学习地图](learn.html) 收录 6 个主题、18 节互动短课和 36 个中英文术语。用 `learn.html#lesson/dot` 分享单节课，或用 `learn.html#terms/dot-0` 分享术语。全站搜索支持 ⌘/Ctrl + K。
+
+课程、提示和测验在 `js/study-data.mjs`，教学实验在 `js/study-labs.mjs`，界面在 `js/study.mjs`。模型使用合成图像、模拟样本或假设参数。答对测验后，`js/study-progress.mjs` 按课程 ID 在当前浏览器记录完成状态。首页会继续上次未完成的课，或带你到下一节。新增课程时请保留已有 ID，避免影响分享链接和进度。
+
 ## 芯片架构实验室
 
 [3D 架构演示](https://lloo099.github.io/mission717/research.html#arch) 覆盖图谱中的全部条目。点击左上角型号，可按厂商、型号或部件查找。拖动旋转，双指捏合缩放，双指或 Shift 加拖动平移。也可聚焦画布后用方向键旋转、加减键缩放、Home 键复位。点击部件或标签可查看说明和相关步骤。选择「分层」拉开堆叠的部件。

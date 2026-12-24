@@ -143,3 +143,29 @@ h2{font-size:clamp(24px,2vw,32px);line-height:1.4;letter-spacing:-.02em;font-wei
 [data-theme=light] .library a:hover{background:var(--tint)}
 [data-theme=light] .lead .kicker span{border-color:var(--strong-line)}
 [data-theme=light] .lab-card .bookmark[aria-pressed=false]{color:white}
+
+/* Continue a study session without changing the current cover story. */
+#study-start,.study-name,.progress-summary,.next-study{display:flex;align-items:center}
+#study-start{margin-top:24px;border-block:1px solid var(--line);min-height:82px;gap:25px;padding:12px 0}
+.study-name,.next-study{gap:11px}
+.study-name{font-size:19px;font-weight:600}
+.study-name .icon,.next-study b,.next-study .icon{color:var(--accent)}
+.study-name .icon{width:22px;height:22px}
+.progress-summary{gap:13px;color:var(--muted)}
+.progress-summary small{font:13px var(--mono)}
+.progress-summary progress{display:block;width:90px;height:5px;border-radius:4px;overflow:hidden;border:0;background:var(--raised);accent-color:var(--signal);appearance:none}
+.progress-summary progress::-webkit-progress-bar{background:var(--raised)}
+.progress-summary progress::-webkit-progress-value{background:var(--signal)}
+.progress-summary progress::-moz-progress-bar{background:var(--signal)}
+.next-study{flex:1;min-width:0;font-size:15px;color:var(--soft)}
+.next-study span{padding-left:25px;border-left:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-study b{margin-left:auto;white-space:nowrap;font-weight:550;font-size:14px}
+.next-study .icon{width:17px}
+.study-name:hover,.next-study:hover{color:var(--accent)}
+@media(max-width:850px){
+  #study-start{flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:12px;padding:18px 0}
+  .next-study{flex-basis:100%;gap:6px;font-size:14px}
+  .next-study span{padding:0;border:none}
+  .next-study b{font-size:13px}
+  .progress-summary progress{width:64px}
+}

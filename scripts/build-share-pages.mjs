@@ -164,7 +164,7 @@ if (browser) await browser.close();
 fs.writeFileSync(OG_MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
 
 /* sitemap */
-const urls = [`${BASE}/`, ...["m87", "weather", "sandboxes", "research"].map(name => `${BASE}/${name}.html`), ...posts.filter((p) => p.id).map((p) => `${BASE}/p/${p.id}.html`),
+const urls = [`${BASE}/`, ...["m87", "weather", "sandboxes", "research", "learn"].map(name => `${BASE}/${name}.html`), ...posts.filter((p) => p.id).map((p) => `${BASE}/p/${p.id}.html`),
   ...posts.filter((p) => p.read).map((p) => `${BASE}/${p.read}`)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
   + urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n") + `\n</urlset>\n`;
