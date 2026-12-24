@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dispatch 04 精读版 · MiniMax MSA 块稀疏注意力</title>
+<title>Dispatch 04 精读版 · MiniMax MSA 块稀疏注意力 · mission717</title>
 <meta name="description" content="MiniMax Sparse Attention 逐节拆解：GQA 主干上 Index 分支选 top-k 块、Main 分支在真实未压缩 KV 上做精确注意力，每 query 固定 2048 token；KL 对齐解决 top-k 不可导；1M 上下文算力降 28.4×，H800 prefill 14.2× / decode 7.6×；以及为什么它是最易移植到昇腾的稀疏注意力。">
 <link rel="canonical" href="https://lloo099.github.io/mission44/reads/dispatch-04-minimax-msa.html">
+<meta property="og:site_name" content="mission717">
 <meta property="og:title" content="Dispatch 04 精读版 · MiniMax MSA 块稀疏注意力">
 <meta property="og:description" content="Index 选块 + Main 在真实 KV 上精确注意力、KL 对齐训练、28.4× / 14.2× / 7.6× 三个数字怎么读、对昇腾移植意味着什么——配官方架构图与效率图解析。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-04-minimax-msa.html">
-<meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-04-minimax-msa.png">
+<meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-04-minimax-msa.png?v=717">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/frontier/mark.svg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
@@ -19,7 +20,7 @@
 <link rel="stylesheet" href="read.css?v=20261223-m44.2">
 </head>
 <body data-page="reader">
-<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>717</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
 
 
 <div class="reading-page">

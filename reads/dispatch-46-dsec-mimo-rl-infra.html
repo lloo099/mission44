@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dispatch 46 精读版 · DSec 与 MiMo-V2.6 RL 基础设施</title>
+<title>Dispatch 46 精读版 · DSec 与 MiMo-V2.6 RL 基础设施 · mission717</title>
 <meta name="description" content="DSec 沙箱平台与 MiMo-V2.6 RL 技术报告的工程精读：环境执行成本与经验可用性两端的机制，以及自建 agentic RL 基础设施的分阶段落地方案。66 处承重数字已对照原文核验。">
 <link rel="canonical" href="https://lloo099.github.io/mission44/reads/dispatch-46-dsec-mimo-rl-infra.html">
+<meta property="og:site_name" content="mission717">
 <meta property="og:title" content="Dispatch 46 精读版 · DSec 与 MiMo-V2.6 RL 基础设施">
 <meta property="og:description" content="DSec 守环境执行成本，MiMo-V2.6 守经验的可用性。先闭合一次学习循环再扩并发；更新后旧 KV 重建、旧 logprob 保留；两篇论文均未在昇腾上验证。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://lloo099.github.io/mission44/reads/dispatch-46-dsec-mimo-rl-infra.html">
-<meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-46-dsec-mimo-rl-infra.png">
+<meta property="og:image" content="https://lloo099.github.io/mission44/assets/og/dispatch-46-dsec-mimo-rl-infra.png?v=717">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/frontier/mark.svg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
@@ -19,7 +20,7 @@
 <link rel="stylesheet" href="read.css?v=20261223-m44.2">
 </head>
 <body data-page="reader">
-<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>44</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
+<header class="mast"><div class="wrap site-bar"><a class="wordmark" href="../index.html"><img src="../assets/frontier/mark.svg" alt="" width="43" height="37">MISSION<span>717</span></a><button id="theme-toggle" type="button" aria-label="切换深浅色主题"></button></div></header>
 
 
 <div class="reading-page">

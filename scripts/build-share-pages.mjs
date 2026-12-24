@@ -69,7 +69,7 @@ function ogHtml(post) {
     h1{font-size:56px;line-height:1.32;letter-spacing:-1.2px;overflow-wrap:anywhere;margin-top:25px;text-wrap:balance}
     footer{border-top:1px solid #393a3e;padding-top:24px;font-size:20px}
   </style></head><body>
-  <header><div class="brand"><img alt="" src="data:image/svg+xml;base64,${mark}">MISSION<span>44</span></div><time>${date}</time></header>
+  <header><div class="brand"><img alt="" src="data:image/svg+xml;base64,${mark}">MISSION<span>717</span></div><time>${date}</time></header>
   <section><div class="series">${series}</div><h1>${title}</h1></section>
   <footer><span>前沿科学 &nbsp; / &nbsp; 研究通讯</span><span>lloo099.github.io/mission44</span></footer>
   </body></html>`;
@@ -80,7 +80,7 @@ function snapshotHtml(post) {
   const id = post.id;
   const title = esc(post.title);
   const desc = esc(plainText(post.subtitle).slice(0, 280));
-  const og = `${BASE}/assets/og/${id}.png`;
+  const og = `${BASE}/assets/og/${id}.png?v=717`;
   const spa = `${BASE}/research.html#blog/${encodeURIComponent(id)}`;
   const self = `${BASE}/p/${id}.html`;
   return `<!DOCTYPE html>
@@ -88,10 +88,11 @@ function snapshotHtml(post) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} · Mission 44 研究通讯</title>
+  <title>${title} · mission717 研究通讯</title>
   <meta name="description" content="${desc}" />
   <link rel="canonical" href="${self}" />
   <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="mission717">
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${desc}" />
   <meta property="og:url" content="${self}" />
@@ -107,7 +108,7 @@ function snapshotHtml(post) {
   <h1>${title}</h1>
   <p><em>${esc(post.date || "")} · NPU Frontier Dispatch · ${(post.tags || []).map(esc).join(" / ")}</em></p>
   <p>${desc}</p>
-  <p><a href="${spa}">阅读全文 · Mission 44 研究库 →</a></p>
+  <p><a href="${spa}">阅读全文 · mission717 研究库 →</a></p>
 </body>
 </html>`;
 }

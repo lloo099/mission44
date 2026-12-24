@@ -340,7 +340,7 @@ async function wireBlog() {
           .catch(error => console.warn("Dispatch diagrams unavailable", error));
       }
       renderMermaidIn(post);
-      document.title = p.title + " · NPU Frontier Dispatch";
+      document.title = p.title + " · mission717 研究通讯";
       if (metaDesc) metaDesc.content = clampText(plainText(p.subtitle), 200);
     } catch (e) {
       post.innerHTML = `<a class="blog-back" href="#blog">← 返回</a><div class="empty">Couldn't load post (${escapeHtml(String(e.message || e))}).</div>`;
@@ -1515,7 +1515,7 @@ function svgLineChart(series, title) {
 function setLastUpdated() {
   const latest = Object.values(storeUpdated).filter(Boolean).sort().at(-1);
   document.getElementById("last-updated").textContent =
-    latest ? "最近更新 · " + latest : "Mission 44 · 研究库";
+    latest ? "最近更新 · " + latest : "mission717 · 研究库";
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

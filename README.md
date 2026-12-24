@@ -1,4 +1,4 @@
-# Mission 44 · 前沿科学
+# mission717 · 前沿科学
 
 [首页](https://lloo099.github.io/mission44/)把专题实验、研究通讯和原有的 RL on NPU 资料库放在一起。可直接打开 [研究看板](https://lloo099.github.io/mission44/research.html)。旧的 `#blog/…` 等链接仍可用。
 
