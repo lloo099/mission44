@@ -25,7 +25,8 @@ const DEFAULT_DESC = metaDesc ? metaDesc.content : "";
 
 /* ---------- data loading ---------- */
 async function loadJSON(url, { timeoutMs = 10000, attempts = 2 } = {}) {
-  const versioned = url + (url.includes("?") ? "&" : "?") + "v=20261113-loadfix";
+  const revision = ["data/compare.json", "data/modeling.json"].includes(url) ? "20261224-models1" : "20261113-loadfix";
+  const versioned = url + (url.includes("?") ? "&" : "?") + "v=" + revision;
   for (let attempt = 0; attempt < attempts; attempt++) {
     const controller = new AbortController();
     let timer;
@@ -648,6 +649,7 @@ const PRIMARY_HOSTS = new Set([
   "arxiv.org", "github.com", "gitee.com", "huggingface.co", "hiascend.com", "docs.vllm.ai",
   "mindspore.cn", "pytorch.org", "docs.sglang.ai", "qwenlm.github.io", "ai.meta.com",
   "openai.com", "x.ai", "mimo.mi.com", "mimo.xiaomi.com", "seed.bytedance.com", "deepseek.com",
+  "anthropic.com", "api-docs.deepseek.com", "blog.google",
 ]);
 function hostOf(u) { const m = String(u || "").match(/^https?:\/\/([^/]+)/i); return m ? m[1].replace(/^www\./, "") : ""; }
 function isPrimarySource(e) { const h = hostOf(e.url); return PRIMARY_HOSTS.has(h) || h.endsWith(".edu") || h.endsWith(".edu.cn"); }
@@ -805,7 +807,7 @@ function matchesFilter(key, entry) {
   }
   if (searchTerm) {
     const hay = JSON.stringify(entry).toLowerCase();
-    if (!hay.includes(searchTerm)) return false;
+    if (!hay.includes(searchTerm) && !(key === "modeling" && modelMatches(entry.title, searchTerm))) return false;
   }
   return true;
 }
@@ -1084,10 +1086,8 @@ function wireSearch() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input,textarea,[contenteditable],dialog,.analyst-panel")) { e.preventDefault(); box.focus(); }
     if (e.key === "Escape" && document.activeElement === box && box.value) {
-      box.value = ""; searchTerm = "";
-      ["rl", "ascend", "modeling", "agentic", "ideas", "live"].forEach(renderPanel);
-      window.__refreshBlogIndex && window.__refreshBlogIndex();
-      updateTabCounts();
+      box.value = "";
+      box.dispatchEvent(new Event("input"));
     }
   });
 }
@@ -1198,11 +1198,12 @@ async function wireCompare() {
   wrap.innerHTML = `
     <div class="cmp-head"><h3>模型对比</h3><span class="cmp-date">核验于 ${escapeHtml(d.updated)}</span></div>
     <p class="cmp-context">${escapeHtml(d.note)}</p>
-    <fieldset class="cmp-evidence"><legend>成绩来源</legend>
+    <fieldset class="cmp-evidence"><legend class="sr-only">成绩来源</legend>
       <label><input type="radio" name="cmp-evidence" value="independent" checked> 独立评测</label>
       <label><input type="radio" name="cmp-evidence" value="vendor"> 厂商报告</label>
     </fieldset>
-    <div class="cmp-metricbar"><label for="cmp-metric">评测集</label><select id="cmp-metric"></select></div>
+    <div class="cmp-metricbar"><label for="cmp-metric">评测集</label><select id="cmp-metric"></select>
+      <a class="link" id="cmp-shortcut"></a></div>
     <p id="cmp-status" class="sr-only" role="status"></p>
     <div id="metric-chart"></div>
     <details class="cmp-details"><summary>待补充同口径成绩 · ${d.pending.length} 个模型</summary>
@@ -1215,22 +1216,53 @@ async function wireCompare() {
     </details>`;
 
   const select = wrap.querySelector("#cmp-metric");
+  const shortcut = wrap.querySelector("#cmp-shortcut");
+  const main = d.metrics.find((m) => m.id === d.default);
+  const detail = d.metrics.find((m) => m.id === "gpt-6-3-astra");
+  const route = "#overview/models";
+  const metricLink = (id) => id === d.default ? route : route + "/" + id;
   const draw = () => {
     const metric = d.metrics.find((m) => m.id === select.value);
-    wrap.querySelector("#metric-chart").innerHTML = renderComparisonMetric(metric);
-    wrap.querySelector("#cmp-status").textContent = `${metric.label}，${metric.items.length} 条记录，${metric.comparable ? "同组分数降序" : "报告原顺序，不排名"}。`;
+    shortcut.hidden = metric === main && !detail;
+    shortcut.textContent = metric === main ? "查看 GPT-6.3 六档推理" : "返回综合对比";
+    shortcut.href = metricLink(metric === main && detail ? detail.id : d.default);
+    const items = comparisonItems(metric, searchTerm);
+    wrap.querySelector("#metric-chart").innerHTML = renderComparisonMetric(metric, items);
+    wrap.querySelector("#cmp-status").textContent = `${metric.label}，${items.length} 条记录，${metric.comparable ? "同组分数降序" : "报告原顺序，不排名"}。`;
   };
-  const setEvidence = (evidence) => {
-    const metrics = d.metrics.filter((m) => m.evidence === evidence);
+  const setMetric = (metric) => {
+    const metrics = d.metrics.filter((m) => m.evidence === metric.evidence);
+    wrap.querySelector(`input[name="cmp-evidence"][value="${metric.evidence}"]`).checked = true;
     select.innerHTML = metrics.map((m) => `<option value="${escapeAttr(m.id)}">${escapeHtml(m.label)}</option>`).join("");
-    select.value = metrics.some((m) => m.id === d.default) ? d.default : metrics[0].id;
+    select.value = metric.id;
     draw();
   };
-  wrap.querySelectorAll('input[name="cmp-evidence"]').forEach((radio) => {
-    radio.addEventListener("change", () => setEvidence(radio.value));
+  const followLink = () => {
+    if (location.hash !== route && !location.hash.startsWith(route + "/")) return;
+    const id = location.hash.split("/")[2];
+    setMetric(d.metrics.find((m) => m.id === id) || main);
+    requestAnimationFrame(() => {
+      if (!wrap.getClientRects().length) return;
+      wrap.style.scrollMarginTop = document.querySelector(".research-top").offsetHeight + "px";
+      wrap.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  };
+  wrap.querySelector(".cmp-evidence").addEventListener("change", (event) => {
+    const evidence = event.target.value;
+    setMetric(evidence === main.evidence ? main : d.metrics.find((m) => m.evidence === evidence));
+    history.replaceState(null, "", metricLink(select.value));
   });
-  select.addEventListener("change", draw);
-  setEvidence("independent");
+  select.addEventListener("change", () => {
+    draw();
+    history.replaceState(null, "", metricLink(select.value));
+  });
+  document.getElementById("search").addEventListener("input", draw);
+  window.addEventListener("hashchange", followLink);
+  document.querySelector('a[href="#overview/models"]').addEventListener("click", () => {
+    if (location.hash === route) followLink();
+  });
+  followLink();
+  if (!select.value) setMetric(main);
 
   let archiveLoading = false;
   let archiveLoaded = false;
@@ -1281,8 +1313,14 @@ function fmtScore(m, v) {
   return "" + v;
 }
 
-function comparisonItems(m) {
-  const items = m.items.slice();
+function modelMatches(name, query) {
+  const normalize = (s) => s.toLowerCase().replace(/[\s._‑–-]/g, "");
+  const term = normalize(query);
+  return term.length > 0 && normalize(name).includes(term);
+}
+
+function comparisonItems(m, query = "") {
+  const items = query ? m.items.filter((i) => modelMatches(i.model + " " + i.setting, query)) : m.items.slice();
   // Different harnesses and vendor reports retain source order, never a shared rank.
   if (m.evidence !== "independent" || !m.comparable) return items;
   return items.sort((a, b) => {
@@ -1292,21 +1330,33 @@ function comparisonItems(m) {
   });
 }
 
-function renderComparisonMetric(m) {
+function renderComparisonMetric(m, items) {
   if (!m) return "";
-  const items = comparisonItems(m);
+  if (!items) items = comparisonItems(m);
   const ranked = m.evidence === "independent" && m.comparable;
-  const max = m.unit === "%" ? 100 : Math.max(1, ...items.map((i) => Number.isFinite(i.score) ? i.score : 0));
+  const max = m.unit === "%" ? 100 : Math.max(1, ...m.items.map((i) => Number.isFinite(i.score) ? i.score : 0));
+  const tasks = "taskMinutes" in m.items[0];
+  const output = "taskOutputTokens" in m.items[0];
+  const scoreTitle = m.unit === "index" ? "成绩（指数）" : "成绩（%）";
+  const columns = tasks
+    ? ["模型 / 档位", scoreTitle, output ? "每任务输出 / 耗时" : "每任务费用 / 耗时", "证据"]
+    : ["模型 / 版本", m.harness === "mixed" ? "推理档位 / 工具" : "推理档位", scoreTitle, "证据"];
   const rows = items.map((i) => {
     const bar = ranked && Number.isFinite(i.score) ? `<span class="cmp-score-track" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, i.score / max * 100)).toFixed(1)}%"></span></span>` : "";
-    return `<tr><th scope="row">${escapeHtml(i.model)}</th>
-      <td>${escapeHtml(i.setting)}${i.harness ? `<small>${escapeHtml(i.harness)}</small>` : ""}</td>
+    const amount = output ? i.taskOutputTokens : i.taskCostUsd;
+    const value = !Number.isFinite(amount) ? "—" : output ? amount.toLocaleString("en-US") + " tokens" : "$" + amount.toFixed(2);
+    const duration = Number.isFinite(i.taskMinutes) ? i.taskMinutes.toFixed(1) + " 分钟" : "—";
+    const setting = escapeHtml(i.setting) + (i.harness ? `<small>${escapeHtml(i.harness)}</small>` : "");
+    return `<tr><th scope="row">${escapeHtml(i.model)}${tasks ? `<small>${setting}</small>` : ""}</th>
+      ${tasks ? "" : `<td>${setting}</td>`}
       <td class="cmp-score"><span>${escapeHtml(fmtScore(m, i.score))}</span>${bar}${i.missingReason ? `<small>${escapeHtml(i.missingReason)}</small>` : ""}</td>
-      <td>${comparisonLink(i.sourceUrl, "原始记录")}</td></tr>`;
+      ${tasks ? `<td>${value}<small>${duration}</small></td>` : ""}
+      <td>${comparisonLink(i.sourceUrl, tasks ? "原文" : "原始记录")}</td></tr>`;
   }).join("");
   return `
     <div class="cmp-result-head"><h4>${escapeHtml(m.benchmark)} <span>v${escapeHtml(m.version)}</span></h4>
       <span class="cmp-provenance ${m.evidence === "vendor" ? "vendor" : ""}">${m.evidence === "vendor" ? "厂商报告 · 非独立复测" : "独立评测"}</span></div>
+    <details class="cmp-method"><summary>评测方法与数据来源 · ${escapeHtml(m.capturedAt)}</summary>
     <dl class="cmp-meta">
       <div><dt>评测 / 报告方</dt><dd>${escapeHtml(m.evaluator)}</dd></div>
       <div><dt>工具配置</dt><dd>${escapeHtml(m.harness === "mixed" ? "不统一，逐行注明" : m.harness)}</dd></div>
@@ -1314,13 +1364,12 @@ function renderComparisonMetric(m) {
       <div><dt>采集 / 实测日期</dt><dd>${escapeHtml(m.capturedAt)} / ${escapeHtml(m.evaluationDate || "来源未披露逐模型实测日期")}</dd></div>
     </dl>
     <p class="cmp-context">${escapeHtml(m.protocol)} ${escapeHtml(m.budget)}</p>
+    <p class="cmp-sources">${comparisonLink(m.sourceUrl, "成绩来源")} · ${comparisonLink(m.methodologyUrl, "评测方法")}</p></details>
     <p class="cmp-caution">${escapeHtml(m.note)}</p>
     <div class="cmp-scroll" tabindex="0" role="region" aria-label="${escapeAttr(m.label)}成绩表">
-      <table class="cmp cmp-current"><caption>${ranked ? "同组成绩 · 不等于同预算排名" : "报告原顺序 · 不作统一排名"}</caption>
-        <thead><tr><th scope="col">模型 / 版本</th><th scope="col">推理档位${m.harness === "mixed" ? " / 工具" : ""}</th>
-          <th scope="col">成绩${m.unit === "index" ? "（指数）" : "（%）"}</th><th scope="col">证据</th></tr></thead>
-        <tbody>${rows}</tbody></table></div>
-    <p class="cmp-sources">${comparisonLink(m.sourceUrl, "成绩来源")} · ${comparisonLink(m.methodologyUrl, "评测方法")}</p>`;
+      <table class="cmp cmp-current${tasks ? " cmp-tasks" : ""}"><caption>${tasks ? "推理预算各异 · 每任务均值 · — 表示缺少数据" : ranked ? "同组成绩 · 不等于同预算排名" : "报告原顺序 · 不作统一排名"}</caption>
+        <thead><tr>${columns.map((label) => tasks && label === scoreTitle ? `<th scope="col" aria-label="${scoreTitle}">指数</th>` : `<th scope="col">${label}</th>`).join("")}</tr></thead>
+        <tbody>${rows || '<tr><td colspan="4">本组没有匹配的记录，请调整顶部搜索词或切换评测集。</td></tr>'}</tbody></table></div>`;
 }
 
 function renderHistoricalMetric(m) {

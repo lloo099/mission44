@@ -74,7 +74,7 @@ main{padding:30px 0 55px;min-height:70vh}
 .feature-label:before{content:"";width:28px;height:2px;background:currentColor}
 .hero h2{margin:13px 0 9px;font-size:clamp(28px,3vw,46px);font-weight:650;letter-spacing:-.035em;line-height:1.3}
 .hero p{margin:0;color:#cacbd0;max-width:min(26em,48%);font-size:16px;line-height:1.75}
-.feature-actions{gap:25px;margin-top:26px}
+.feature-actions{flex-wrap:wrap;gap:25px;margin-top:26px}
 .feature-actions a{justify-content:center;gap:10px;font-size:14px;font-weight:550;min-height:44px;color:white}
 .feature-actions a:first-child{background:var(--signal);border-radius:24px;color:#150e09;padding:0 21px;font-weight:650}
 .feature-actions a:hover{color:var(--signal);text-decoration:none}
@@ -255,8 +255,7 @@ table.cmp td.cmp-none { color: var(--bad-fg); }
 .compare-wrap .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .cmp-context, .cmp-caution { font-size: 12px; line-height: 1.7; color: var(--text-soft); margin: 10px 0; overflow-wrap: anywhere; }
 .cmp-caution { border-left: 3px solid var(--warn-fg); padding-left: 10px; }
-.cmp-evidence { border: 0; border-bottom: 1px solid var(--line); padding: 0 0 6px; margin: 16px 0 0; display: flex; gap: 16px; flex-wrap: wrap; }
-.cmp-evidence legend { font-size: 12px; color: var(--dim); }
+.cmp-evidence { border: 0; border-bottom: 1px solid var(--line); padding: 0 0 4px; margin: 6px 0 0; display: flex; gap: 16px; flex-wrap: wrap; }
 .cmp-evidence label { display: flex; align-items: center; gap: 5px; min-height: 44px; font-size: 13px; cursor: pointer; }
 .cmp-evidence input { accent-color: var(--accent); width: 16px; height: 16px; }
 .cmp-metricbar { flex-wrap: wrap; }
@@ -574,6 +573,16 @@ table.cmp-current small { display: block; margin-top: 4px; font-size: 11px; colo
 .compare-wrap{padding-top:20px}
 .cmp-meta,.cmp-sources,.cmp-evidence label,.cmp-metricbar label,.cmp-metricbar select,.cmp-context,.cmp-caution{font-size:14px}
 table.cmp th,table.cmp td{font-size:14px}
+.cmp-method summary,#cmp-shortcut{font-size:14px;cursor:pointer;padding:8px 0}
+.cmp-method summary{color:var(--dim)}
+.cmp-method summary:hover{color:var(--accent)}
+table.cmp-tasks{font-variant-numeric:tabular-nums}
+table.cmp-tasks thead th:nth-child(2){width:23%}
+table.cmp-tasks thead th:nth-child(3){width:28%}
+table.cmp-tasks small{font-size:12px;font-weight:400}
+table.cmp-tasks .cmp-score{padding-right:4%}
+table.cmp-tasks .cmp-score-track{margin-top:7px}
+table.cmp-tasks tbody tr:hover{background:var(--bg-3)}
 .filterbar{align-items:center;gap:8px;scroll-margin-top:165px;margin:20px 0 25px}
 .filterbar .chip,.tag-expander{font:500 13px/1.5 var(--sans);padding:7px 15px;max-width:100%;overflow-wrap:anywhere}
 .tag-expander{color:var(--accent);background:none;border:0;cursor:pointer}
@@ -655,6 +664,18 @@ table.cmp th,table.cmp td{font-size:14px}
   .prose.blog-prose{font-size:16px}
   .card h3,.blog-card h3{font-size:18px}
   .compare-wrap{max-width:100%;padding:16px 0}
+  .feature-actions a:not(:first-child) .icon{display:none}
+  .cmp-head+.cmp-context,.cmp-caution{font-size:13px;margin:6px 0}
+  .cmp-metricbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;margin:12px 0 4px}
+  #cmp-shortcut{grid-column:2;justify-self:start}
+  .cmp-result-head{margin-top:6px}
+  .cmp-method summary{font-size:13px}
+  table.cmp-current th,table.cmp-current td{font-size:12px;padding:10px 5px}
+  table.cmp-tasks thead th:first-child{width:34%}
+  table.cmp-tasks thead th:nth-child(2){width:21%}
+  table.cmp-tasks thead th:nth-child(3){width:31%}
+  table.cmp-tasks small{font-size:11px}
+  table.cmp-tasks .cmp-score{padding-right:3%}
   .filterbar{gap:7px;margin:14px 0}
   .filterbar .chip,.tag-expander{font-size:12px;padding:7px 11px}
   .blog-topline{margin-bottom:18px}

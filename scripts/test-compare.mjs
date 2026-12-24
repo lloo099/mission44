@@ -59,6 +59,32 @@ test('index is not rendered as percent; dates and provenance are visible', () =>
   assert(html.includes('来源未注明'));
 });
 
+test('model search accepts abbreviated names while keeping the full scale', () => {
+  const rows = context.comparisonItems(currentMetric, 'gpt6.3');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].model, 'GPT-6.3 Astra');
+  const html = context.renderComparisonMetric(currentMetric, rows);
+  assert(html.includes('$8.71'));
+  assert(html.includes('17.4 分钟'));
+  assert(html.includes('width:93.8%'));
+  assert(!html.includes('Claude Opus'));
+  assert(context.renderComparisonMetric(currentMetric, []).includes('没有匹配'));
+});
+
+test('six reasoning settings use output tokens and time, with no invented costs', () => {
+  const metric = data.metrics.find(m => m.id === 'gpt-6-3-astra');
+  assert.equal(new Set(metric.items.map(i => i.setting)).size, 6);
+  assert(metric.items.every(i => i.model === 'GPT-6.3 Astra'));
+  const html = context.renderComparisonMetric(metric);
+  assert(html.includes('52,600 tokens'));
+  assert(html.includes('31.6 分钟'));
+  assert(!html.includes('$'));
+  const row = { ...currentMetric.items[0], taskMinutes: null, taskCostUsd: null };
+  const missing = context.renderComparisonMetric(currentMetric, [row]);
+  assert(missing.includes('—<small>—</small>'));
+  assert(!missing.includes('$0.00'));
+});
+
 test('untrusted labels are escaped and unsafe source URLs rejected', () => {
   const metric = structuredClone(currentMetric);
   metric.items[0].model = '<img src=x onerror=alert(1)>';

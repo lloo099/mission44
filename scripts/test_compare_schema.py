@@ -42,6 +42,26 @@ class CompareSchemaTest(unittest.TestCase):
         row.update(score=None, missingReason="Not evaluated")
         self.assertEqual(validate_compare(self.data), [])
 
+    def test_task_data_distinguishes_missing_and_zero(self):
+        row = self.data["metrics"][0]["items"][0]
+        row.update(taskMinutes=None, taskCostUsd=0)
+        self.assertEqual(validate_compare(self.data), [])
+        for value in (True, -1, "1", float("inf"), float("nan")):
+            with self.subTest(value=value):
+                row["taskCostUsd"] = value
+                self.assertTrue(validate_compare(self.data))
+        del row["taskCostUsd"]
+        self.assertTrue(validate_compare(self.data))
+
+    def test_task_columns_match_and_output_is_integral(self):
+        metric = next(m for m in self.data["metrics"] if m["id"] == "gpt-6-3-astra")
+        row = metric["items"][-1]
+        row["taskOutputTokens"] = 10.5
+        self.assertTrue(validate_compare(self.data))
+        del row["taskOutputTokens"]
+        row["taskCostUsd"] = 0.5
+        self.assertTrue(validate_compare(self.data))
+
     def test_duplicate_configuration(self):
         metric = self.data["metrics"][0]
         metric["items"].append(copy.deepcopy(metric["items"][0]))

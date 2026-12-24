@@ -5,8 +5,15 @@ curated, dated snapshot, not a live or exhaustive global leaderboard.
 
 ## Evidence boundaries
 
-- Default: independent evaluation, currently Artificial Analysis v5.0.2.
-  The November v5.0.1 snapshot remains a separate historical selection.
+- The default at `research.html#overview/models` uses Artificial Analysis v5.1.1
+  with one configuration per model. The v5.0.2 and v5.0.1 snapshots remain
+  available as separate selections.
+- Link to a specific group with `#overview/models/<metric-id>`. The
+  `gpt-6-3-astra` group compares six reasoning settings of one model.
+  An independent index may include per-task averages on every row. Pair
+  `taskMinutes` with either `taskCostUsd` (USD per task) or `taskOutputTokens`
+  (output tokens per task). Use explicit null for unpublished values.
+  These task averages depend on the evaluation protocol and reasoning effort.
 - Vendor reports: separate by report publisher, benchmark version and harness.
   Baseline scores in a vendor's table remain vendor-reported evidence.
 - History: `data/archive/compare-2026-10-26.json` preserves the previous file.

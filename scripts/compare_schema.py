@@ -4,6 +4,8 @@ from math import isfinite
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
+TASK_FIELDS = {"taskMinutes", "taskCostUsd", "taskOutputTokens"}
+
 
 def validate_compare(data):
     errors = []
@@ -67,12 +69,25 @@ def validate_compare(data):
             errors.append(f"{tag}: items must be nonempty")
             continue
         seen = set()
+        task_fields = None
         for row in items:
             if not isinstance(row, dict):
                 errors.append(f"{tag}: row must be an object")
                 continue
             strings(row, ("model", "setting"), tag)
-            require(set(row) <= {"model", "setting", "score", "sourceUrl", "harness", "missingReason"}, f"{tag}: unexpected row fields; split differing benchmark/evidence into a new group")
+            require(set(row) - TASK_FIELDS <= {"model", "setting", "score", "sourceUrl", "harness", "missingReason"}, f"{tag}: unexpected row fields; split differing benchmark/evidence into a new group")
+            fields = TASK_FIELDS.intersection(row)
+            if task_fields is None:
+                task_fields = fields
+                if fields:
+                    require(kind == "independent" and m.get("unit") == "index", f"{tag}: task data requires an independent index")
+                    require(fields in ({"taskMinutes", "taskCostUsd"}, {"taskMinutes", "taskOutputTokens"}), f"{tag}: invalid task columns")
+            require(fields == task_fields, f"{tag}: inconsistent task columns")
+            for field in fields:
+                value = row[field]
+                if value is not None:
+                    types = (int,) if field == "taskOutputTokens" else (int, float)
+                    require(type(value) in types and isfinite(value) and value >= 0, f"{tag}: invalid {field}")
             require(https(row.get("sourceUrl")), f"{tag}: row sourceUrl must be HTTPS")
             key = (str(row.get("model")), str(row.get("setting")))
             require(key not in seen, f"{tag}: duplicate model/configuration")
