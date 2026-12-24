@@ -4,6 +4,14 @@
   const app=$('#arch'),body=$('#arch-body'),atlas=$('#chip-atlas');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const icons={
+    orbit:'<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-26 12 12)"/><circle cx="12" cy="12" r="7.5"/>',
+    chip:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3M9 9h6v6H9z"/>',
+    split:'<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+    labels:'<path d="M3 6V4h18v2M12 4v16M8 20h8"/>',
+    reset:'<path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 1 7"/>',
+    rotate:'<path d="M7 5c2-1 4-1 5-1 5.6 0 10 3 10 7s-4.4 7-10 7S2 15 2 11M8 14l4 4-4 4"/>',
+    top:'<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>',
+    in:'<path d="M4 12h16M12 4v16"/>',outward:'<path d="M4 12h16"/>',
     prev:'<path d="M6 5v14M19 5 9 12l10 7z"/>',next:'<path d="M18 5v14M5 5l10 7-10 7z"/>',
     play:'<path fill="currentColor" d="M6 4v16l13-8Z"/>',pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
     full:'<path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/>',
@@ -17,7 +25,7 @@
   const external=(label,url)=>`<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ${icon('out')}</a>`;
   const route=hash=>history.replaceState(null,'','#arch/'+hash);
   const readyTop=()=>window.scrollTo({top:0,behavior:'instant'});
-  let diagrams,profiles,view,selected='a2',lastCore='a2',index=0,playing=!reduced.matches;
+  let diagrams,profiles,aliases,view,selected='davinci',lastCore='davinci',index=0,playing=!reduced.matches;
   let speed=1,elapsed=0,frame,last=0,inView=false,started=false;
   const current=()=>profiles[selected];
   const steps=()=>current().steps;
@@ -25,7 +33,7 @@
   const sourceButton=(label,id)=>`<button class="to-record" data-record="${id}">${label} ↓</button>`;
   function syncPlayer(){
     cancelAnimationFrame(frame);last=0;
-    const run=playing && view!=='rl' && !app.hidden && inView && !document.hidden;
+    const run=playing && view!=='rl' && !app.hidden && inView && !document.hidden && !app.querySelector("dialog[open]");
     body.classList.toggle('in-play',run);
     const play=$('#arch-play');
     if(play){
@@ -40,6 +48,7 @@
     last=now;
     if(elapsed>=6500)showStep(index+1);
     body.style.setProperty('--elapsed',elapsed/6500);
+    if(!reduced.matches)model?.animate(elapsed);
     frame=requestAnimationFrame(tick);
   }
   // A small exact dot product connects the data path to a numerical result.
@@ -49,7 +58,7 @@
     if(!root)return;
     const a=[1,2,-1,3],b=[2,1,1,-2],x=cell%2,y=Math.floor(cell/2);
     const product=a.map((_,i)=>a[i-i%2]*b[i%2]+a[i-i%2+1]*b[i%2+2]);
-    const activated=(selected==='a2'||selected==='atlas')&&index>=5;
+    const activated=(selected==='davinci'||selected==='atlas')&&index>=5;
     const array=(values,highlight,buttons=false)=>`<div class="tiny-matrix">${values.map((v,i)=>{
       const val=buttons&&activated?Math.max(0,v):v;
       const cls=highlight(i)?'chosen':'';
@@ -66,45 +75,82 @@
     elapsed=0;
     body.style.setProperty('--elapsed',0);
     const s=steps()[index];
-    const lines=s.parts.slice(1).map((b,i)=>s.parts[i]+'-'+b);
-    for(const el of body.querySelectorAll('[data-part]'))el.classList.toggle('lit',s.parts.includes(+el.dataset.part));
-    for(const el of body.querySelectorAll('[data-line]'))el.classList.toggle('lit',lines.includes(el.dataset.line));
+    selectedPart=-1;
+    model.highlight(s.parts);
     for(const el of body.querySelectorAll('[data-step]')){
       el.setAttribute('aria-current',+el.dataset.step===index?'step':'false');
       el.classList.toggle('done',+el.dataset.step<index);
     }
     $('#arch-narr').innerHTML=`<div class="step-no">STEP ${pad(index+1)} <span>/ ${pad(steps().length)}</span></div>
-      <h3>${s.title}</h3><div class="data-route">${s.route}</div><p>${s.body}</p>`;
+      <h3>${escape(s.title)}</h3><div class="data-route">${escape(s.route)}</div><p>${escape(s.body)}</p>`;
     showProduct();
     if(manual){playing=false;syncPlayer();route(selected+'/'+(index+1));}
   }
-  function choosePart(el){
-    const part=+el.dataset.part;
-    const found=part===0?0:steps().findIndex(s=>s.parts.slice(1).includes(part));
-    showStep(found>=0?found:steps().findIndex(s=>s.parts.includes(part)),true);
+  function choosePart(slot){
+    const p=current(),part=p.parts.get(slot);
+    if(!part)return;
+    if(selectedPart===slot){showStep(index,true);return;}
+    selectedPart=slot;playing=false;syncPlayer();
+    const related=p.steps.flatMap((s,i)=>s.parts.includes(slot)?[i]:[]);
+    model.highlight([slot],slot);
+    $('#arch-narr').innerHTML=`<div class="step-no">${escape(p.scope)} · 部件说明</div>
+      <h3>${escape(part.name)}</h3><p>${escape(part.info)}</p>
+      <div class="part-steps">${related.map(i=>`<button data-step="${i}">${pad(i+1)} ${escape(p.steps[i].label)}</button>`).join('')}</div>
+      <button id="return-step">← 返回第 ${index+1} 步</button>`;
+    if(matchMedia('(max-width:680px)').matches){
+      const bottom=$('#arch-narr').getBoundingClientRect().bottom;
+      if(bottom>innerHeight-15){
+        const parent=body.classList.contains('enlarged')?body:window;
+        parent.scrollBy({top:Math.min(bottom-innerHeight+24,Math.max(0,$('.die-frame').getBoundingClientRect().top-112)),behavior:reduced.matches?'instant':'smooth'});
+      }
+    }
   }
-  function render(mode,which=lastCore,n=0){
+  const cameraButton=(id,label)=>`<button class="cam-btn" data-cam="${id}" title="${label}" aria-label="${label}">${icon(id)}</button>`;
+  function updateCamera(o,labels){
+    $('#zoom-state').textContent=Math.round(o.zoom*100)+'%';
+    const split=$('[data-cam="split"]');
+    split.setAttribute('aria-pressed',o.explode>=.5);
+    split.querySelector('span').textContent=o.explode>=.5?'合拢':'分层';
+    $('[data-cam="labels"]').setAttribute('aria-pressed',labels);
+    $('[data-cam="in"]').disabled=o.zoom>=2.4;
+    $('[data-cam="outward"]').disabled=o.zoom<=.65;
+  }
+  let model,selectedPart=-1,lastSystem='cloudmatrix384';
+  const modeFor=k=>['cloudmatrix384','atlas-960'].includes(k)?'chip':'core';
+  function render(mode,which,n=0){
+    model?.destroy();model=null;
     view=mode;
     for(const b of app.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
     if(view==='rl'){syncPlayer();renderMemory();return;}
-    selected=view==='chip'?'cloud':which;
-    if(view==='core')lastCore=selected;
-    const p=current(),isCore=view==='core';
-    const picker=`<label class="core-choice"><select id="core-select" aria-label="选择演示架构">
-      ${Object.entries(profiles).filter(([k])=>k!=='cloud').map(([k,v])=>`<option value="${k}" ${k===selected?'selected':''}>${v.name} · ${v.tag}</option>`).join('')}
-      </select>${icon('down')}</label>`;
+    selected=which||(view==='chip'?lastSystem:lastCore);
+    if(view==='core')lastCore=selected;else lastSystem=selected;
+    const p=current(),enlarged=body.classList.contains('enlarged');
+    const name=p.chip==='davinci'?'昇腾 Da Vinci · '+(selected==='atlas'?'耦合':'A2 分离'):p.vendor+' '+p.name;
     body.innerHTML=`<div class="sim-main">
       <div class="sim-visual">
-        <div class="visual-tools">${isCore?picker:'<strong>CloudMatrix384 · MoE 推理</strong>'}
-          <button id="expand-chip" class="sim-tool" aria-label="放大演示" title="放大演示">${icon('full')}</button>
+        <div class="visual-tools">
+          <button id="choose-chip" aria-haspopup="dialog" title="切换芯片架构">${icon('chip')}<span>${escape(name)}</span>${icon('down')}</button>
+          <div class="sim-tool-group">${cameraButton('labels','显示或隐藏部件名称')}
+            <button class="cam-btn" data-cam="split" aria-label="切换分层视图" title="分开或合拢部件">${icon('split')}<span>分层</span></button>
+            <button id="expand-chip" class="cam-btn" aria-label="${enlarged?'退出放大':'放大演示'}" title="${enlarged?'退出放大':'放大演示'}">${icon(enlarged?'close':'full')}</button>
+          </div>
         </div>
-        <div class="die-frame">${isCore?diagrams.coreDiagram(p.names):diagrams.networkDiagram()}</div>
-        <div class="sim-caption"><span><i></i>${isCore?'计算数据流':'逻辑通信路径'}</span><span>${isCore?'逻辑示意图':'资源分组示意'} · 点击部件查看步骤</span></div>
+        <div class="die-frame">
+          <canvas class="model-3d" tabindex="0" aria-label="${escape(name)} 三维模型。方向键旋转，按加减键缩放，Home 键复位，Tab 键选择部件。"></canvas>
+          <canvas class="packets" aria-hidden="true"></canvas>
+        </div>
+        <div class="sim-caption">
+          <span class="gesture">${icon('orbit')}<span>拖动旋转<span class="long-tip"> · 点击部件</span></span></span>
+          <div class="cam-tools">${cameraButton('rotate','旋转 45°')}${cameraButton('top','切换俯视角度')}<i></i>${cameraButton('outward','缩小模型')}<span id="zoom-state">100%</span>${cameraButton('in','放大模型')}<i></i>${cameraButton('reset','复位视角')}</div>
+        </div>
       </div>
       <div class="sim-side">
+        <div class="scene-summary"><span>${escape(p.scope)}级示意${p.status?' · '+escape(p.status):''}</span>${escape(p.focus)}</div>
         <div id="arch-narr" aria-live="off"></div>
-        ${isCore?`<details class="dot-box" ${matchMedia('(min-width:1120px) and (min-height:850px)').matches?'open':''}><summary>矩阵算例 · 选择输出格</summary><div id="dot-product"></div></details>`:''}
-        <div class="sim-links">${sourceButton('架构解析',p.chip)}${external(p.source,p.url)}</div>
+        ${p.math?`<details class="dot-box"><summary>矩阵算例 · 选择输出格</summary><div id="dot-product"></div></details>`:''}
+        <div class="sim-links">${sourceButton('架构解析',p.chip)}${external('原始资料',p.url)}
+          ${p.chip==='davinci'?`<button data-switch="${selected==='atlas'?'davinci':'atlas'}">切到${selected==='atlas'?'分离':'耦合'}架构</button>`:''}
+        </div>
       </div>
     </div>
     <div class="sim-controls">
@@ -113,11 +159,48 @@
         <button id="arch-play"></button>
         <button id="arch-next" aria-label="下一步" title="下一步">${icon('next')}</button>
       </div>
-      <div class="sim-track" aria-label="切换步骤">${steps().map((s,i)=>`<button data-step="${i}" aria-label="第 ${i+1} 步，${s.title}"><i></i><span>${s.label}</span></button>`).join('')}</div>
+      <div class="sim-track" aria-label="切换步骤">${steps().map((s,i)=>`<button data-step="${i}" aria-label="第 ${i+1} 步，${escape(s.title)}"><i></i><span>${escape(s.label)}</span></button>`).join('')}</div>
       <label class="sim-rate"><select id="arch-speed" aria-label="播放速度">${[.5,.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${speed===v?'selected':''}>${v}×</option>`).join('')}</select>${icon('down')}</label>
     </div>`;
+    model=diagrams.mountModel($('.die-frame'),p,choosePart,updateCamera);
     showStep(n);
     syncPlayer();
+  }
+  function switchChip(key){
+    if(!Object.hasOwn(profiles,key))return;
+    const preserve=profiles[key].chip==='davinci'&&current()?.chip==='davinci'&&view!=='rl';
+    render(modeFor(key),key,preserve?index:0);
+    route(key+(playing?'':'/'+(index+1)));
+    $('#choose-chip').focus({preventScroll:true});
+  }
+  function openPicker(){
+    const dialog=document.createElement('dialog');
+    dialog.className='model-picker';dialog.setAttribute('aria-labelledby','picker-title');
+    dialog.innerHTML=`<div class="picker-heading"><h3 id="picker-title">选择 3D 架构</h3><button aria-label="关闭选择器" id="close-picker">${icon('close')}</button></div>
+      <div class="picker-input"><label>${icon('search')}<input type="search" placeholder="型号、厂商或部件" id="find-model" autocomplete="off" autofocus aria-label="搜索架构"></label>
+      <select aria-label="选择厂商" id="filter-model"><option value="">全部厂商</option>${[...new Set(data.map(d=>d.vendor))].map(v=>`<option>${escape(v)}</option>`).join('')}</select></div>
+      <div class="picker-note" aria-live="polite"></div><div class="picker-list"></div>`;
+    app.appendChild(dialog);
+    const field=$('#find-model'),filter=$('#filter-model'),list=dialog.querySelector('.picker-list');
+    function results(){
+      const matches=matchingChips(field.value,filter.value,false);
+      dialog.querySelector('.picker-note').textContent=matches.length+' / '+data.length+' 个架构 · 布局和流速仅作示意';
+      list.innerHTML=matches.map(c=>{
+        const p=profiles[c.id];
+        return `<button data-pick="${c.id}" aria-pressed="${c.id===current().chip}"><span>${escape(c.vendor)} · ${escape(p.scope)}</span><strong>${escape(c.name)}</strong><small>${escape(p.focus)}</small></button>`;
+      }).join('')||'<p class="no-chips">没有找到匹配项，试试其他型号或厂商。</p>';
+      list.scrollTop=0;
+    }
+    field.oninput=filter.onchange=results;
+    field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)list.querySelector('button')?.click();};
+    dialog.onclick=e=>{
+      if(e.target===dialog||e.target.closest('#close-picker')){dialog.close();return;}
+      const key=e.target.closest('[data-pick]')?.dataset.pick;
+      if(key){dialog.close();switchChip(key);}
+    };
+    dialog.onclose=()=>{dialog.remove();syncPlayer();};
+    results();dialog.showModal();syncPlayer();
+    list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
   function expand(on){
     body.classList.toggle('enlarged',on);
@@ -129,8 +212,10 @@
   }
   function handleAction(e){
     const part=e.target.closest('[data-part]');
-    if(part){choosePart(part);return;}
+    if(part){choosePart(+part.dataset.part);return;}
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.cam){model?.setCamera(b.dataset.cam==='outward'?'out':b.dataset.cam);return;}
+    if(b.dataset.switch){switchChip(b.dataset.switch);return;}
     if(b.dataset.view){
       if(view===b.dataset.view)return;
       render(b.dataset.view);route(view==='rl'?'rl':selected);
@@ -146,7 +231,9 @@
       setPair(b.dataset.record,undefined,true);
     }
     switch(b.id){
-      case 'arch-play':playing=!playing;syncPlayer();route(selected+(playing?'':'/'+(index+1)));break;
+      case 'choose-chip':openPicker();break;
+      case 'return-step':showStep(index,true);break;
+      case 'arch-play':if(selectedPart!==-1)showStep(index);playing=!playing;syncPlayer();route(selected+(playing?'':'/'+(index+1)));break;
       case 'arch-next':showStep(index+1,true);break;
       case 'arch-prev':showStep(index-1,true);break;
       case 'expand-chip':expand(!body.classList.contains('enlarged'));break;
@@ -155,22 +242,14 @@
     }
   }
   function handleKey(e){
-    const part=e.target.closest('[data-part]');
-    if(part && (e.key==='Enter'||e.key===' ')){e.preventDefault();choosePart(part);}
     if(e.key==='Escape' && body.classList.contains('enlarged'))expand(false);
     if((e.key==='ArrowRight'||e.key==='ArrowLeft') && view!=='rl' && !e.target.closest('select')){
       e.preventDefault();showStep(index+(e.key==='ArrowRight'?1:-1),true);
     }
   }
   function changeControl(e){
-    if(e.target.id==='core-select'){
-      const bothAscend=['a2','atlas'].includes(selected)&&['a2','atlas'].includes(e.target.value);
-      const n=bothAscend?index:0;
-      render('core',e.target.value,n);route(selected+(playing?'':'/'+(n+1)));
-      $('#core-select').focus({preventScroll:true});
-    }
     if(e.target.id==='arch-speed'){
-      speed=Number(e.target.value);body.style.setProperty('--pulse-time',1/speed+'s');
+      speed=Number(e.target.value);
     }
   }
 
@@ -203,10 +282,27 @@
   }
   let data=[],left='davinci',right='h100',vendor='',query='',pending;
   const item=id=>data.find(d=>d.id===id);
-  const normalize=s=>s.toLowerCase().replace(/[\s·.-]/g,'');
-  const catalogue=()=>data.filter(d=>(!vendor||d.vendor===vendor)&&normalize([d.vendor,d.name,d.kind,d.year,d.title,d.compute,d.fabric,d.memory,d.takeaway,d.id,d.vendor==='华为'?'华为昇腾 Huawei Ascend':''].join(' ')).includes(normalize(query)));
+  const normalize=s=>s.normalize("NFKC").toLowerCase()
+    .replace(/昇腾|升腾/g,'ascend').replace(/华为/g,'huawei').replace(/英伟达|英偉達/g,'nvidia')
+    .replace(/谷歌/g,'google').replace(/微软/g,'microsoft').replace(/英特尔/g,'intel')
+    .replace(/高通/g,'qualcomm').replace(/苹果/g,'apple').replace(/亚马逊/g,'aws')
+    .replace(/[\s·._-]/g,'');
+  function matchingChips(term,brand,full){
+    const tokens=term.trim().split(/\s+/).map(normalize);
+    return data.filter(d=>{
+      if(brand && d.vendor!==brand)return false;
+      if(!term.trim())return true;
+      const p=profiles[d.id],short=d.id.replace(/^ascend-/,'');
+      const names=[d.name,d.id,d.vendor,d.vendor+short,d.vendor+d.name,d.kind,p.focus,
+        ...Array.from(p.parts.values(),x=>x.name)];
+      if(d.vendor==='华为')names.push('ascend'+short,'atlas'+short);
+      if(full)names.push(d.year,d.title,d.compute,d.fabric,d.memory,d.takeaway);
+      const index=normalize(names.join('|'));
+      return tokens.every(token=>index.includes(token));
+    });
+  }
   function list(){
-    const matches=catalogue();
+    const matches=matchingChips(query,vendor,true);
     $('#chip-found').textContent=matches.length+' / '+data.length;
     $('#atlas-jump span').textContent=(query||vendor?matches.length+' / ':'')+data.length+' ↓';
     $('#chip-list').innerHTML=matches.map(c=>`<button data-chip="${c.id}" aria-pressed="${left===c.id}">
@@ -216,10 +312,9 @@
   function detail(j,id){
     const c=item(id);
     const select=`<label class="chip-name"><select data-slot="${j}" aria-label="选择${j?'右':'左'}侧对比架构">${[...new Set(data.map(d=>d.vendor))].map(v=>`<optgroup label="${escape(v)}">${data.filter(d=>d.vendor===v).map(d=>`<option value="${d.id}" ${d.id===id?'selected':''}>${escape(d.name)}</option>`).join('')}</optgroup>`).join('')}</select>${icon('down')}</label>`;
-    const demo={davinci:'a2','ascend-910b':'a2',h100:'hopper',mi300x:'mi300','tpu-v4':'tpu',cloudmatrix384:'cloud'}[id];
     return `<div class="chip-intro">
         <div class="chip-meta">${escape(c.vendor)} · ${escape(c.kind)} · ${c.year} ${c.status?`<em>${escape(c.status)}</em>`:''}</div>${select}
-        <p>${escape(c.title)}</p>${demo?`<button class="show-demo" data-demo="${demo}">${icon('play')} 观看演示</button>`:''}
+        <p>${escape(c.title)}</p><button class="show-demo" data-demo="${id}">${icon("chip")} 3D 架构演示</button>
       </div>
       ${[['compute','计算单元'],['memory','存储与数据流'],['fabric','互联与扩展'],['takeaway','应用分析']].map(([field,label])=>`<div class="spec-block"><h4>${label}</h4><p>${escape(c[field])}</p></div>`).join('')}
       <div class="spec-block chip-sources"><h4>原始资料</h4>${c.sources.map(s=>external(s.title,s.url)).join('')}</div>`;
@@ -270,7 +365,7 @@
         </div>
         <div id="chip-compare"></div>
       </div>
-      <p class="atlas-note">选目录可更换第一项，也可以点两侧型号自由组合。年份为产品公开或所引资料的年份。条目依据厂商文档和论文整理，应用分析是基于公开设计的推断。资料截至 2026 年 12 月 23 日。</p>`;
+      <p class="atlas-note">选目录可更换第一项，也可以点两侧型号自由组合。年份为产品公开或所引资料的年份。条目依据厂商文档和论文整理，应用分析是基于公开设计的推断。3D 模型按数据流组织，部件数量、物理位置和播放速度仅作示意。资料截至 2026 年 12 月 24 日。</p>`;
     filter($('#search').value);
     setPair(...(pending||[left,right,false,false]));
     atlas.oninput=e=>{if(e.target.id==='chip-search') {query=e.target.value.trim();list();}};
@@ -291,28 +386,15 @@
       }
       if(b.dataset.demo){
         const k=b.dataset.demo;
-        render(k==='cloud'?'chip':'core',k);
-        route(k);readyTop();$('#arch-play').focus({preventScroll:true});
+        switchChip(k);readyTop();
       }
       if(b.id==='share-chips')share();
       if(b.id==='reset-chips'){vendor='';$('#vendor-filter').value='';filter('');$('#chip-search').focus();}
     };
   }
-  async function loadData(){
-    try{
-      const response=await fetch('data/architectures.json?v=20261223-m44.3');
-      if(!response.ok)throw Error(response.status);
-      data=(await response.json()).items;
-      drawAtlas();
-    }catch(err){
-      console.warn('Architecture catalogue',err);
-      atlas.innerHTML='<p>图谱暂时未能载入。<button class="ghost-btn">重试</button></p>';
-      atlas.querySelector('button').onclick=loadData;
-    }
-  }
-
   function fromHash(){
-    const [tab,key,a,b]=location.hash.slice(1).split('/');
+    const [tab,raw,a,b]=location.hash.slice(1).split('/');
+    const key=Object.hasOwn(aliases,raw)?aliases[raw]:raw;
     if(tab!=='arch'||!profiles)return;
     if(body.classList.contains('enlarged'))expand(false);
     if(key==='compare'){
@@ -323,15 +405,22 @@
       const n=Number(a);
       const valid=n>=1 && n<=profiles[key].steps.length && Number.isInteger(n);
       if(valid)playing=false;
-      render(key==='cloud'?'chip':'core',key,valid?n-1:0);
+      render(modeFor(key),key,valid?n-1:0);
+      readyTop();
     }else if(!view)render('core');
   }
   async function mount(){
     if(started||app.hidden)return;
     started=true;
-    loadData();
     try{
-      [diagrams,{profiles}]=await Promise.all([import('./chip-diagram.mjs?v=20261223-m44.3'),import('./chip-paths.mjs?v=20261223-m44.3')]);
+      const [renderer,pathModule,response]=await Promise.all([
+        import('./chip-diagram.mjs?v=3d.1'),import('./chip-paths.mjs?v=3d.1'),
+        fetch('data/architectures.json?v=3d.1')
+      ]);
+      if(!response.ok)throw Error(response.status);
+      data=(await response.json()).items;
+      diagrams=renderer;aliases=pathModule.aliases;profiles=pathModule.buildProfiles(data);
+      drawAtlas();
       fromHash();
       if(!view)render('core');
       app.addEventListener('click',handleAction);

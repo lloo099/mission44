@@ -40,7 +40,7 @@
     window.addEventListener("DOMContentLoaded", function () { window.__initMermaid(); });
   </script>
   <link rel="stylesheet" href="css/styles.css?v=20261223-m44.3">
-  <link rel="stylesheet" href="css/architecture.css?v=20261223-m44.3">
+  <link rel="stylesheet" href="css/architecture.css?v=3d.1">
   <script defer src="js/vendor/mermaid.min.js?v=20260907e"
     onload="window.__initMermaid && window.__initMermaid(); document.dispatchEvent(new CustomEvent('mermaid-ready'));"
     onerror="window.__mermaidFailed = true; document.dispatchEvent(new CustomEvent('mermaid-failed'));"></script>
@@ -178,7 +178,7 @@
       <div class="lab-title">
         <h2>芯片架构实验室</h2>
         <div class="lab-switch" role="group" aria-label="实验视角">
-          <button data-view="core" aria-pressed="true">核心数据流</button>
+          <button data-view="core" aria-pressed="true">3D 架构</button>
           <button data-view="chip" aria-pressed="false">超节点互联</button>
           <button data-view="rl" aria-pressed="false">显存实验</button>
         </div>
@@ -297,6 +297,6 @@
 
   <script async src="js/app.js?v=20261223-m44.2" onerror="window.__dashboardLoadError()"></script>
   <script async src="js/analyst.js?v=20260907e"></script>
-  <script async src="js/arch-demo.js?v=20261223-m44.3" onload="window.wireArch && window.wireArch()"></script>
+  <script async src="js/arch-demo.js?v=3d.1" onload="window.wireArch && window.wireArch()"></script>
 </body>
 </html>

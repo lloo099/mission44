@@ -10,7 +10,7 @@ const matrix=[
 const vector=step('激活','向量单元处理每个元素','UB → Vector → UB','以 ReLU 为例，向量单元从统一缓冲区（UB）取出一组数，把负数置为零，再将结果放回 UB。这里特意把激活拆开，便于观察。',[6,5,6]);
 const write=step('写回','交给下一层','UB → MTE3 → GM','搬运单元 MTE3 把结果写回全局内存。实际执行时，写回、计算和下一块的预取可以重叠。播放顺序只表示依赖关系。',[6,0]);
 const ascend={names:['GM','L1','L0A / B','Cube','L0C','Vector','UB'],url:cann,source:'华为 · AI Core 架构',chip:'davinci'};
-export const profiles={
+const walkthroughs={
   a2:{...ascend,name:'昇腾 Atlas A2',tag:'分离架构',steps:[...matrix,
     step('跨核','矩阵核把结果交给向量核','L0C → Fixpipe → GM → UB','分离架构中，矩阵核和向量核各有自己的标量单元。这里选择经 Fixpipe 写回全局内存，再由向量核用 MTE2 读入 UB 的路径。',[4,0,6]),vector,write]},
   atlas:{...ascend,name:'昇腾 Atlas',tag:'耦合架构',steps:[...matrix,
@@ -47,3 +47,35 @@ export const profiles={
     step('分发','把词元发给选中的专家','Decode → UB → Experts','进入混合专家层时，路由器为每个词元选出一组专家。专家分散在不同计算设备上，因此要通过互连分发这些词元对应的向量。',[3,2,4]),
     step('汇合','合并专家输出','Experts → UB → Decode','所选专家分别完成计算，输出传回解码侧并按路由权重合并。经过后续层才会产生下一个词元。图中的方块代表工作分组，数量不对应设备数。',[4,2,3])]}
 };
+import ascendScenes from './scenes/ascend.mjs?v=3d.1';
+import gpu from './scenes/gpu.mjs?v=3d.1';
+import cloud from './scenes/cloud.mjs?v=3d.1';
+import other from './scenes/other.mjs?v=3d.1';
+
+export const scenes={...ascendScenes,...gpu,...cloud,...other};
+// Preserve existing links to the original six demonstrations and their numbered steps.
+export const aliases={a2:'davinci',hopper:'h100',mi300:'mi300x',tpu:'tpu-v4',cloud:'cloudmatrix384'};
+const original={davinci:'a2',h100:'hopper',mi300x:'mi300','tpu-v4':'tpu',cloudmatrix384:'cloud',atlas:'atlas'};
+export function buildProfiles(items){
+  const result=Object.create(null);
+  for(const entry of items){
+    const id=entry.id;
+    if(!Object.hasOwn(scenes,id))continue;
+    result[id]=profile(entry,id);
+    if(id==='davinci')result.atlas=profile(entry,'atlas');
+  }
+  return result;
+}
+function profile(entry,key){
+  const {scope,focus,nodes,steps}=scenes[entry.id];
+  const old=walkthroughs[original[key]];
+  const parts=new Map(nodes.map(([name,type,slot,info])=>[slot,{name,type,slot,info}]));
+  const sequence=old
+    ? old.steps.map(s=>({...s,parts:s.parts.map(i=>nodes[i][2])}))
+    : steps.map(([label,title,body,slots])=>step(label,title,slots.map(i=>parts.get(i).name).join(' → '),body,slots));
+  return {
+    chip:entry.id,name:entry.name,vendor:entry.vendor,status:entry.status,
+    scope,focus,parts,steps:sequence,math:!!old&&key!=='cloudmatrix384',
+    source:old?.source||entry.sources[0].title,url:old?.url||entry.sources[0].url
+  };
+}

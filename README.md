@@ -14,11 +14,13 @@
 
 ## 芯片架构实验室
 
-从 [架构演示](https://lloo099.github.io/mission44/research.html#arch) 可以逐步播放昇腾、Hopper、CDNA 和 TPU 的计算路径，也可以查看 CloudMatrix384 的逻辑通信与显存容量实验。图中布局和播放速度只为解释数据依赖。矩阵算例使用 2 × 2 输入，显存实验使用假设的 GiB 数值。
+[3D 架构演示](https://lloo099.github.io/mission44/research.html#arch) 覆盖图谱中的全部条目。点击左上角型号，可按厂商、型号或部件查找。拖动旋转，双指捏合缩放，双指或 Shift 加拖动平移。也可聚焦画布后用方向键旋转、加减键缩放、Home 键复位。点击部件或标签可查看说明和相关步骤。选择「分层」拉开堆叠的部件。
 
-[架构图谱](https://lloo099.github.io/mission44/research.html#arch/compare/davinci/h100) 的数据来自 `data/architectures.json`。新增条目时使用稳定的英文短 ID，保留公开或文献年份，并逐项核对计算、存储、互连和应用分析。原始资料链接与测试阶段说明随条目保存。图谱不依赖外部网站实时响应。
+模型依照公开资料解释逻辑数据流。部件数、布局、连线和动画速度均为示意。矩阵算例使用 2 × 2 输入，显存实验使用假设的 GiB 数值。
 
-演示步骤在 `js/chip-paths.mjs`，SVG 路径在 `js/chip-diagram.mjs`。分享单步链接可使用 `#arch/a2/5`，分享两项对比可使用 `#arch/compare/h100/mi300x`。本地请使用 HTTP 服务器。运行 `node --test scripts/test-architecture.mjs` 可检查条目结构、来源和数据路径。
+[架构图谱](https://lloo099.github.io/mission44/research.html#arch/compare/davinci/h100) 的数据来自 `data/architectures.json`。新增条目时使用稳定的英文短 ID，记录公开或文献年份、资料链接和产品阶段，并核对计算、存储、互连和应用分析。
+
+在 `js/scenes/` 下用同一 ID 描述部件、位置和步骤。`js/chip-paths.mjs` 组装模型并保留原有演示和链接，`js/chip-diagram.mjs` 负责三维投影、拾取和动画。可用 `#arch/h20` 分享模型、`#arch/ascend-910c/2` 分享单步、`#arch/compare/h100/mi300x` 分享对比。本地请使用 HTTP 服务器。运行 `node --test scripts/test-architecture.mjs` 检查条目、来源、数据路径和视角。
 
 ## RL-on-NPU Research Dashboard
 

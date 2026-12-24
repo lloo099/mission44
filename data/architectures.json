@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "items": [
     {
       "id": "davinci",
@@ -275,6 +275,36 @@
         {
           "title": "NVIDIA · WGMMA 编程指南",
           "url": "https://docs.nvidia.com/cutlass/4.5.2/media/docs/pythonDSL/mma_docs/wgmma_programming.html"
+        }
+      ]
+    },
+    {
+      "id": "h20",
+      "vendor": "NVIDIA",
+      "name": "H20 · Hopper",
+      "year": 2026,
+      "kind": "GPU",
+      "title": "一张卡怎样同时服务两个独立任务",
+      "compute": "H20 采用 Hopper 架构。以 96 GB 版本为例，多实例 GPU（MIG）可以把计算资源分配给最多七个 GPU 实例，具体数量取决于所选规格。",
+      "memory": "这款 H20 配有 96 GB HBM3。MIG 分配显存时会一并划分相应的缓存和内存控制器资源，使各实例拥有独立的访存资源。",
+      "fabric": "分区发生在单张 GPU 内。每个实例的计算单元使用分给它的显存切片。同一个 GPU 实例还可以细分计算实例，此时它们会共用父实例的显存。",
+      "takeaway": "同时部署两个推理服务时，可用两份 3g.48gb 配置分别运行。测量一个服务突然增加并发时，另一个服务的尾延迟如何变化，再与分时共享的结果对照。",
+      "sources": [
+        {
+          "title": "NVIDIA · H20 各型号的 MIG 与分时配置",
+          "url": "https://docs.nvidia.com/ai-enterprise/release-9/latest/infra-software/vgpu/reference/hopper-h20.html"
+        },
+        {
+          "title": "NVIDIA · MIG 的计算与显存切片",
+          "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/concepts.html"
+        },
+        {
+          "title": "NVIDIA · 支持 MIG 的 GPU 型号",
+          "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/supported-gpus.html"
+        },
+        {
+          "title": "NVIDIA NIM · H20 显存规格",
+          "url": "https://docs.nvidia.com/nim/cosmos/4.0.0/support-matrix.html"
         }
       ]
     },
